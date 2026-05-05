@@ -1,0 +1,15 @@
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/bin/Debug/net8.0/IPS.DAL.deps.json
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/bin/Debug/net8.0/IPS.DAL.dll
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/bin/Debug/net8.0/IPS.DAL.pdb
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/bin/Debug/net8.0/IPS.DomainEntities.dll
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/bin/Debug/net8.0/IPS.DomainEntities.pdb
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/obj/Debug/net8.0/IPS.DAL.csproj.AssemblyReference.cache
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/obj/Debug/net8.0/IPS.DAL.GeneratedMSBuildEditorConfig.editorconfig
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/obj/Debug/net8.0/IPS.DAL.AssemblyInfoInputs.cache
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/obj/Debug/net8.0/IPS.DAL.AssemblyInfo.cs
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/obj/Debug/net8.0/IPS.DAL.csproj.CoreCompileInputs.cache
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/obj/Debug/net8.0/IPS.DAL.csproj.Up2Date
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/obj/Debug/net8.0/IPS.DAL.dll
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/obj/Debug/net8.0/refint/IPS.DAL.dll
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/obj/Debug/net8.0/IPS.DAL.pdb
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DAL/obj/Debug/net8.0/ref/IPS.DAL.dll

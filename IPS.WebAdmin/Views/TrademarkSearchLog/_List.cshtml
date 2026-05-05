@@ -1,0 +1,78 @@
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.TrademarkSearchLog>
+
+@if (Model == null || !Model.Data.Any())
+{
+    <!-- windsurf: Hiển thị thông báo khi không có dữ liệu -->
+    <div class="alert alert-info text-center">
+        <i class="feather icon-info mr-1"></i> Không tìm thấy dữ liệu phù hợp với tiêu chí tìm kiếm.
+    </div>
+    return;
+}
+
+<!-- windsurf: Hiển thị bảng kết quả tìm kiếm -->
+<div class="card">
+    <div class="card-content">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Từ khóa tìm kiếm</th>
+                            <th>Địa chỉ IP</th>
+                            <th>ID Người dùng</th>
+                            <th>Thời gian</th>
+                            <th>Thời gian xử lý (ms)</th>
+                            <th>Kết quả tìm thấy</th>
+                            <th>Quốc gia</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in Model.Data)
+                        {
+                            <tr>
+                                <td>@log.Id</td>
+                                <td>
+                                    <!-- windsurf: Giới hạn chiều rộng và chiều cao cho nội dung SearchQuery -->
+                                    <div class="search-query-container" title="@log.SearchQuery">@log.SearchQuery.Trim()</div>
+                                </td>
+                                <td>@log.Ip</td>
+                                <td>@(log.UserIpsid?.ToString() ?? "—")</td>
+                                <td>@log.TimeCreated.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                                <td>@log.MillisecondsResult</td>
+                                <td>@log.SearchResultCount</td>
+                                <td>@(string.IsNullOrEmpty(log.Ipcountry) ? "Không xác định" : log.Ipcountry)</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button href="@Url.Action("Details", new { id = log.Id })" data-id="@(log.Id)" class="btn btn-sm btn-info btn-view-detail">
+                                            <i class="feather icon-info"></i> Chi tiết
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <!-- windsurf: Sử dụng HtmlHelper Extension để hiển thị phân trang -->
+            @Html.Pager(Model)
+        </div>
+    </div>
+</div>
+
+<!-- windsurf: Style để giới hạn chiều rộng và chiều cao của SearchQuery -->
+<style>
+    .search-query-container {
+        max-width: 550px; /* windsurf: Giới hạn chiều rộng tối đa */
+        max-height: 100px; /* windsurf: Giới hạn chiều cao tối đa */
+        overflow: auto; /* windsurf: Thêm thanh cuộn khi nội dung vượt quá kích thước */
+        text-overflow: ellipsis; /* windsurf: Hiển thị dấu ba chấm khi văn bản bị cắt */
+        white-space: pre-wrap; /* windsurf: Cho phép xuống dòng trong container */
+        word-break: break-word; /* windsurf: Ngắt từ để tránh overflow */
+        padding: 2px; /* windsurf: Thêm padding để tránh text sát cạnh */
+        border: 1px solid #ccc; /* windsurf: Thêm viền nhẹ để phân biệt */
+        font-size: 80%;
+        
+    }
+</style>

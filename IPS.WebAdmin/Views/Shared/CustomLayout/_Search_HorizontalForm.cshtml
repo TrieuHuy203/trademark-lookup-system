@@ -1,0 +1,124 @@
+@using IPS.DomainEntities.Common
+@{
+    Layout = "_HorizontalLayout";
+}
+
+
+@section VendorStyles {
+    @RenderSection("VendorStyles", required: false)
+}
+
+@section PageStyles {
+    @RenderSection("PageStyles", required: false)
+}
+
+@section VendorScripts {
+
+    @RenderSection("VendorScripts", required: false)
+}
+
+@RenderSection("SearchForm", required: true)
+
+@{
+    // Nếu controller đã cung cấp kết quả ban đầu server-side thì hiển thị container ngay.
+    var containerClass = ViewBag.PagedResult != null ? "row" : "row d-none";
+}
+<div id="search-result-container" class="@containerClass">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">@ViewData["Title"]</h4>
+            </div>
+            <div class="card-content">
+                <div class="card-body">
+                    <div id="search-result">
+                        @*ajax call and set html here*@
+                        @if (ViewBag.PagedResult != null)
+                        {
+                            // Render server-side initial result when controller provided it
+                                    var model = ViewBag.PagedResult;
+                                        @await Html.PartialAsync("_List", (object)model)
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (IsSectionDefined("PageContent"))
+{
+    @RenderSection("PageContent")
+}
+else
+{
+    @RenderBody()
+}
+@section PageScripts {
+    <script>
+        // Khởi tạo khi tài liệu đã sẵn sàng
+        $(document).ready(function () {
+            // Xử lý sự kiện submit form
+            $("#searchForm").on("submit", function (e) {
+                e.preventDefault(); // Ngăn chặn hành vi mặc định của form
+
+                // Không gọi xử lý hiển thị block page vì đã xử lý ở mức toàn cục trong file site.js
+
+
+                // Lấy dữ liệu từ form
+                var formData = $(this).serialize();
+                var formAction = $(this).attr("action");
+
+                // Gửi request AJAX
+                $.ajax({
+                    url: formAction,
+                    type: 'GET',
+                    data: formData,
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest" // Thêm header để server biết đây là AJAX request
+                    },
+                    success: function (result) {
+                        // Hiển thị kết quả vào div
+                        $("#search-result").html(result);
+                        // Nếu container bị ẩn bằng class Bootstrap d-none thì remove class trước khi show
+                        $('#search-result-container').removeClass('d-none').show();
+                    },
+                    error: function (xhr, status, error) {
+                        // Xử lý lỗi: hiển thị chi tiết để debug (tạm thời)
+                        var resp = xhr && xhr.responseText ? xhr.responseText : error;
+                        console.error('Search AJAX error', xhr.status, error, resp);
+
+                        // Hiển thị thông báo lỗi và phần chi tiết trả về từ server (escaped)
+                        var safe = $('<div/>').text(typeof resp === 'string' ? resp : JSON.stringify(resp)).html();
+                        $("#search-result").html('<div class="alert alert-danger mt-3">Đã xảy ra lỗi khi tìm kiếm. Vui lòng thử lại.' +
+                            '<details class="mt-2"><summary>Chi tiết lỗi (click để mở)</summary><pre class="small text-muted">' + safe + '</pre></details></div>');
+                        $('#search-result-container').removeClass('d-none').show();
+                    }
+                });
+            });
+
+            // Xử lý sự kiện đặt lại
+            $("#resetBtn").on("click", function () {
+                // Xóa tất cả giá trị trong form
+                $("#searchForm")[0].reset();
+
+                // Đặt lại giá trị mặc định cho trang
+                $("#pageIndex").val(1);
+
+                // Tự động kích hoạt tìm kiếm để hiển thị tất cả kết quả
+                $("#searchForm").trigger("submit");
+            });
+
+            // Tự động tìm kiếm khi trang được stải — chỉ khi controller không trả server-side initial result
+            var hasServerPagedResult = @((ViewBag.PagedResult != null) ? "true" : "false");
+            if (hasServerPagedResult !== "true") {
+                $("#searchForm").trigger("submit");
+            }
+
+
+        });
+    </script>
+    @RenderSection("PageScripts", required: false)
+    @RenderSection("Scripts", required: false)
+}
+

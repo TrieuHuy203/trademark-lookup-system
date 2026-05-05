@@ -1,0 +1,122 @@
+@model IPS.DomainEntities.SHTT.VoucherCode
+
+<!-- [windsurf]: Partial view hiển thị thông tin chi tiết mã voucher trong modal dialog -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="form-group row mb-4">
+                    <label class="col-md-4"><strong>ID</strong></label>
+                    <div class="col-md-8">
+                        @Model.Id
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4"><strong>Mã voucher</strong></label>
+                    <div class="col-md-8">
+                        @Model.Code
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4"><strong>Loại giảm giá</strong></label>
+                    <div class="col-md-8">
+                        @if (Model.DiscountType == 0)
+                        {
+                            <span>Giảm theo %</span>
+                        }
+                        else if (Model.DiscountType == 1)
+                        {
+                            <span>Giảm theo số tiền</span>
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4"><strong>Giá trị giảm</strong></label>
+                    <div class="col-md-8">
+                        @if (Model.DiscountType == 0)
+                        {
+                            @(Model.DiscountValue.ToString("N2") + "%")
+                        }
+                        else if (Model.DiscountType == 1)
+                        {
+                            @(Model.DiscountValue.ToString("N0") + " VNĐ")
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </div>
+                </div>
+                
+                <div class="form-group row mb-4">
+                    <label class="col-md-4"><strong>Thời gian tạo</strong></label>
+                    <div class="col-md-8">
+                        @if (Model.TimeCreated.HasValue)
+                        {
+                            @Model.TimeCreated.Value.ToString("dd/MM/yyyy HH:mm:ss")
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group row mb-4">
+                    <label class="col-md-4"><strong>Ngày bắt đầu</strong></label>
+                    <div class="col-md-8">
+                        @Model.StartDate.ToString("dd/MM/yyyy HH:mm:ss")
+                    </div>
+                </div>
+              <div class="form-group row mb-4">
+                <label class="col-md-4"><strong>Ngày kết thúc</strong></label>
+                <div class="col-md-8">
+                  @Model.EndDate.ToString("dd/MM/yyyy HH:mm:ss")
+                </div>
+              </div>
+              <div class="form-group row mb-4">
+                <label class="col-md-4"><strong>Trạng thái</strong></label>
+                <div class="col-md-8">
+                  @if (Model.Status == 1)
+                  {
+                    <span class="badge bg-label-success">Hoạt động</span>
+                  }
+                  else
+                  {
+                    <span class="badge bg-label-danger">Không hoạt động</span>
+                  }
+                </div>
+              </div>
+              <div class="form-group row mb-4">
+                <label class="col-md-4"><strong>Tổng số lượng</strong></label>
+                <div class="col-md-8">
+                  @Model.TotalQuantity
+                </div>
+              </div>
+              <div class="form-group row mb-4">
+                <label class="col-md-4"><strong>Đã sử dụng</strong></label>
+                <div class="col-md-8">
+                  @Model.UsedQuantity
+                </div>
+              </div>
+
+            </div>
+        </div>
+        
+        @if (!string.IsNullOrEmpty(Model.PackageTypeJsonArray))
+        {
+            <hr />
+            <h5 class="mt-3 mb-2">Loại gói áp dụng</h5>
+            <div class="row mb-4">
+                <div class="col-12">
+                    <pre class="pre-scrollable">@Model.PackageTypeJsonArray</pre>
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,89 @@
+@using IPS.DomainEntities.Common
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.UserRole>
+
+<style>
+    .userrole-table thead th {
+        background: #f8fafc;
+        color: #1f2d3d;
+        font-weight: 600;
+        border-bottom: 1px solid #e6e9ef;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+    .user-list-btn { padding:.28rem .55rem; border-radius:.375rem; display:inline-flex; align-items:center; justify-content:center; gap:.4rem; }
+    .user-btn-view { background-color: #12a5ce; color:#fff }
+    .user-btn-delete { background-color:#dc3545; color:#fff }
+    .user-btn-edit { background-color:#17a2b8; color:#fff }
+    .user-btn-detail, button.user-btn-detail {
+        background-color: #0069d9 !important;
+        color: #fff !important;
+        border: none !important;
+        white-space: nowrap;
+    }
+</style>
+
+@if (Model == null || !Model.Data.Any())
+{
+    <div class="text-center py-4 text-muted">Không có bản ghi gán vai trò</div>
+}
+else
+{
+    
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0 userrole-table">
+            <colgroup>
+                <col style="width:60px" />
+                <col style="width:120px" />
+                <col />
+                <col style="width:160px" />
+                <col style="width:160px" />
+                <col style="width:110px" />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>User Id</th>
+                    <th>Vai trò</th>
+                    <th>Người gán</th>
+                    <th>Thời gian gán</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Data)
+                {
+                    <tr>
+                        <td class="text-muted">@item.UserId</td>
+                        <td>
+                            @if (item.User != null)
+                            {
+                                var displayName = string.IsNullOrWhiteSpace(item.User.FirstName) && string.IsNullOrWhiteSpace(item.User.LastName)
+                                    ? item.User.Email
+                                    : (item.User.FirstName + " " + item.User.LastName).Trim();
+                                @displayName
+                            }
+                            else
+                            {
+                                @item.UserId.ToString()
+                            }
+                        </td>
+                        <td>@(item.Role?.DisplayName ?? item.Role?.Name ?? "")</td>
+                        <td>@(item.AssignedBy?.ToString() ?? "-")</td>
+                        <td>@item.AssignedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <button class="btn btn-sm user-list-btn user-btn-detail" onclick="openDetailModal(@item.UserId, @item.RoleId)"><i class="feather icon-eye"></i> Chi tiết</button>
+                                    <button class="btn btn-sm user-list-btn user-btn-edit" onclick="openEditModal(@item.UserId, @item.RoleId)"><i class="feather icon-edit"></i> Sửa</button>
+                                    <button class="btn btn-sm user-list-btn user-btn-delete" onclick="unassignRole(@item.UserId, @item.RoleId)"><i class="feather icon-trash"></i> Xoá</button>
+                                </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @* Pager *@
+    @Html.Pager(Model)
+}

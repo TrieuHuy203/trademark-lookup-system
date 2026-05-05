@@ -1,0 +1,238 @@
+@model IPS.DomainEntities.SHTT.UserSubscription
+
+<!-- [windsurf]: Partial view hiển thị thông tin chi tiết đăng ký gói người dùng trong modal dialog -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>ID Đăng ký</strong></label>
+                    <div class="col-md-8">
+                        @Model.Id
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>ID Người dùng</strong></label>
+                    <div class="col-md-8">
+                        @Model.UserId - @(Model.User?.Email ?? "Không có thông tin")
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>ID Gói dịch vụ</strong></label>
+                    <div class="col-md-8">
+                        @Model.PackageId
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>Loại gói</strong></label>
+                    <div class="col-md-8">
+                        @GetSubscriptionTypeName(Model.Type)
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>Số lượng người dùng</strong></label>
+                    <div class="col-md-8">
+                        @Model.NumberOfSharedUsers
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>Ngày tạo</strong></label>
+                    <div class="col-md-8">
+                        @Model.TimeCreated.ToString("dd/MM/yyyy HH:mm:ss")
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>Ngày kích hoạt</strong></label>
+                    <div class="col-md-8">
+                        @(Model.TimeActived?.ToString("dd/MM/yyyy HH:mm:ss") ?? "Chưa kích hoạt")
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>Trạng thái</strong></label>
+                    <div class="col-md-8">
+                        <span class="badge @GetStatusBadgeClass(Model.Status)">
+                            @GetSubscriptionStatusName(Model.Status)
+                        </span>
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>Ngày bắt đầu</strong></label>
+                    <div class="col-md-8">
+                        @(Model.StartDate?.ToString("dd/MM/yyyy HH:mm:ss") ?? "Chưa có")
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>Ngày kết thúc</strong></label>
+                    <div class="col-md-8">
+                        @(Model.EndDate?.ToString("dd/MM/yyyy HH:mm:ss") ?? "Chưa có")
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>Ngày thanh toán</strong></label>
+                    <div class="col-md-8">
+                        @(Model.TimePayment?.ToString("dd/MM/yyyy HH:mm:ss") ?? "Chưa thanh toán")
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>Ngày hủy</strong></label>
+                    <div class="col-md-8">
+                        @(Model.TimeCancelled?.ToString("dd/MM/yyyy HH:mm:ss") ?? "Chưa hủy")
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <hr />
+        <h5 class="mt-3 mb-2">Thông tin thanh toán</h5>
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>Số tiền gốc</strong></label>
+                    <div class="col-md-8">
+                        @Model.TotalAmountOriginal.ToString("#,##0") VNĐ
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>Giảm giá</strong></label>
+                    <div class="col-md-8">
+                        @(Model.DiscountAmount?.ToString("#,##0") ?? "0") VNĐ
+                    </div>
+                </div>
+                @if (Model.VoucherCodeId.HasValue)
+                {
+                    <div class="form-group row mb-4">
+                        <label class="col-md-4 "><strong>Mã voucher</strong></label>
+                        <div class="col-md-8">
+                            @Model.VoucherCodeId.Value
+                        </div>
+                    </div>
+                    <div class="form-group row mb-4">
+                        <label class="col-md-4 "><strong>Giảm giá từ voucher</strong></label>
+                        <div class="col-md-8">
+                            @(Model.VoucherDiscountAmount?.ToString("#,##0") ?? "0") VNĐ
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="col-md-6">
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>Tổng tiền thanh toán</strong></label>
+                    <div class="col-md-8">
+                        @Model.TotalAmount.ToString("#,##0") VNĐ
+                    </div>
+                </div>
+                <div class="form-group row mb-4">
+                    <label class="col-md-4 "><strong>Mã tham chiếu thanh toán</strong></label>
+                    <div class="col-md-8">
+                        @(Model.PaymentRefId ?? "Không có")
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        @if (!string.IsNullOrEmpty(Model.HistoryLogs))
+        {
+            <hr />
+            <h5 class="mt-3 mb-2">Lịch sử hoạt động</h5>
+            <div class="row mb-4">
+                <div class="col-12">
+                    <pre class="pre-scrollable">@Model.HistoryLogs</pre>
+                </div>
+            </div>
+        }
+        
+        @if (Model.User != null)
+        {
+            <hr />
+            <h5 class="mt-3 mb-2">Thông tin người dùng</h5>
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="form-group row mb-4">
+                        <label class="col-md-4 "><strong>Họ</strong></label>
+                        <div class="col-md-8">
+                            @Model.User.LastName
+                        </div>
+                    </div>
+                    <div class="form-group row mb-4">
+                        <label class="col-md-4 "><strong>Tên</strong></label>
+                        <div class="col-md-8">
+                            @Model.User.FirstName
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group row mb-4">
+                        <label class="col-md-4 "><strong>Email</strong></label>
+                        <div class="col-md-8">
+                            @Model.User.Email
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@functions {
+    // [windsurf]: Chức năng lấy tên loại đăng ký
+    string GetSubscriptionTypeName(byte type)
+    {
+        switch (type)
+        {
+            case 1:
+                return "Gói thường";
+            case 2:
+                return "Gói cao cấp";
+            case 3:
+                return "Gói doanh nghiệp";
+            case 4:
+                return "Gói trải nghiệm";
+            case 5:
+                return "Gói đặc biệt";
+            default:
+                return "Chưa xác định";
+        }
+    }
+
+    // [windsurf]: Chức năng lấy tên trạng thái đăng ký
+    string GetSubscriptionStatusName(byte status)
+    {
+        switch (status)
+        {
+            case 1:
+                return "Đã tạo";
+            case 2:
+                return "Đã thanh toán";
+            case 3:
+                return "Đang hoạt động";
+            case 4:
+                return "Đã hết hạn";
+            case 5:
+                return "Đã hủy";
+            default:
+                return "Chưa xác định";
+        }
+    }
+
+    // [windsurf]: Chức năng lấy class badge cho trạng thái
+    string GetStatusBadgeClass(byte status)
+    {
+        switch (status)
+        {
+            case 1:
+                return "bg-label-primary";
+            case 2:
+                return "bg-label-success";
+            case 3:
+                return "bg-label-info";
+            case 4:
+                return "bg-label-warning";
+            case 5:
+                return "bg-label-danger";
+            default:
+                return "bg-label-secondary";
+        }
+    }
+}

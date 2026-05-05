@@ -1,0 +1,356 @@
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.UserPermission>
+
+@{
+    ViewData["Title"] = "Danh sách User Permissions";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <input type="text" name="q" value="@Context.Request.Query["q"]" class="form-control" placeholder="Tìm theo key/hiển thị" />
+    </div>
+    <div class="col-md-2">
+        <input type="number" name="userId" value="@Context.Request.Query["userId"]" class="form-control" placeholder="UserId" />
+    </div>
+    <div class="col-md-2">
+        <input type="text" name="assignedByName" value="@Context.Request.Query["assignedByName"]" class="form-control" placeholder="Người gán (tên/email)" />
+    </div>
+    <div class="col-md-2">
+        <select name="pageSize" class="form-select">
+            @foreach (var s in new int[] { 5, 10, 20 })
+            {
+                if (s == Model.PageSize)
+                {
+                    <option value="@s" selected>@s</option>
+                }
+                else
+                {
+                    <option value="@s">@s</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <div class="d-flex gap-2 justify-content-end">
+            <a href="javascript:void(0)" onclick="openAssignPermissionModal()" class="btn btn-success btn-sm d-inline-flex align-items-center">
+                <i class="feather icon-plus-circle me-1"></i>
+                <span>Thêm gán quyền</span>
+            </a>
+            <button type="submit" class="btn btn-primary btn-sm d-inline-flex align-items-center">
+                <i class="feather icon-search me-1"></i>
+                <span>Tìm</span>
+            </button>
+            <button type="button" id="resetBtn" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center">
+                <i class="feather icon-refresh-cw me-1"></i>
+                <span>Đặt lại</span>
+            </button>
+        </div>
+    </div>
+</form>
+
+<div id="listContainer">
+    @Html.Partial("_List", Model)
+</div>
+
+@* Hidden antiforgery token to allow AJAX POST remove to include token *@
+<form id="__af" style="display:none">@Html.AntiForgeryToken()</form>
+
+@* Modal for details/create/edit (same scripts as Search page) *@
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Chi tiết gán quyền</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="detailModalContent">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Delete confirmation modal *@
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteConfirmMessage">Bạn chắc chắn muốn bỏ quyền này cho user?</p>
+                <div id="deleteConfirmErrors" class="text-danger d-none"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" id="deleteConfirmBtn" class="btn btn-danger">Xóa</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section PageScripts {
+    <script>
+        (function () {
+            const createUrl = '@Url.Action("Create", "UserPermissions")';
+            const editUrl = '@Url.Action("Edit", "UserPermissions")';
+            const removeUrl = '@Url.Action("Remove", "UserPermissions")';
+
+            function attachAssignFormHandler(modalEl) {
+                const form = modalEl.querySelector('form');
+                if (!form) return;
+                if (form._hasHandler) return; form._hasHandler = true;
+
+                const errorsEl = modalEl.querySelector('#assignErrors') || modalEl.querySelector('#editErrors');
+
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    const originalBtnHtml = submitBtn ? submitBtn.innerHTML : null;
+
+                    const formData = new FormData(form);
+
+                    if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Đang xử lý'; }
+
+                    fetch(form.action, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body: formData
+                    })
+                    .then(async r => {
+                        let result;
+                        try {
+                            const ct = r.headers.get('content-type') || '';
+                            if (ct.indexOf('application/json') !== -1) {
+                                result = await r.json();
+                            } else {
+                                // not JSON -> treat as error text
+                                const text = await r.text();
+                                result = { success: false, message: text };
+                            }
+                        } catch (err) {
+                            result = { success: false, message: 'Lỗi server' };
+                        }
+
+                        if (result && result.success) {
+                            if (errorsEl) { errorsEl.innerHTML = ''; errorsEl.classList.add('d-none'); }
+                            const bsModal = bootstrap.Modal.getInstance(modalEl);
+                            if (bsModal) bsModal.hide();
+                            // refresh list: submit current filter form if exists, otherwise reload page
+                            var sf = document.getElementById('searchForm');
+                            if (sf) sf.submit(); else location.reload();
+                        } else {
+                            if (errorsEl) {
+                                var html = '';
+                                if (result && result.errors) html = '<ul>' + result.errors.map(e => '<li>' + e + '</li>').join('') + '</ul>';
+                                else if (result && result.message) html = '<div>' + (result.message || 'Lỗi') + '</div>';
+                                else html = '<div>Không thể lưu thay đổi</div>';
+                                errorsEl.innerHTML = html; errorsEl.classList.remove('d-none');
+                            } else {
+                                // show the message (trim HTML tags if server returned html)
+                                var msg = result && result.message ? result.message : 'Không thể lưu thay đổi';
+                                // if looks like HTML, strip tags for alert
+                                if (msg && msg.match && msg.match(/^\s*</)) {
+                                    try { var tmp = document.createElement('div'); tmp.innerHTML = msg; msg = tmp.textContent || tmp.innerText || msg; } catch(e){}
+                                }
+                                alert(msg);
+                            }
+                        }
+
+                        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalBtnHtml; }
+                    })
+                    .catch(err => {
+                        if (errorsEl) { errorsEl.innerHTML = '<div>Lỗi mạng hoặc server</div>'; errorsEl.classList.remove('d-none'); }
+                        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalBtnHtml; }
+                    });
+                });
+            }
+
+            window.openAssignPermissionModal = function () {
+                fetch(createUrl)
+                    .then(r => r.text())
+                    .then(html => {
+                        const modalEl = document.getElementById('detailModal');
+                        modalEl.querySelector('.modal-body').innerHTML = html;
+                        // Execute any inline scripts included in the returned HTML
+                        (function executeInlineScripts(container){
+                            const scripts = Array.from(container.querySelectorAll('script'));
+                            scripts.forEach(s => {
+                                try {
+                                    const newS = document.createElement('script');
+                                    // copy attributes
+                                    for (let i = 0; i < s.attributes.length; i++) {
+                                        const a = s.attributes[i]; newS.setAttribute(a.name, a.value);
+                                    }
+                                    if (s.src) {
+                                        newS.src = s.src; newS.async = false;
+                                    } else {
+                                        newS.text = s.innerHTML;
+                                    }
+                                    s.parentNode.replaceChild(newS, s);
+                                } catch (err) { console.warn('script exec failed', err); }
+                            });
+                        })(modalEl.querySelector('.modal-body'));
+
+                        var modal = new bootstrap.Modal(modalEl);
+                        modal.show();
+                        attachAssignFormHandler(modalEl);
+                    });
+            };
+
+            // Reset button for Index search form
+            var resetBtn = document.getElementById('resetBtn');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function () {
+                    var forms = document.getElementsByTagName('form');
+                    var f = null;
+                    for (var i = 0; i < forms.length; i++) { if (forms[i].method && forms[i].method.toLowerCase() === 'get') { f = forms[i]; break; } }
+                    if (!f) { location.reload(); return; }
+                    var els = f.querySelectorAll('input, select');
+                    els.forEach(function (el) {
+                        if (el.type === 'hidden' || el.name === 'pageIndex') return;
+                        if (el.tagName.toLowerCase() === 'select') el.selectedIndex = 0;
+                        else if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
+                        else el.value = '';
+                    });
+                    f.submit();
+                });
+            }
+
+            window.openPermissionEditModal = function (userId, permissionId) {
+                fetch(editUrl + '?userId=' + userId + '&permissionId=' + permissionId)
+                    .then(r => r.text())
+                    .then(html => {
+                        const modalEl = document.getElementById('detailModal');
+                        modalEl.querySelector('.modal-body').innerHTML = html;
+                        (function executeInlineScripts(container){
+                            const scripts = Array.from(container.querySelectorAll('script'));
+                            scripts.forEach(s => {
+                                try {
+                                    const newS = document.createElement('script');
+                                    for (let i = 0; i < s.attributes.length; i++) { const a = s.attributes[i]; newS.setAttribute(a.name, a.value); }
+                                    if (s.src) { newS.src = s.src; newS.async = false; }
+                                    else { newS.text = s.innerHTML; }
+                                    s.parentNode.replaceChild(newS, s);
+                                } catch (err) { console.warn('script exec failed', err); }
+                            });
+                        })(modalEl.querySelector('.modal-body'));
+
+                        var modal = new bootstrap.Modal(modalEl);
+                        modal.show();
+                        attachAssignFormHandler(modalEl);
+                    });
+            };
+
+            window.openPermissionDetailModal = function (userId, permissionId) {
+                fetch('@Url.Action("Details", "UserPermissions")?userId=' + userId + '&permissionId=' + permissionId)
+                    .then(r => r.text())
+                    .then(html => {
+                        const modalEl = document.getElementById('detailModal');
+                        modalEl.querySelector('.modal-body').innerHTML = html;
+                        (function executeInlineScripts(container){
+                            const scripts = Array.from(container.querySelectorAll('script'));
+                            scripts.forEach(s => {
+                                try {
+                                    const newS = document.createElement('script');
+                                    for (let i = 0; i < s.attributes.length; i++) { const a = s.attributes[i]; newS.setAttribute(a.name, a.value); }
+                                    if (s.src) { newS.src = s.src; newS.async = false; }
+                                    else { newS.text = s.innerHTML; }
+                                    s.parentNode.replaceChild(newS, s);
+                                } catch (err) { console.warn('script exec failed', err); }
+                            });
+                        })(modalEl.querySelector('.modal-body'));
+
+                        var modal = new bootstrap.Modal(modalEl);
+                        modal.show();
+                    });
+            };
+
+            // New delete flow: open a Bootstrap modal to confirm, then POST via AJAX
+            let _pendingDelete = null; // { userId, permissionId }
+
+            window.openDeleteConfirm = function (userId, permissionId) {
+                _pendingDelete = { userId: userId, permissionId: permissionId };
+                const msg = document.getElementById('deleteConfirmMessage');
+                if (msg) msg.textContent = `Bạn chắc chắn muốn bỏ quyền này cho user ${userId} ?`;
+                const errors = document.getElementById('deleteConfirmErrors');
+                if (errors) { errors.innerHTML = ''; errors.classList.add('d-none'); }
+                const modalEl = document.getElementById('deleteConfirmModal');
+                const bsModal = new bootstrap.Modal(modalEl);
+                bsModal.show();
+            };
+
+            const deleteBtn = document.getElementById('deleteConfirmBtn');
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', function () {
+                    if (!_pendingDelete) return;
+                    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                    const token = tokenInput ? tokenInput.value : '';
+
+                    const formData = new FormData();
+                    formData.append('userId', _pendingDelete.userId);
+                    formData.append('permissionId', _pendingDelete.permissionId);
+                    if (token) formData.append('__RequestVerificationToken', token);
+
+                    // disable button while processing
+                    deleteBtn.disabled = true;
+                    deleteBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Đang xóa';
+
+                    fetch(removeUrl, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body: formData
+                    })
+                    .then(async r => {
+                        let result;
+                        try { result = await r.json(); } catch (e) { throw new Error('Lỗi server'); }
+
+                        const modalEl = document.getElementById('deleteConfirmModal');
+                        const bsModal = bootstrap.Modal.getInstance(modalEl);
+
+                        if (result && result.success) {
+                            if (window.toastr && typeof window.toastr.success === 'function') {
+                                window.toastr.success('Bỏ quyền thành công');
+                            } else {
+                                // Bootstrap toast fallback
+                                const t = document.createElement('div');
+                                t.className = 'toast align-items-center text-bg-success border-0';
+                                t.setAttribute('role','alert'); t.setAttribute('aria-live','assertive'); t.setAttribute('aria-atomic','true');
+                                t.innerHTML = '<div class="d-flex"><div class="toast-body">Bỏ quyền thành công</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>';
+                                document.body.appendChild(t);
+                                var toast = new bootstrap.Toast(t, { delay: 3000 }); toast.show();
+                            }
+                            if (bsModal) bsModal.hide();
+                            var sf = document.getElementById('searchForm');
+                            if (sf) sf.submit(); else location.reload();
+                        } else {
+                            const msg = (result && result.message) ? result.message : 'Không thể bỏ quyền';
+                            const errors = document.getElementById('deleteConfirmErrors');
+                            if (errors) { errors.innerHTML = msg; errors.classList.remove('d-none'); }
+                            if (window.toastr && typeof window.toastr.error === 'function') {
+                                window.toastr.error(msg);
+                            }
+                        }
+                    })
+                    .catch(err => {
+                        const errors = document.getElementById('deleteConfirmErrors');
+                        if (errors) { errors.innerHTML = err.message || 'Lỗi mạng'; errors.classList.remove('d-none'); }
+                        if (window.toastr && typeof window.toastr.error === 'function') {
+                            window.toastr.error(err.message || 'Lỗi mạng');
+                        }
+                    })
+                    .finally(() => {
+                        deleteBtn.disabled = false;
+                        deleteBtn.innerHTML = 'Xóa';
+                        _pendingDelete = null;
+                    });
+                });
+            }
+
+        })();
+    </script>
+}

@@ -1,0 +1,126 @@
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.PackageSearchQuota>
+@using Microsoft.AspNetCore.Authorization
+
+@{
+    Layout = null; // partial
+}
+
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
+
+<style>
+.
+    /* Small button styles to match the User list visual behavior */
+    .quota-list-btn {
+        background: transparent !important;
+        border: 1px solid transparent !important;
+        color: #111 !important;
+        padding: .28rem .55rem !important;
+        border-radius: .375rem !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: .35rem !important;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
+        transition: transform .08s ease, background .12s ease, box-shadow .12s ease, border-color .12s ease, color .12s ease;
+    }
+    .quota-list-btn:hover { transform: translateY(-1px); }
+    .quota-btn-view { background-color: #00BAD1  !important; border-color: #00BAD1 !important; color: #fff !important; }
+    .quota-btn-edit { background-color: #f59e0b !important; border-color: #d97706 !important; color: #fff !important; }
+    .quota-btn-delete { background-color: #dc3545 !important; border-color: #b02a37 !important; color: #fff !important; }
+    .quota-list-btn i { font-size: .95rem; }
+    .action-buttons { display: inline-flex; flex-wrap: nowrap; gap: .35rem; align-items: center; white-space: nowrap; }
+    /* Keep table layout consistent with User list */
+    .table-fixed { table-layout: fixed; width: 100%; }
+    .table-fixed th,
+    .table-fixed td { overflow: hidden; }
+    .table-fixed th.id-col,
+    .table-fixed td.id-col { width: 80px; min-width: 56px; max-width: 120px; white-space: nowrap; text-align: center; }
+    .table-fixed th.action-col,
+    .table-fixed td.action-col { width: 220px; min-width: 160px; max-width: 260px; }
+    .truncate-cell { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0 quota-table table-fixed">
+                <thead class="table-light">
+                    <tr>
+                        <th class="id-col">#</th>
+                        <th>Gói</th>
+                        <th>Giới hạn/ngày</th>
+                        <th>Chu kỳ</th>
+                        <th>Hết hạn</th>
+                        <th>Trạng thái</th>
+                        <th class="action-col text-end">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model?.Data != null && Model.Data.Any())
+                    {
+                        var index = (Model.PageIndex - 1) * Model.PageSize;
+                        foreach (var item in Model.Data)
+                        {
+                            index++;
+                            <tr>
+                                <td class="id-col">@index</td>
+                                <td>
+                                    <div class="truncate-cell" title="@(item.Package != null ? item.Package.Name : item.PackageId.ToString())">@(item.Package != null ? item.Package.Name : item.PackageId.ToString())</div>
+                                </td>
+                                <td>@(item.LimitPerDay.HasValue ? item.LimitPerDay.Value.ToString() : "-")</td>
+                                <td>@(item.PeriodDays.HasValue ? item.PeriodDays.Value.ToString() : "-")</td>
+                                <td>@(item.ExpiresAt.HasValue ? item.ExpiresAt.Value.ToString("yyyy-MM-dd") : "-")</td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-label-success">Kích hoạt</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-label-warning">Vô hiệu</span>
+                                    }
+                                </td>
+                                <td class="action-col text-end align-middle">
+                                    <div class="d-inline-flex align-items-center gap-1" style="white-space:nowrap;">
+                                        <button type="button" class="btn btn-sm quota-list-btn quota-btn-view" title="Chi tiết" onclick="loadPackageQuotaDetails(@item.PackageId)">
+                                            <i class="feather icon-eye me-1"></i>
+                                            <span class="d-none d-md-inline">Chi tiết</span>
+                                        </button>
+                                        @* Always show Edit/Delete UI controls; controller actions are protected by [Authorize]. *@
+                                        <a class="btn btn-sm quota-list-btn quota-btn-edit" title="Sửa" href="@Url.Action("Edit", "PackageSearchQuota", new { id = item.PackageId })">
+                                            <i class="feather icon-edit me-1"></i>
+                                            <span class="d-none d-md-inline">Sửa</span>
+                                        </a>
+
+                                        <form asp-action="Delete" asp-controller="PackageSearchQuota" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa cấu hình gói @((item.Package != null) ? item.Package.Name : item.PackageId.ToString())?');">
+                                            <input type="hidden" name="id" value="@item.PackageId" />
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="quota-list-btn quota-btn-delete" title="Xóa">
+                                                <i class="feather icon-trash-2 me-1"></i>
+                                                <span class="d-none d-md-inline">Xóa</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center">Không có dữ liệu</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card-footer text-center">
+        <div class="mb-2">
+            @Html.Partial("~/Views/Shared/_Pager.cshtml", Model)
+        </div>
+        <p class="text-muted mb-0">
+            Hiển thị <strong>@(Model?.Data?.Count() ?? 0)</strong> đến <strong>@(Math.Min((Model?.PageIndex ?? 1) * (Model?.PageSize ?? 1), Model?.TotalItems ?? 0))</strong> trong tổng số <strong>@(Model?.TotalItems ?? 0)</strong> bản ghi
+        </p>
+    </div>
+</div>

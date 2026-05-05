@@ -1,0 +1,204 @@
+   @model IPS.WebAdmin.Models.UserCreateModel
+
+@{
+    Layout = "CustomLayout/_Search_HorizontalForm";
+    ViewData["Title"] = "Thêm người dùng";
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/&#64;form-validation/form-validation.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/&#64;form-validation/popular.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/bootstrap5.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/auto-focus.js"></script>
+}
+
+@section PageStyles {
+    <link rel="stylesheet" href="~/vendor/css/pages/page-auth.css" />
+    <style>
+        .user-create-card { max-width: 980px; margin: 0 auto; }
+        .logo-preview { max-height: 80px; max-width: 160px; object-fit: contain; }
+        .advanced-label { font-size: 0.95rem; color: #6c757d; }
+        /* Smooth reveal for user forms -- keep visible by default so AJAX-inserted partials aren't hidden */
+        .user-card { transition: transform .28s ease; transform: translateY(8px); margin-top: 20px; }
+        .user-card.show { transform: translateY(0); }
+    </style>
+}
+
+@section SearchForm
+{
+    <div class="row mb-3">
+        <div class="col-12">
+            <h4 class="mb-0">Thêm người dùng</h4>
+        </div>
+    </div>
+}
+
+<div class="container-xxl user-create-card user-card">
+    <div class="card">
+        <div class="card-body">
+            <form action="@Url.Action("Create","User")" method="post" enctype="multipart/form-data" novalidate>
+                @Html.AntiForgeryToken()
+
+                <div class="row">
+                    <!-- Left: basic info -->
+                    <div class="col-12 col-lg-8">
+                        <h5 class="mb-3">Thông tin cơ bản</h5>
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger d-none" role="alert"></div>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label asp-for="Email" class="form-label">Email <span class="text-danger">*</span></label>
+                                <input asp-for="Email" class="form-control form-control-lg" placeholder="vd: user@company.com" />
+                                <span asp-validation-for="Email" class="form-text text-danger"></span>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label asp-for="Password" class="form-label">Mật khẩu <span class="text-danger">*</span></label>
+                                <div class="input-group form-password-toggle">
+                                    <input asp-for="Password" type="password" class="form-control" placeholder="ít nhất 6 ký tự" />
+                                    <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
+                                </div>
+                                <span asp-validation-for="Password" class="form-text text-danger"></span>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label asp-for="ConfirmPassword" class="form-label">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                                <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Nhập lại mật khẩu" />
+                                <span asp-validation-for="ConfirmPassword" class="form-text text-danger"></span>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label asp-for="FirstName" class="form-label">Họ</label>
+                                <input asp-for="FirstName" class="form-control" placeholder="Nhập họ" />
+                                <span asp-validation-for="FirstName" class="form-text text-danger"></span>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label asp-for="LastName" class="form-label">Tên</label>
+                                <input asp-for="LastName" class="form-control" placeholder="Nhập tên" />
+                                <span asp-validation-for="LastName" class="form-text text-danger"></span>
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label asp-for="DeviceLimit" class="form-label">Giới hạn thiết bị</label>
+                                <input asp-for="DeviceLimit" class="form-control" placeholder="ví dụ: 3" />
+                                <span asp-validation-for="DeviceLimit" class="form-text text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="feather icon-user-plus me-1"></i> Tạo người dùng
+                            </button>
+                            <a asp-action="Search" class="btn btn-outline-secondary btn-lg">Hủy</a>
+
+                            <button type="button" id="toggleAdvancedBtn" class="btn btn-sm btn-outline-info ms-auto">
+                                Tùy chọn nâng cao
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: advanced options -->
+                    <div class="col-12 col-lg-4">
+                        <div class="border rounded p-3">
+                            <h6 class="mb-2">Tùy chọn nâng cao (Admin)</h6>
+                            <p class="advanced-label">Mở để chỉnh các giới hạn và thông tin bổ sung cho người dùng.</p>
+
+                            <div id="advancedPanel" class="collapse">
+                                <div class="mb-3">
+                                    <label asp-for="LimitBookmarkList" class="form-label">Giới hạn bookmark</label>
+                                    <input asp-for="LimitBookmarkList" class="form-control" />
+                                    <span asp-validation-for="LimitBookmarkList" class="form-text text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="LimitNhanHieusInBookmarkList" class="form-label">Giới hạn nhãn hiệu trong bookmark</label>
+                                    <input asp-for="LimitNhanHieusInBookmarkList" class="form-control" />
+                                    <span asp-validation-for="LimitNhanHieusInBookmarkList" class="form-text text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="LimitNhanHieuTienTrinhNotification" class="form-label">Giới hạn notification</label>
+                                    <input asp-for="LimitNhanHieuTienTrinhNotification" class="form-control" />
+                                    <span asp-validation-for="LimitNhanHieuTienTrinhNotification" class="form-text text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Balance" class="form-label">Số dư khởi tạo (VNĐ)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">VNĐ</span>
+                                        <input asp-for="Balance" class="form-control" />
+                                    </div>
+                                    <span asp-validation-for="Balance" class="form-text text-danger"></span>
+                                </div>
+
+                                <div class="form-check form-switch mb-3">
+                                    <input asp-for="IsVerifiedEmail" class="form-check-input" role="switch" />
+                                    <label asp-for="IsVerifiedEmail" class="form-check-label">Đã xác thực email</label>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="LogoCompanyPhotoFile" class="form-label">Logo / Ảnh công ty (tùy chọn)</label>
+                                    <input asp-for="LogoCompanyPhotoFile" type="file" class="form-control" accept="image/*" />
+                                    <div class="mt-2">
+                                        <img id="logoPreview" src="#" alt="Logo preview" class="logo-preview d-none" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div> <!-- /.row -->
+            </form>
+        </div> <!-- /.card-body -->
+    </div> <!-- /.card -->
+</div> <!-- /.container-xxl -->
+
+@section PageScripts {
+    <script src="~/js/pages-auth.js"></script>
+    <script>
+        // Toggle advanced panel
+        document.getElementById('toggleAdvancedBtn')?.addEventListener('click', function () {
+            var adv = document.getElementById('advancedPanel');
+            if (adv) {
+                var bs = bootstrap.Collapse.getOrCreateInstance(adv);
+                bs.toggle();
+            }
+        });
+
+        // Logo preview
+        var logoInput = document.querySelector('input[name="LogoCompanyPhotoFile"]');
+        if (!logoInput) {
+            // try asp-for generated name
+            logoInput = document.querySelector('input[id$="LogoCompanyPhotoFile"]');
+        }
+        if (logoInput) {
+            logoInput.addEventListener('change', function (e) {
+                var file = e.target.files && e.target.files[0];
+                var img = document.getElementById('logoPreview');
+                if (file && img) {
+                    var reader = new FileReader();
+                    reader.onload = function (ev) {
+                        img.src = ev.target.result;
+                        img.classList.remove('d-none');
+                    };
+                    reader.readAsDataURL(file);
+                } else if (img) {
+                    img.src = '#';
+                    img.classList.add('d-none');
+                }
+            });
+        }
+
+        // Reveal animation for the create form container
+        document.addEventListener('DOMContentLoaded', function() {
+            var el = document.querySelector('.user-card');
+            if (!el) return;
+            setTimeout(function () { el.classList.add('show'); }, 20);
+        });
+    </script>
+    <partial name="_ValidationScriptsPartial" />
+}

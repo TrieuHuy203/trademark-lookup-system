@@ -1,0 +1,53 @@
+@using System.Linq
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.Permission>
+
+@{
+    // Deduplicate by normalized Name in the view as a safety net.
+    var rows = (Model?.Data ?? Enumerable.Empty<IPS.DomainEntities.SHTT.Permission>())
+                .GroupBy(p => (p.Name ?? string.Empty).Trim().ToLower())
+                .Select(g => g.First())
+                .ToList();
+}
+
+@if (rows == null || !rows.Any())
+{
+    <div class="alert alert-info">Không có quyền nào để hiển thị.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover table-sm mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:60px">#</th>
+                    <th>Key</th>
+                    <th>Tên hiển thị</th>
+                    <th>Mô tả</th>
+                    <th style="width:100px">Active</th>
+                    <th style="width:140px">Ngày tạo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in rows)
+                {
+                    <tr>
+                        <td class="align-middle">@p.Id</td>
+                        <td class="align-middle text-monospace">@p.Name</td>
+                        <td class="align-middle">@(!string.IsNullOrEmpty(p.DisplayName) ? p.DisplayName : p.Name)</td>
+                        <td class="align-middle text-truncate">@p.Description</td>
+                        <td class="align-middle">
+                            <span class="badge @(p.IsActive ? "bg-success" : "bg-secondary")">@(p.IsActive ? "Active" : "Inactive")</span>
+                        </td>
+                        <td class="align-middle">@p.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @* Use the shared pager partial to match user list behaviour (AJAX-enabled) *@
+    @if (Model != null)
+    {
+        @Html.Pager((IPS.DomainEntities.Common.PagedResult)Model)
+    }
+}

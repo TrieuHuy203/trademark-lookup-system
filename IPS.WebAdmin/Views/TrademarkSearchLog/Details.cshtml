@@ -1,0 +1,122 @@
+@model IPS.DomainEntities.SHTT.TrademarkSearchLog
+
+@{
+    ViewData["Title"] = "Chi tiết log tìm kiếm nhãn hiệu";
+    ViewData["PageHeader"] = "Quản lý log tìm kiếm";
+    ViewData["BreadcrumbName"] = "Chi tiết log tìm kiếm nhãn hiệu";
+}
+<!-- windsurf: Card thông tin chi tiết log tìm kiếm nhãn hiệu -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">
+                    Chi tiết log tìm kiếm: #@Model.Id
+                </h4>
+                <div class="heading-elements">
+                    <ul class="list-inline mb-0">
+                        <li>
+                            <a href="@Url.Action("Search")" class="btn btn-primary">
+                                <i class="feather icon-arrow-left"></i> Quay lại danh sách
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">ID</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.Id</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Từ khóa tìm kiếm</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.SearchQuery</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Địa chỉ IP</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.Ip</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Quốc gia IP</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">
+                                        @(string.IsNullOrEmpty(Model.Ipcountry) ? "Không xác định" : Model.Ipcountry)
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">User Agent</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">
+                                        @(string.IsNullOrEmpty(Model.UserAgent) ? "Không có" : Model.UserAgent)
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Thời gian tạo</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.TimeCreated.ToString("dd/MM/yyyy HH:mm:ss")</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Thời gian xử lý (ms)</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.MillisecondsResult</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Thời gian Lucene (ms)</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">
+                                        @(Model.LuceneDuration.HasValue ? Model.LuceneDuration.Value.ToString() : "Không có")
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Kết quả tìm thấy</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.SearchResultCount</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Kết quả Lucene</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">
+                                        @(Model.LuceneResultCount.HasValue ? Model.LuceneResultCount.Value.ToString() : "Không có")
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Browser ID</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">
+                                        @(string.IsNullOrEmpty(Model.BrowserUniqueId) ? "Không có" : Model.BrowserUniqueId)
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">User ID</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">
+                                        @(Model.UserIpsid.HasValue ? Model.UserIpsid.Value.ToString() : "Không có")
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

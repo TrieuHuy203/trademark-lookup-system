@@ -1,0 +1,42 @@
+-- ============================================
+-- CHECK LOGINLOGS TABLE STRUCTURE
+-- ============================================
+
+-- 1. Xem tất cả columns
+SELECT 
+    COLUMN_NAME,
+    DATA_TYPE,
+    IS_NULLABLE,
+    COLUMNPROPERTY(OBJECT_ID('[LoginLogs]'), COLUMN_NAME, 'IsIdentity') as IsIdentity
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'LoginLogs'
+ORDER BY ORDINAL_POSITION;
+
+-- 2. Xem Primary Key
+SELECT 
+    CONSTRAINT_NAME,
+    COLUMN_NAME,
+    ORDINAL_POSITION
+FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+WHERE TABLE_NAME = 'LoginLogs' AND CONSTRAINT_NAME LIKE 'PK%'
+ORDER BY ORDINAL_POSITION;
+
+-- 3. Xem Foreign Keys
+SELECT 
+    CONSTRAINT_NAME,
+    TABLE_NAME,
+    COLUMN_NAME,
+    REFERENCED_TABLE_NAME,
+    REFERENCED_COLUMN_NAME
+FROM INFORMATION_SCHEMA.REFERENTIAL_CONSTRAINTS rc
+JOIN INFORMATION_SCHEMA.KEY_COLUMN_USAGE kcu ON rc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME
+WHERE kcu.TABLE_NAME = 'LoginLogs';
+
+-- 4. Test insert - xem lỗi gì
+INSERT INTO [LoginLogs] 
+    (UserIPID, TimeCreated, IP, Source, UserAgent, DeviceType, BrowserUniqueID, IPCountry)
+VALUES 
+    (1, GETUTCDATE(), '127.0.0.1', 0, 'Test', 0, NULL, NULL);
+
+-- 5. Check if insert success
+SELECT TOP 1 * FROM LoginLogs ORDER BY ID DESC;

@@ -1,0 +1,128 @@
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.Role>
+
+@{
+    Layout = "CustomLayout/_Search_HorizontalForm";
+    ViewData["Title"] = "Danh sách Vai trò";
+    ViewData["PageHeader"] = "Quản lý vai trò";
+    ViewData["BreadcrumbName"] = "Danh sách Vai trò";
+}
+
+@section SearchForm {
+    <div class="row mb-2">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h4 class="card-title mb-0"><i class="feather icon-users text-primary me-2"></i> Tìm kiếm vai trò</h4>
+                </div>
+                <div class="card-content collapse show">
+                    <div class="card-body pt-0">
+                        <form id="searchForm" action="@Url.Action("Index", "Role")" method="GET">
+                            <input type="hidden" id="pageIndex" name="page" value="1" />
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="q">Key</label>
+                                    <input type="text" id="q" name="q" value="@Context.Request.Query["q"]" class="form-control" placeholder="Ví dụ: Admin" />
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label for="displayName">Tên hiển thị</label>
+                                    <input type="text" id="displayName" name="displayName" value="@Context.Request.Query["displayName"]" class="form-control" placeholder="Tên hiển thị" />
+                                </div>
+                                <div class="col-md-2 mb-3">
+                                    <label for="isSystem">Loại</label>
+                                    <select id="isSystem" name="isSystem" class="form-select">
+                                        @{ var s = Context.Request.Query["isSystem"].ToString(); }
+                                        <option value="">Tất cả</option>
+                                        @if (s == "true") { <option value="true" selected>Hệ thống</option> } else { <option value="true">Hệ thống</option> }
+                                        @if (s == "false") { <option value="false" selected>Tùy chỉnh</option> } else { <option value="false">Tùy chỉnh</option> }
+                                    </select>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label for="fromDate">Ngày tạo từ</label>
+                                    <input type="date" id="fromDate" name="fromDate" value="@Context.Request.Query["fromDate"]" class="form-control" />
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <label for="toDate">Ngày tạo đến</label>
+                                    <input type="date" id="toDate" name="toDate" value="@Context.Request.Query["toDate"]" class="form-control" />
+                                </div>
+                                <div class="col-md-9 mb-3 text-end">
+                                    <div class="mt-4">
+                                        <a asp-action="Create" class="btn btn-success me-2"><i class="feather icon-plus-circle"></i> Tạo vai trò</a>
+                                        <button type="submit" class="btn btn-primary"><i class="feather icon-search"></i> Tìm kiếm</button>
+                                        <button type="button" id="resetBtn" class="btn btn-label-secondary">Đặt lại</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* Antiforgery token for AJAX actions *@
+<div style="display:none">@Html.AntiForgeryToken()</div>
+
+@* <div id="search-result">
+    @await Html.PartialAsync("_List", Model)
+</div> *@
+
+@section PageScripts {
+    <script>
+        $(function(){
+            $(document).on('click', '.pagination a', function(e){
+                e.preventDefault();
+                var page = $(this).data('page');
+                $('#pageIndex').val(page);
+                $('#searchForm').submit();
+            });
+
+            $('#resetBtn').on('click', function(){
+                $('#q').val('');
+                $('#displayName').val('');
+                $('#isSystem').val('');
+                $('#fromDate').val('');
+                $('#toDate').val('');
+                $('#pageIndex').val(1);
+                $('#searchForm').submit();
+            });
+        });
+    </script>
+}
+
+@* Delete role AJAX handler *@
+<script>
+    function getAntiForgeryToken() {
+        var t = document.querySelector('input[name="__RequestVerificationToken"]');
+        return t ? t.value : '';
+    }
+
+    function deleteRole(id) {
+        if (!confirm('Bạn chắc chắn muốn xóa vai trò này?')) return;
+
+        var token = getAntiForgeryToken();
+        var formData = new FormData();
+        formData.append('id', id);
+        if (token) formData.append('__RequestVerificationToken', token);
+
+        fetch('@Url.Action("Remove","Role")', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            body: formData
+        })
+        .then(async r => {
+            let res;
+            try { res = await r.json(); } catch (e) { alert('Lỗi server'); return; }
+            if (res && res.success) {
+                // refresh list
+                location.reload();
+            } else {
+                alert(res && res.message ? res.message : 'Không thể xóa vai trò');
+            }
+        })
+        .catch(() => alert('Lỗi mạng'));
+    }
+</script>

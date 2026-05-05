@@ -1,0 +1,81 @@
+@model IPS.WebAdmin.Models.LoginLogDetailViewModel
+@{
+    ViewData["Title"] = "Chi tiết log đăng nhập";
+}
+
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <h4 class="card-title mb-0">Chi tiết log đăng nhập</h4>
+        <a class="btn btn-sm btn-secondary" asp-action="Search">
+            <i class="feather icon-arrow-left"></i> Quay lại danh sách
+        </a>
+    </div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">ID</dt>
+            <dd class="col-sm-9">@Model.Id</dd>
+
+            <dt class="col-sm-3">User ID</dt>
+            <dd class="col-sm-9">@Model.UserId</dd>
+
+            <dt class="col-sm-3">Họ tên</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.FullName) ? "-" : Model.FullName)</dd>
+
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Email) ? "-" : Model.Email)</dd>
+
+            <dt class="col-sm-3">IP</dt>
+            <dd class="col-sm-9">@Model.Ip</dd>
+
+            <dt class="col-sm-3">Quốc gia IP</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.IpCountry) ? "-" : Model.IpCountry)</dd>
+
+            <dt class="col-sm-3">Nguồn</dt>
+            <dd class="col-sm-9">
+                @switch (Model.Source)
+                {
+                    case 0:
+                        <span class="badge bg-label-primary">Web</span>
+                        break;
+                    case 1:
+                        <span class="badge bg-label-success">Mobile</span>
+                        break;
+                    case 2:
+                        <span class="badge bg-label-info">API</span>
+                        break;
+                    default:
+                        <span class="badge bg-label-secondary">Khác</span>
+                        break;
+                }
+            </dd>
+
+            <dt class="col-sm-3">Thiết bị</dt>
+            <dd class="col-sm-9">
+                @switch (Model.DeviceType)
+                {
+                    case 0:
+                        <span class="badge bg-label-secondary">Desktop</span>
+                        break;
+                    case 1:
+                        <span class="badge bg-label-success">Mobile</span>
+                        break;
+                    case 2:
+                        <span class="badge bg-label-warning">Tablet</span>
+                        break;
+                    default:
+                        <span class="badge bg-label-secondary">Khác</span>
+                        break;
+                }
+            </dd>
+
+            <dt class="col-sm-3">User Agent</dt>
+            <dd class="col-sm-9"><code class="d-block">@Model.UserAgent</code></dd>
+
+            <dt class="col-sm-3">Browser ID</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.BrowserUniqueId) ? "-" : Model.BrowserUniqueId)</dd>
+
+            <dt class="col-sm-3">Thời gian</dt>
+            <dd class="col-sm-9">@Model.TimeCreated.ToString("dd/MM/yyyy HH:mm:ss")</dd>
+        </dl>
+    </div>
+</div>

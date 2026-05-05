@@ -1,0 +1,86 @@
+@model IPS.DomainEntities.SHTT.NhanHieuUserNote
+
+@{
+    ViewData["Title"] = "Chi tiết ghi chú người dùng";
+    ViewData["PageHeader"] = "Quản lý ghi chú người dùng";
+    ViewData["BreadcrumbName"] = "Chi tiết ghi chú người dùng";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">
+                    Chi tiết ghi chú người dùng: @Model.NhanHieuSoDon
+                </h4>
+                <div class="heading-elements">
+                    <ul class="list-inline mb-0">
+                        <li>
+                            <a href="@Url.Action("Search")" class="btn btn-primary">
+                                <i class="feather icon-arrow-left"></i> Quay lại danh sách
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">ID người dùng</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.UserId</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Số đơn nhãn hiệu</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.NhanHieuSoDon</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Số tự tăng</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.AutoNumber</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Ngày tạo</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.TimeCreated.ToString("dd/MM/yyyy HH:mm:ss")</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Ngày cập nhật</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.TimeUpdated.ToString("dd/MM/yyyy HH:mm:ss")</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label class="form-label font-weight-bold">Nội dung ghi chú</label>
+                                <div class="p-3 border rounded">
+                                    @if (!string.IsNullOrEmpty(Model.NoteTextJsonArray))
+                                    {
+                                        <pre>@Model.NoteTextJsonArray</pre>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted">Không có nội dung ghi chú</p>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

@@ -1,0 +1,125 @@
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.Role>
+
+@if (Model == null || Model.Data == null || !Model.Data.Any())
+{
+    <div class="alert alert-info">Không có role nào để hiển thị.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover table-fixed">
+            <thead>
+                <tr>
+                    <th class="id-col">ID</th>
+                    <th>Key</th>
+                    <th>Tên hiển thị</th>
+                    <th>Mô tả</th>
+                    <th style="width:120px">Ngày tạo</th>
+                    <th class="action-col">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Data)
+                {
+                    <tr>
+                        <td class="id-col align-middle">@r.Id</td>
+                        <td class="align-middle text-monospace">@r.Name</td>
+                        <td class="align-middle">@(!string.IsNullOrEmpty(r.DisplayName) ? r.DisplayName : r.Name)</td>
+                        <td class="align-middle text-truncate">@r.Description</td>
+                        <td class="align-middle">@r.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td class="action-col align-middle">
+                            <div class="action-buttons">
+                                @* Điều hướng tới trang chỉnh sửa vai trò *@
+                                <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm user-list-btn user-btn-edit d-inline-flex align-items-center">
+                                    <i class="feather icon-edit"></i>
+                                    <span class="d-none d-md-inline ms-1">Sửa</span>
+                                </a>
+
+                                @if (!r.IsSystem)
+                                {
+                                    <button type="button" class="btn btn-sm btn-delete btn-outline-danger d-inline-flex align-items-center" data-role-id="@r.Id">
+                                        <i class="feather icon-trash-2"></i>
+                                        <span class="d-none d-md-inline ms-1">Xóa</span>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Hệ thống</span>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @Html.Pager((IPS.DomainEntities.Common.PagedResult)Model)
+}
+
+@* Delete confirmation modal (shared) *@
+<div class="modal fade" id="confirmDeleteRoleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-danger">
+            <form id="deleteRoleForm" method="post" action="@Url.Action("Remove", "Role")">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="deleteRoleId" />
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="feather icon-alert-circle me-2"></i> Xác nhận xóa vai trò</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Bạn sắp xóa vai trò này. Hành động này không thể hoàn tác. Vui lòng xác nhận để tiếp tục.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Xóa vai trò</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        function openConfirm(id) {
+            var input = document.getElementById('deleteRoleId');
+            if (input) input.value = id;
+            var modalEl = document.getElementById('confirmDeleteRoleModal');
+            var modal = new bootstrap.Modal(modalEl);
+            modal.show();
+        }
+
+        // attach click handlers
+        document.querySelectorAll('.btn-delete').forEach(function(b){
+            b.addEventListener('click', function(e){
+                var id = b.getAttribute('data-role-id');
+                openConfirm(id);
+            });
+        });
+
+        // submit form via AJAX to keep UX consistent
+        var form = document.getElementById('deleteRoleForm');
+        if (form) {
+            form.addEventListener('submit', function(e){
+                e.preventDefault();
+                var formData = new FormData(form);
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: formData
+                })
+                .then(async r => {
+                    let res;
+                    try { res = await r.json(); } catch (err) { alert('Lỗi server'); return; }
+                    if (res && res.success) {
+                        location.reload();
+                    } else {
+                        alert(res && res.message ? res.message : 'Không thể xóa vai trò');
+                    }
+                })
+                .catch(() => alert('Lỗi mạng'));
+            });
+        }
+    })();
+</script>

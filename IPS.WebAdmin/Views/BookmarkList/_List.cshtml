@@ -1,0 +1,64 @@
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.BookmarkList>
+
+@if (Model == null || !Model.Data.Any())
+{
+    return;
+}
+
+<div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tên danh sách</th>
+                <th>Người dùng</th>
+                <th>Số lượng bookmark</th>
+                <th>Loại danh sách</th>
+                <th>Trạng thái</th>
+                <th>Ngày tạo</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var bookmarkList in Model.Data)
+            {
+                <tr>
+                    <td>@bookmarkList.Id</td>
+                    <td>@bookmarkList.Name</td>
+                    <td>@bookmarkList.User?.Email</td>
+                    <td>@bookmarkList.NhanhieuBookmarks?.Count</td>
+                    <td>
+                        @if (bookmarkList.Type == 1)
+                        {
+                            <span class="badge badge-pill badge-primary">Cá nhân</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-pill badge-info">Chia sẻ</span>
+                        }
+                    </td>
+                    <td>
+                        @if (bookmarkList.Status == 1)
+                        {
+                            <span class="badge badge-pill badge-success">Hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-pill badge-danger">Không hoạt động</span>
+                        }
+                    </td>
+                    <td>@bookmarkList.TimeCreated.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-info btn-view-detail" data-id="@bookmarkList.Id">
+                                <i class="feather icon-info"></i> Chi tiết
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@* Sử dụng HtmlHelper Extension để hiển thị pager *@
+@Html.Pager(Model) 

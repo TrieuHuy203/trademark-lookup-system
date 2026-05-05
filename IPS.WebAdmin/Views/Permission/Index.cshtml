@@ -1,0 +1,108 @@
+@using System.Linq
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.Permission>
+
+@{
+    Layout = "CustomLayout/_Search_HorizontalForm";
+    ViewData["Title"] = "Danh sách Quyền";
+    ViewData["PageHeader"] = "Quản lý phân quyền";
+    ViewData["BreadcrumbName"] = "Danh sách Quyền";
+
+    // Deduplicate rows in the view as a safety net
+    var rows = (Model?.Data ?? Enumerable.Empty<IPS.DomainEntities.SHTT.Permission>())
+                .GroupBy(p => (p.Name ?? string.Empty).Trim().ToLower())
+                .Select(g => g.First())
+                .ToList();
+}
+
+@section SearchForm {
+    <div class="row mb-2">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <h4 class="card-title mb-0"><i class="feather icon-lock text-primary me-2"></i> Tìm kiếm quyền</h4>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <a data-action="collapse" title="Thu gọn" class="text-muted">
+                            <i class="feather icon-chevron-down"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card-content collapse show">
+                    <div class="card-body pt-0">
+                        <form id="searchForm" action="@Url.Action("Index", "Permission")" method="GET">
+                            <input type="hidden" id="pageIndex" name="page" value="1" />
+
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="name">Key (Name)</label>
+                                        <input type="text" id="name" name="q" value="@Context.Request.Query["q"]" class="form-control" placeholder="Ví dụ: Voucher.View" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="displayName">Tên hiển thị</label>
+                                        <input type="text" id="displayName" name="displayName" value="@Context.Request.Query["displayName"]" class="form-control" placeholder="Tên hiển thị" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2 mb-3">
+                                    <div class="form-group">
+                                        <label for="isActive">Trạng thái</label>
+                                        <select id="isActive" name="isActive" class="form-select">
+                                            @{
+                                                var isActive = Context.Request.Query["isActive"].ToString();
+                                            }
+                                            <option value="">Tất cả</option>
+                                            @if (isActive == "true") { <option value="true" selected>Active</option> } else { <option value="true">Active</option> }
+                                            @if (isActive == "false") { <option value="false" selected>Inactive</option> } else { <option value="false">Inactive</option> }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2 mb-3">
+                                    <div class="form-group">
+                                        <label for="fromDate">Ngày tạo từ</label>
+                                        <input type="date" id="fromDate" name="fromDate" value="@Context.Request.Query["fromDate"]" class="form-control" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2 mb-3">
+                                    <div class="form-group">
+                                        <label for="toDate">Ngày tạo đến</label>
+                                        <input type="date" id="toDate" name="toDate" value="@Context.Request.Query["toDate"]" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12 text-end">
+                                    
+                                    <button type="submit" class="btn btn-primary me-2">
+                                        <i class="feather icon-search"></i> Tìm kiếm
+                                    </button>
+                                    <button type="button" id="resetBtn" class="btn btn-label-secondary">
+                                        <i class="feather icon-refresh-cw"></i> Đặt lại
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section PageStyles {
+    <style>
+        .perm-btn { margin-left: .15rem; margin-right: .15rem; }
+        .perm-btn:hover { transform: translateY(-1px); }
+        .text-monospace { font-family: monospace; }
+        .table td.text-truncate { max-width: 320px; }
+    </style>
+}

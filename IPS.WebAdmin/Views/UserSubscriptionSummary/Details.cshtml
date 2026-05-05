@@ -1,0 +1,104 @@
+@model IPS.DomainEntities.SHTT.UserSubscriptionSummary
+
+@{
+    ViewData["Title"] = "Chi tiết thông tin đăng ký gói người dùng";
+    ViewData["PageHeader"] = "Quản lý thông tin đăng ký gói người dùng";
+    ViewData["BreadcrumbName"] = "Chi tiết thông tin đăng ký gói người dùng";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">
+                    Chi tiết thông tin đăng ký gói người dùng: Người dùng ID @Model.UserId - Gói dịch vụ ID @Model.PackageId
+                </h4>
+                <div class="heading-elements">
+                    <ul class="list-inline mb-0">
+                        <li>
+                            <a href="@Url.Action("Search")" class="btn btn-primary">
+                                <i class="feather icon-arrow-left"></i> Quay lại danh sách
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">ID Người dùng</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.UserId</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">ID Gói dịch vụ</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.PackageId</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Ngày kết thúc</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.EndDate.ToString("dd/MM/yyyy HH:mm:ss")</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Số người dùng được chia sẻ</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.NumberOfSharedUsers</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Ngày tạo</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.TimeCreated.ToString("dd/MM/yyyy HH:mm:ss")</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Ngày cập nhật</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.TimeUpdated.ToString("dd/MM/yyyy HH:mm:ss")</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    @if (Model.User != null)
+                    {
+                        <hr />
+                        <h5 class="mt-3 mb-2">Thông tin người dùng</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-md-4 col-form-label font-weight-bold">Họ</label>
+                                    <div class="col-md-8">
+                                        <p class="form-control-static">@Model.User.LastName</p>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-md-4 col-form-label font-weight-bold">Tên</label>
+                                    <div class="col-md-8">
+                                        <p class="form-control-static">@Model.User.FirstName</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-md-4 col-form-label font-weight-bold">Email</label>
+                                    <div class="col-md-8">
+                                        <p class="form-control-static">@Model.User.Email</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

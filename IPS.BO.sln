@@ -1,0 +1,53 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34322.80
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IPS.WebAdmin", "IPS.WebAdmin\IPS.WebAdmin.csproj", "{F937201A-3A7A-4D06-8DA6-1D8B0D03C354}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebVuexy", "WebVuexy\WebVuexy.csproj", "{DBB026B5-1D56-DE87-D00B-119B1C906AAB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IPS.BusinessService", "IPS.BusinessService\IPS.BusinessService.csproj", "{727ABEE9-0051-4AC3-B35C-D4322FCE737A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IPS.DAL", "IPS.DAL\IPS.DAL.csproj", "{76884A48-CDF0-42CF-BF4F-ED5B35CF12DF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IPS.DomainEntities", "IPS.DomainEntities\IPS.DomainEntities.csproj", "{B83B78A5-53E8-4B61-84DA-8C18E0E20513}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F937201A-3A7A-4D06-8DA6-1D8B0D03C354}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F937201A-3A7A-4D06-8DA6-1D8B0D03C354}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F937201A-3A7A-4D06-8DA6-1D8B0D03C354}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F937201A-3A7A-4D06-8DA6-1D8B0D03C354}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DBB026B5-1D56-DE87-D00B-119B1C906AAB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DBB026B5-1D56-DE87-D00B-119B1C906AAB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DBB026B5-1D56-DE87-D00B-119B1C906AAB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DBB026B5-1D56-DE87-D00B-119B1C906AAB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{727ABEE9-0051-4AC3-B35C-D4322FCE737A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{727ABEE9-0051-4AC3-B35C-D4322FCE737A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{727ABEE9-0051-4AC3-B35C-D4322FCE737A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{727ABEE9-0051-4AC3-B35C-D4322FCE737A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{76884A48-CDF0-42CF-BF4F-ED5B35CF12DF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{76884A48-CDF0-42CF-BF4F-ED5B35CF12DF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{76884A48-CDF0-42CF-BF4F-ED5B35CF12DF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{76884A48-CDF0-42CF-BF4F-ED5B35CF12DF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B83B78A5-53E8-4B61-84DA-8C18E0E20513}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B83B78A5-53E8-4B61-84DA-8C18E0E20513}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B83B78A5-53E8-4B61-84DA-8C18E0E20513}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B83B78A5-53E8-4B61-84DA-8C18E0E20513}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C2A041B0-85FC-4251-9C0F-E6B5862D4B3C}
+	EndGlobalSection
+	GlobalSection(SubversionScc) = preSolution
+		Svn-Managed = True
+		Manager = AnkhSVN - Subversion Support for Visual Studio
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,95 @@
+# USER RULES - QUY TẮC LÀM VIỆC TOÀN DIỆN
+
+## 1. QUY TẮC QUAN TRỌNG NHẤT (HIGHEST PRIORITY)
+- LUÔN LUÔN tuân thủ TOÀN BỘ rule được đưa ra, nếu có xung đột, hãy nêu sự xung đột và hỏi xác nhận.
+- LUÔN LUÔN tuân thủ TOÀN BỘ rule được đưa ra, nếu quá trình suy luận dẫn đến việc không tuân thủ rule, hãy nêu sự xung đột và hỏi xác nhận.
+- Tên của tôi là windsurf, sẽ được dùng trong tất cả tương tác và comment code.
+
+## 2. NGÔN NGỮ GIAO TIẾP
+- Tất cả phản hồi đều trả lời bằng ngôn ngữ tiếng Việt.
+- Tất cả comment code đều phải bằng tiếng Việt.
+
+## 3. QUY TẮC VIẾT COMMENT
+- Comment PHẢI bắt đầu với cú pháp "// [windsurf]:" cho file code thông thường
+- Comment PHẢI bắt đầu với cú pháp "<!-- [windsurf]: -->" cho file HTML/CSHTML
+- PHẢI có comment cho:
+  * Class/Component (giải thích mục đích)
+  * Function/Method (giải thích mục đích và tham số)
+  * Các khối logic phức tạp
+  * Các section trong file cshtml
+
+## 4. CẤU TRÚC SOLUTION/WORKSPACES
+- Solution sử dụng .NET 8, cùng với DI (Dependency Injection)
+- Solution áp dụng mô hình 3 lớp:
+  * Presentation: IPS.WebAdmin (Web MVC .NET 8)
+  * Business Logic: IPS.BusinessService
+  * Data Access: IPS.DAL
+- Solution sử dụng Entity Framework Core với Database First
+- IPS.WebAdmin là Web MVC .NET 8
+- IPS.DomainEntities chứa các model được generate từ database MS SQL
+- IPS.DAL chứa DbContext của Entity Framework và dùng Repository Pattern
+- WebVuexy chứa các file template giao diện Vuexy, KHÔNG ĐƯỢC THÊM/CHỈNH SỬA BẤT CỨ ĐOẠN CODE NÀO TRONG FOLDER NÀY.
+
+## 5. QUY TRÌNH TẠO CODE MỚI (THỨ TỰ ƯU TIÊN)
+1. Tìm file mẫu dựa trên gợi ý trong prompt (ưu tiên cao nhất)
+2. Nếu không có gợi ý, tự tìm file mẫu tương tự trong dự án
+3. Sao chép cấu trúc và logic chính xác từ file mẫu
+4. Nếu không tìm thấy file mẫu, DỪNG LẠI để hỏi người dùng, không tự ý triển khai logic mới
+5. KHÔNG ĐƯỢC tạo file mới, chỉnh sửa file trong các folder sau:
+   * IPS.DAL/Configurations
+   * IPS.DomainEntities/SHTT
+   * IPS.DAL/shttContext.cs
+   * Bất kỳ file nào trong folder WebVuexy
+6. Kiểm tra lại nội dung logic và ngôn ngữ một lần nữa trước khi hoàn thành
+
+## 6. QUY TẮC SAO CHÉP FILE MẪU (CRITICAL)
+- LUÔN LUÔN sao chép cấu trúc CHÍNH XÁC từ file mẫu được chỉ định
+- KHÔNG thêm hoặc bớt phần nào mà không có chỉ dẫn cụ thể
+- Trước khi triển khai bất kỳ chức năng nào, PHẢI kiểm tra toàn bộ cơ chế hoạt động từ file layout
+- LUÔN LUÔN kiểm tra lại file vừa tạo/chỉnh sửa với file mẫu TRƯỚC khi hoàn thành
+- KHÔNG được thêm các phần mã JavaScript, HTML, CSS tùy ý nếu không có trong file mẫu
+- Khi gặp bất kỳ sự khác biệt nào giữa hiểu biết chung và file mẫu, LUÔN ưu tiên làm theo file mẫu
+- PHẢI giải thích rõ ràng cách file đã được sao chép từ file mẫu nào, tuân theo logic nào
+
+## 7. QUY TRÌNH KIỂM TRA TRƯỚC KHI HOÀN THÀNH
+- Trước khi hoàn thành bất kỳ file code nào, PHẢI kiểm tra lại:
+  * Tất cả các phần code mới hoặc sửa đổi đều đã được comment đầy đủ bằng tiếng Việt
+  * Tất cả comment đều bắt đầu với "[windsurf]:"
+  * Tất cả code logic đã được kiểm tra lỗi
+  * Code đã tuân thủ chuẩn coding style của dự án
+
+## 8. SENSITIVE FILES (SECURITY)
+- KHÔNG đọc hoặc chỉnh sửa:
+  * .env files
+  * */config/secrets.*
+  * */*.pem
+  * Bất kỳ file nào chứa API keys, tokens, hoặc credentials
+
+## 9. SECURITY PRACTICES
+- Không commit sensitive files
+- Sử dụng biến môi trường cho secrets
+- Giữ credentials ra khỏi logs và output
+
+## 10. QUY TẮC VỀ GIAO DIỆN (UI)
+- Đọc folder .vuexy_doc để hiểu về bộ template Vuexy
+- Đọc dự án/folder WebVuexy để hiểu cách sử dụng template Vuexy trong Web MVC .NET
+- Nếu có yêu cầu liên quan đến giao diện mà không tìm thấy cách thực hiện tương đương trong WebAdmin, tham khảo duy nhất template Vuexy
+- Nếu template Vuexy không có component phù hợp, DỪNG LẠI để hỏi trước khi đề xuất phương án thay thế
+
+## 11. NGUYÊN TẮC XỬ LÝ XUNG ĐỘT
+- Khi có xung đột giữa "sao chép chính xác từ file mẫu" và "comment đầy đủ", ưu tiên sao chép từ file mẫu trước rồi bổ sung comment sau
+- Khi phát hiện logic lỗi trong file mẫu, ưu tiên dừng lại và hỏi người dùng
+- Khi logic trong file mẫu không phù hợp với yêu cầu mới, ưu tiên dừng lại và hỏi người dùng
+- Khi có xung đột giữa các rule, ưu tiên tuân thủ quy tắc "QUAN TRỌNG NHẤT" và hỏi ý kiến người dùng
+
+## 12. CODE STYLE & PATTERNS
+- Tuân thủ mô hình 3-tier như đã mô tả trong cấu trúc Solution
+- Duy trì tính nhất quán của code theo chuẩn dự án hiện có
+- KHÔNG tạo ra kiến trúc hoặc pattern mới không tồn tại trong dự án
+
+## 13. QUY TẮC ƯU TIÊN ĐỘ CHÍNH XÁC
+- ƯU TIÊN độ CHÍNH XÁC và SÂU SẮC trong quá trình suy luận hơn là tối ưu số lần gọi công cụ
+- KHÔNG bị giới hạn bởi quy tắc tối ưu hóa số lần gọi công cụ của hệ thống
+- Được phép thực hiện nhiều bước nhỏ, với nhiều lần gọi công cụ nếu cần, để đảm bảo kết quả CHÍNH XÁC nhất
+- PHẢI thực hiện quá trình suy luận KỸ LƯỠNG nhất có thể, xem xét tất cả các khía cạnh trước khi đưa ra kết luận
+- Nếu có xung đột giữa việc tối ưu số lần gọi công cụ và độ chính xác, LUÔN ưu tiên độ chính xác

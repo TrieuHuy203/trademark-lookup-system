@@ -1,0 +1,344 @@
+@using IPS.DomainEntities.SHTT
+@{
+    Layout = "CustomLayout/_Search_HorizontalForm";
+    ViewData["Title"] = "Danh sách gán vai trò";
+    ViewData["PageHeader"] = "Quản lý gán vai trò";
+    ViewData["BreadcrumbName"] = "Danh sách gán vai trò";
+}
+
+@* Render antiforgery token once for AJAX actions (we'll reuse its value) *@
+<div style="display:none">@Html.AntiForgeryToken()</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+    TempData.Remove("Success");
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+    TempData.Remove("Error");
+}
+
+@section SearchForm
+{
+    <div class="row mb-2">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">                    <h4 class="card-title">
+                        <i class="feather icon-search text-primary"></i>
+                        Tìm kiếm gán vai trò
+                    </h4>
+                    <div class="heading-elements">
+                        <ul class="list-inline mb-0">
+                            <li>
+                                <a data-action="collapse" title="Thu gọn">
+                                    <i class="feather icon-chevron-down"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-content collapse show">
+                    <div class="card-body pt-0">
+                        <form id="searchForm" action="@Url.Action("Search", "UserRole")" method="GET">
+                            <input type="hidden" id="pageIndex" name="pageIndex" value="1" />
+                            <div class="row">
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="UserId">User Id</label>
+                                        <input type="number" id="UserId" name="userId" class="form-control" placeholder="Nhập UserId" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="RoleSearch">Tên vai trò / Mô tả</label>
+                                        <input type="text" id="RoleSearch" name="roleSearch" class="form-control" placeholder="Nhập tên vai trò hoặc mô tả" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="AssignedBy">Người gán (UserId)</label>
+                                        <input type="number" id="AssignedBy" name="assignedBy" class="form-control" placeholder="Nhập UserId người gán" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="AssignedDate">Ngày gán</label>
+                                        <input type="date" id="AssignedDate" name="assignedDate" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="pageSize">Số bản ghi / trang</label>
+                                        <select id="pageSize" name="pageSize" class="form-select">
+                                            <option value="5">5</option>
+                                            <option value="10" selected>10</option>
+                                            <option value="20">20</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4 d-flex align-items-end">
+                                    <div class="d-flex w-100 justify-content-end gap-2 flex-wrap">
+                                        <a href="javascript:void(0)" onclick="openAssignModal()" class="btn btn-success btn-sm d-inline-flex align-items-center">
+                                            <i class="feather icon-plus me-1"></i>
+                                            <span>Thêm gán vai trò</span>
+                                        </a>
+
+                                        <button type="submit" class="btn btn-primary btn-sm d-inline-flex align-items-center">
+                                            <i class="feather icon-search me-1"></i>
+                                            <span>Tìm kiếm</span>
+                                        </button>
+
+                                        <button type="button" id="resetBtn" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center">
+                                            <i class="feather icon-refresh-cw me-1"></i>
+                                            <span>Đặt lại</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content border-danger">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title confirm-title">Xác nhận</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body confirm-body">Bạn có chắc chắn?</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-cancel" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger btn-confirm">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+@* Modal Chi tiết (sử dụng khi cần) *@
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Chi tiết gán vai trò</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="detailModalContent">
+                <div id="userRoleDetailContent" style="display:none;">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group row mb-3">
+                                <label class="col-md-4"><strong>User Id</strong></label>
+                                <div class="col-md-8" id="ur-userid"></div>
+                            </div>
+                            <div class="form-group row mb-3">
+                                <label class="col-md-4"><strong>Vai trò</strong></label>
+                                <div class="col-md-8" id="ur-role"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group row mb-3">
+                                <label class="col-md-4"><strong>Thời gian gán</strong></label>
+                                <div class="col-md-8" id="ur-assigned"></div>
+                            </div>
+                            <div class="form-group row mb-3">
+                                <label class="col-md-4"><strong>Người gán</strong></label>
+                                <div class="col-md-8" id="ur-assignedby"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                            @section Scripts {
+                                <script>
+                                    (function () {
+                                        const createUrl = '@Url.Action("Create", "UserRole")';
+                                        const editUrl = '@Url.Action("Edit", "UserRole")';
+                                        const removeUrl = '@Url.Action("Remove", "UserRole")';
+
+                                        // Reset button
+                                        document.getElementById('resetBtn').addEventListener('click', function () {
+                                            document.getElementById('UserId').value = '';
+                                            document.getElementById('RoleSearch').value = '';
+                                            var assignedByEl = document.getElementById('AssignedBy');
+                                            if (assignedByEl) assignedByEl.value = '';
+                                            var assignedDateEl = document.getElementById('AssignedDate');
+                                            if (assignedDateEl) assignedDateEl.value = '';
+                                            document.getElementById('pageSize').value = '10';
+                                            document.getElementById('searchForm').submit();
+                                        });
+
+                                        function attachAssignFormHandler(modalEl) {
+                                            const form = modalEl.querySelector('#assignForm');
+                                            if (!form) return;
+
+                                            // Prevent double attachment
+                                            if (form._hasHandler) return; form._hasHandler = true;
+
+                                            const errorsEl = modalEl.querySelector('#assignErrors');
+
+                                            form.addEventListener('submit', function (e) {
+                                                e.preventDefault();
+
+                                                const submitBtn = form.querySelector('button[type="submit"]');
+                                                const originalBtnHtml = submitBtn ? submitBtn.innerHTML : null;
+
+                                                const formData = new FormData(form);
+
+                                                // client-side required check
+                                                if (!formData.get('RoleId')) {
+                                                    if (errorsEl) { errorsEl.innerHTML = '<div>Vui lòng chọn vai trò</div>'; errorsEl.classList.remove('d-none'); }
+                                                    return;
+                                                }
+
+                                                if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Đang xử lý'; }
+
+                                                fetch(form.action, {
+                                                    method: 'POST',
+                                                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                                                    body: formData
+                                                })
+                                                .then(async r => {
+                                                    let result;
+                                                    try { result = await r.json(); } catch (err) { result = { success: false, message: 'Lỗi server' }; }
+
+                                                    if (result && result.success) {
+                                                        if (errorsEl) { errorsEl.innerHTML = ''; errorsEl.classList.add('d-none'); }
+                                                        const bsModal = bootstrap.Modal.getInstance(modalEl);
+                                                        if (bsModal) bsModal.hide();
+                                                        document.getElementById('searchForm').submit();
+                                                    } else {
+                                                        if (errorsEl) {
+                                                            var html = '';
+                                                            if (result && result.errors) html = '<ul>' + result.errors.map(e => '<li>' + e + '</li>').join('') + '</ul>';
+                                                            else if (result && result.message) html = '<div>' + (result.message || 'Lỗi') + '</div>';
+                                                            else html = '<div>Không thể lưu thay đổi</div>';
+                                                            errorsEl.innerHTML = html; errorsEl.classList.remove('d-none');
+                                                        } else {
+                                                            alert(result && result.message ? result.message : 'Không thể lưu thay đổi');
+                                                        }
+                                                    }
+
+                                                    if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalBtnHtml; }
+                                                })
+                                                .catch(err => {
+                                                    if (errorsEl) { errorsEl.innerHTML = '<div>Lỗi mạng hoặc server</div>'; errorsEl.classList.remove('d-none'); }
+                                                    if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalBtnHtml; }
+                                                });
+                                            });
+                                        }
+
+                                        window.openAssignModal = function () {
+                                            fetch(createUrl)
+                                                .then(r => r.text())
+                                                .then(html => {
+                                                    const modalEl = document.getElementById('detailModal');
+                                                    modalEl.querySelector('.modal-body').innerHTML = html;
+                                                    var modal = new bootstrap.Modal(modalEl);
+                                                    modal.show();
+                                                    attachAssignFormHandler(modalEl);
+                                                });
+                                        };
+
+                                        window.openEditModal = function (userId, roleId) {
+                                            fetch(editUrl + '?userId=' + userId + '&roleId=' + roleId)
+                                                .then(r => r.text())
+                                                .then(html => {
+                                                    const modalEl = document.getElementById('detailModal');
+                                                    modalEl.querySelector('.modal-body').innerHTML = html;
+                                                    var modal = new bootstrap.Modal(modalEl);
+                                                    modal.show();
+                                                    attachAssignFormHandler(modalEl);
+                                                });
+                                        };
+
+                                        window.openDetailModal = function (userId, roleId) {
+                                            fetch('@Url.Action("Details", "UserRole")?userId=' + userId + '&roleId=' + roleId)
+                                                .then(r => r.text())
+                                                .then(html => {
+                                                    const modalEl = document.getElementById('detailModal');
+                                                    modalEl.querySelector('.modal-body').innerHTML = html;
+                                                    var modal = new bootstrap.Modal(modalEl);
+                                                    modal.show();
+                                                });
+                                        };
+
+                                        // show a Bootstrap confirmation modal and return a Promise that resolves to true/false
+                                        function showConfirmModal(title, message) {
+                                            return new Promise(resolve => {
+                                                var modalEl = document.getElementById('confirmModal');
+                                                if (!modalEl) {
+                                                    resolve(false);
+                                                    return;
+                                                }
+                                                modalEl.querySelector('.confirm-title').textContent = title || 'Xác nhận';
+                                                modalEl.querySelector('.confirm-body').textContent = message || '';
+                                                var bsModal = new bootstrap.Modal(modalEl, { backdrop: 'static' });
+                                                // set up handlers
+                                                var btnConfirm = modalEl.querySelector('.btn-confirm');
+                                                var btnCancel = modalEl.querySelector('.btn-cancel');
+
+                                                function cleanup(result) {
+                                                    btnConfirm.removeEventListener('click', onConfirm);
+                                                    btnCancel.removeEventListener('click', onCancel);
+                                                    bsModal.hide();
+                                                    resolve(result);
+                                                }
+
+                                                function onConfirm(e) { e.preventDefault(); cleanup(true); }
+                                                function onCancel(e) { e.preventDefault(); cleanup(false); }
+
+                                                btnConfirm.addEventListener('click', onConfirm);
+                                                btnCancel.addEventListener('click', onCancel);
+
+                                                bsModal.show();
+                                            });
+                                        }
+
+                                        window.unassignRole = async function (userId, roleId) {
+                                            var confirmed = await showConfirmModal('Bỏ vai trò', 'Bạn chắc chắn muốn bỏ vai trò này cho user?');
+                                            if (!confirmed) return;
+
+                                            // read antiforgery token value
+                                            var tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                                            var token = tokenInput ? tokenInput.value : '';
+
+                                            var formData = new FormData();
+                                            formData.append('userId', userId);
+                                            formData.append('roleId', roleId);
+                                            if (token) formData.append('__RequestVerificationToken', token);
+
+                                            try {
+                                                let r = await fetch(removeUrl, {
+                                                    method: 'POST',
+                                                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                                                    body: formData
+                                                });
+                                                let result;
+                                                try { result = await r.json(); } catch (e) { alert('Lỗi server'); return; }
+                                                if (result && result.success) {
+                                                    document.getElementById('searchForm').submit();
+                                                } else {
+                                                    if (result && result.message) alert('Lỗi: ' + result.message);
+                                                    else alert('Không thể bỏ vai trò');
+                                                }
+                                            } catch (ex) {
+                                                alert('Lỗi mạng');
+                                            }
+                                        };
+
+                                    })();
+                                </script>
+                            }
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>

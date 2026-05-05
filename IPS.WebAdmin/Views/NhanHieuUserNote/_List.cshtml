@@ -1,0 +1,49 @@
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.NhanHieuUserNote>
+
+@if (Model == null || !Model.Data.Any())
+{
+    return;
+}
+
+<div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>ID người dùng</th>
+                <th>Số đơn nhãn hiệu</th>
+                <th>Số tự tăng</th>
+                <th>Ngày tạo</th>
+                <th>Ngày cập nhật</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var note in Model.Data)
+            {
+                <tr>
+                    <td>@note.UserId</td>
+                    <td>@note.NhanHieuSoDon</td>
+                    <td>@note.AutoNumber</td>
+                    <td>@note.TimeCreated.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@note.TimeUpdated.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <!-- [windsurf]: Nút xem chi tiết trong modal -->
+                            <button type="button" class="btn btn-sm btn-primary btn-view-detail me-1" 
+                                    data-userid="@note.UserId" 
+                                    data-sodonnhanhieu="@note.NhanHieuSoDon" 
+                                    data-autonumber="@note.AutoNumber">
+                                <i class="feather icon-eye"></i> Xem
+                            </button>
+                            @* <a href="@Url.Action("Details", new { userId = note.UserId, nhanHieuSoDon = note.NhanHieuSoDon, autoNumber = note.AutoNumber })" class="btn btn-sm btn-info">
+                                <i class="feather icon-info"></i> Chi tiết
+                            </a> *@
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@* Sử dụng HtmlHelper Extension để hiển thị pager *@
+@Html.Pager(Model)

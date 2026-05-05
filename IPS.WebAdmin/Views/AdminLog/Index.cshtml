@@ -1,0 +1,99 @@
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.AdminActivityLog>
+@{
+    Layout = "CustomLayout/_Search_HorizontalForm";
+    ViewData["Title"] = "Nhật ký hoạt động quản trị";
+    ViewData["PageHeader"] = "Quản lý nhật ký hoạt động";
+    ViewData["BreadcrumbName"] = "Nhật ký hoạt động quản trị";
+    var filterEntity = (string)ViewBag.FilterEntity ?? "";
+    var filterAction = (string)ViewBag.FilterAction ?? "";
+}
+
+@section SearchForm
+{
+    <!-- Card Form Tìm Kiếm -->
+    <div class="row mb-2">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">
+                        <i class="feather icon-search text-primary"></i>
+                        Tìm kiếm nhật ký hoạt động
+                    </h4>
+                    <div class="heading-elements">
+                        <ul class="list-inline mb-0">
+                            <li>
+                                <a data-action="collapse" title="Thu gọn">
+                                    <i class="feather icon-chevron-down"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-content collapse show">
+                    <div class="card-body pt-0">
+                        <form id="searchForm" action="@Url.Action("Index", "AdminLog")" method="GET">
+                            <!-- Hidden field cho pageIndex để pagination hoạt động -->
+                            <input type="hidden" id="pageIndex" name="pageIndex" value="1" />
+                            <div class="row">
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="entityName" class="form-label">Tên Entity</label>
+                                        <input 
+                                            type="text" 
+                                            class="form-control" 
+                                            id="entityName" 
+                                            name="entityName" 
+                                            placeholder="VD: Package, User, VoucherCode..." 
+                                            value="@filterEntity">
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="actionType" class="form-label">Hành động</label>
+                                        <select class="form-select" id="actionType" name="actionType">
+                                            <option value="">-- Tất cả hành động --</option>
+                                            @if (filterAction == "Create")
+                                            {
+                                                <option value="Create" selected>Tạo mới</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="Create">Tạo mới</option>
+                                            }
+                                            @if (filterAction == "Update")
+                                            {
+                                                <option value="Update" selected>Cập nhật</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="Update">Cập nhật</option>
+                                            }
+                                            @if (filterAction == "Delete")
+                                            {
+                                                <option value="Delete" selected>Xóa</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="Delete">Xóa</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 text-right">
+                                    <button type="submit" class="btn btn-primary me-4 waves-effect waves-light">
+                                        <i class="feather icon-search"></i> Tìm kiếm
+                                    </button>
+                                    <button type="button" id="resetBtn" class="btn btn-label-secondary waves-effect">
+                                        <i class="feather icon-refresh-cw"></i> Đặt lại
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,249 @@
+@model IPS.DomainEntities.SHTT.AdminActivityLog
+
+@{
+    ViewData["Title"] = "Chi tiết Log";
+    var oldValues = !string.IsNullOrEmpty(Model.OldValues) ? System.Text.Json.JsonDocument.Parse(Model.OldValues) : null;
+    var newValues = !string.IsNullOrEmpty(Model.NewValues) ? System.Text.Json.JsonDocument.Parse(Model.NewValues) : null;
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <a href="@Url.Action("Index", "AdminLog")" class="btn btn-secondary mb-3">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+            <h2>
+                <i class="fas fa-info-circle"></i> Chi tiết Log #@Model.Id
+            </h2>
+        </div>
+    </div>
+
+    <!-- Basic Info -->
+    <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom-2 border-primary" style="border-bottom: 3px solid #0d6efd !important;">
+            <h5 class="mb-0 text-primary">
+                <i class="fas fa-clipboard-list"></i> Thông tin chung
+            </h5>
+        </div>
+        <div class="card-body pt-5">
+            <div class="row g-5">
+                <div class="col-lg-3 col-md-6">
+                    <div class="info-item">
+                        <div class="mb-3">
+                            <small class="text-muted text-uppercase fw-bold letter-spacing">ID Log</small>
+                        </div>
+                        <div>
+                            <code class="fs-6 bg-light p-2 rounded d-inline-block">@Model.Id</code>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="info-item">
+                        <div class="mb-3">
+                            <small class="text-muted text-uppercase fw-bold letter-spacing">Entity</small>
+                        </div>
+                        <div>
+                            <span class="badge bg-primary fs-6">@Model.EntityName</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="info-item">
+                        <div class="mb-3">
+                            <small class="text-muted text-uppercase fw-bold letter-spacing">Hành động</small>
+                        </div>
+                        <div>
+                            @{
+                                var actionBadgeClass = Model.Action == "Create" ? "bg-success" : 
+                                                      Model.Action == "Update" ? "bg-info" : 
+                                                      Model.Action == "Delete" ? "bg-danger" : "bg-secondary";
+                            }
+                            <span class="badge @actionBadgeClass fs-6">@Model.Action</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="info-item">
+                        <div class="mb-3">
+                            <small class="text-muted text-uppercase fw-bold letter-spacing">Entity ID</small>
+                        </div>
+                        <div>
+                            <code class="fs-6 bg-light p-2 rounded d-inline-block">@Model.EntityId</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-5 opacity-25">
+
+            <div class="row g-5">
+                <div class="col-lg-6">
+                    <div class="info-item">
+                        <div class="mb-3">
+                            <small class="text-muted text-uppercase fw-bold letter-spacing">ID Admin</small>
+                        </div>
+                        <div>
+                            @if (Model.AdminUserId.HasValue)
+                            {
+                                <code class="fs-6 bg-light p-2 rounded d-inline-block">@Model.AdminUserId</code>
+                            }
+                            else
+                            {
+                                <span class="text-muted fst-italic fs-6">-</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="info-item">
+                        <div class="mb-3">
+                            <small class="text-muted text-uppercase fw-bold letter-spacing">Địa chỉ IP</small>
+                        </div>
+                        <div>
+                            @if (!string.IsNullOrEmpty(Model.IpAddress))
+                            {
+                                <code class="fs-6 bg-light p-2 rounded d-inline-block">@Model.IpAddress</code>
+                            }
+                            else
+                            {
+                                <span class="text-muted fst-italic fs-6">-</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-5 opacity-25">
+
+            <div class="row g-5">
+                <div class="col-12">
+                    <div class="info-item">
+                        <div class="mb-3">
+                            <small class="text-muted text-uppercase fw-bold letter-spacing">Mô tả</small>
+                        </div>
+                        <p class="mb-0 text-secondary lh-lg">@Model.Description</p>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-5 opacity-25">
+
+            <div class="row g-5">
+                <div class="col-lg-6">
+                    <div class="info-item">
+                        <div class="mb-3">
+                            <small class="text-muted text-uppercase fw-bold letter-spacing">Thời gian tạo</small>
+                        </div>
+                        <p class="mb-0 fs-6">
+                            <i class="fas fa-calendar-alt text-primary me-2"></i>
+                            @Model.TimeCreated.ToString("dd/MM/yyyy HH:mm:ss")
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        .letter-spacing {
+            letter-spacing: 0.5px;
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+
+    <!-- Giá trị cũ -->
+    @if (oldValues != null)
+    {
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-history"></i> Giá trị cũ (Trước)
+                </h5>
+            </div>
+            <div class="card-body">
+                <pre class="bg-light p-3 rounded" style="max-height: 400px; overflow-y: auto;"><code>@System.Text.Json.JsonSerializer.Serialize(oldValues.RootElement, new System.Text.Json.JsonSerializerOptions { WriteIndented = true })</code></pre>
+            </div>
+        </div>
+    }
+
+    <!-- Giá trị mới -->
+    @if (newValues != null)
+    {
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-check-circle"></i> Giá trị mới (Sau)
+                </h5>
+            </div>
+            <div class="card-body">
+                <pre class="bg-light p-3 rounded" style="max-height: 400px; overflow-y: auto;"><code>@System.Text.Json.JsonSerializer.Serialize(newValues.RootElement, new System.Text.Json.JsonSerializerOptions { WriteIndented = true })</code></pre>
+            </div>
+        </div>
+    }
+
+    <!-- Bảng so sánh (nếu là Update) -->
+    @if (Model.Action == "Update" && oldValues != null && newValues != null)
+    {
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-exchange-alt"></i> So sánh
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 30%;">Trường</th>
+                                <th style="width: 35%; background-color: #fff3cd;">Giá trị cũ</th>
+                                <th style="width: 35%; background-color: #d4edda;">Giá trị mới</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                var oldProps = oldValues.RootElement.EnumerateObject();
+                                var newProps = newValues.RootElement.EnumerateObject();
+                                var allKeys = oldProps.Select(p => p.Name).Union(newProps.Select(p => p.Name)).Distinct();
+
+                                foreach (var key in allKeys)
+                                {
+                                    var oldVal = oldValues.RootElement.TryGetProperty(key, out var ov) ? ov.ToString() : "-";
+                                    var newVal = newValues.RootElement.TryGetProperty(key, out var nv) ? nv.ToString() : "-";
+                                    var changed = oldVal != newVal;
+
+                                    <tr class="@(changed ? "table-warning" : "")">
+                                        <td><strong>@key</strong></td>
+                                        <td style="background-color: #fff3cd;">
+                                            <code>@oldVal</code>
+                                        </td>
+                                        <td style="background-color: #d4edda;">
+                                            <code>@newVal</code>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    code {
+        background-color: #f4f4f4;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 0.85em;
+    }
+    
+    pre {
+        font-size: 0.9em;
+        line-height: 1.4;
+    }
+</style>

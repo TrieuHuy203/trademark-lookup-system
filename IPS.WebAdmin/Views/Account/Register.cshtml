@@ -1,0 +1,101 @@
+@{
+    Layout = "_BlankLayout";
+    ViewData["Title"] = "Đăng ký - IPS";
+}
+
+@section VendorStyles {
+    <link rel="stylesheet" href="~/vendor/libs/&#64;form-validation/form-validation.css" />
+}
+
+@section VendorScripts {
+    <script src="~/vendor/libs/&#64;form-validation/popular.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/bootstrap5.js"></script>
+    <script src="~/vendor/libs/&#64;form-validation/auto-focus.js"></script>
+}
+
+@section PageStyles {
+    <link rel="stylesheet" href="~/vendor/css/pages/page-auth.css" />
+}
+
+@section PageScripts {
+    <script src="~/js/pages-auth.js"></script>
+}
+
+<!-- Main register content -->
+<div class="authentication-wrapper authentication-cover">
+    <a href="/" class="app-brand auth-cover-brand">
+        <span class="app-brand-logo demo">@await Html.PartialAsync("../_Partials/_Macros")</span>
+        <span class="app-brand-text demo text-heading fw-bold">IPS - Tra cứu SHTT</span>
+    </a>
+
+    <div class="authentication-inner row m-0">
+        <!-- Left Illustration (hidden on small screens) -->
+        <div class="d-none d-lg-flex col-lg-8 p-0">
+            <div class="auth-cover-bg auth-cover-bg-color d-flex justify-content-center align-items-center">
+                <img src="~/img/illustrations/auth-register-illustration-light.png" alt="auth-register-cover" class="my-5 auth-illustration" data-app-light-img="illustrations/auth-register-illustration-light.png" data-app-dark-img="illustrations/auth-register-illustration-dark.png" />
+                <img src="~/img/illustrations/bg-shape-image-light.png" alt="auth-register-bg" class="platform-bg" data-app-light-img="illustrations/bg-shape-image-light.png" data-app-dark-img="illustrations/bg-shape-image-dark.png" />
+            </div>
+        </div>
+
+        <!-- Register panel -->
+        <div class="d-flex col-12 col-lg-4 align-items-center authentication-bg p-sm-12 p-6">
+            <div class="w-px-400 mx-auto mt-12 pt-5">
+                <h4 class="mb-1">Tạo tài khoản mới 🚀</h4>
+                <p class="mb-6">Đăng ký để bắt đầu sử dụng IPS</p>
+
+                @* Hiển thị thông báo lỗi nếu có *@
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger mb-3">@TempData["ErrorMessage"]</div>
+                }
+
+                @* Hiển thị thông báo thành công nếu có *@
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success mb-3">@TempData["SuccessMessage"]</div>
+                }
+
+                @* Register form *@
+                <form method="post" asp-controller="Account" asp-action="Register" class="mb-4">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label for="firstName" class="form-label">Họ</label>
+                        <input id="firstName" name="firstName" type="text" class="form-control" placeholder="Nhập họ" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="lastName" class="form-label">Tên</label>
+                        <input id="lastName" name="lastName" type="text" class="form-control" placeholder="Nhập tên" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input id="email" name="email" type="email" class="form-control" placeholder="name@example.com" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mật khẩu</label>
+                        <input id="password" name="password" type="password" class="form-control" placeholder="Mật khẩu (tối thiểu 6 ký tự)" required minlength="6" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Xác nhận mật khẩu</label>
+                        <input id="confirmPassword" name="confirmPassword" type="password" class="form-control" placeholder="Nhập lại mật khẩu" required minlength="6" />
+                    </div>
+
+                    <div class="mb-3">
+                        <button type="submit" class="btn btn-primary d-grid w-100">Đăng ký</button>
+                    </div>
+                </form>
+
+                <p class="text-center">
+                    <span>Đã có tài khoản?</span>
+                    <a asp-controller="Account" asp-action="Login">
+                        <span>Đăng nhập ngay</span>
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

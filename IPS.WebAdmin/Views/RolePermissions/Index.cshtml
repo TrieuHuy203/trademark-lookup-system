@@ -1,0 +1,110 @@
+@model IReadOnlyList<IPS.DomainEntities.SHTT.RolePermission>
+
+@{
+    Layout = "CustomLayout/_Search_HorizontalForm";
+    @* ViewData["Title"] = "Danh sách Role - Permission"; *@
+}
+
+
+@section SearchForm {
+    <div class="row mb-2">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h4 class="card-title mb-0"><i class="feather icon-search text-primary me-2"></i> Tìm kiếm Role-Permission</h4>
+                    <div class="d-flex align-items-center">
+                        <a data-action="collapse" title="Thu gọn" class="text-muted">
+                            <i class="feather icon-chevron-down"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="card-content collapse show">
+                    <div class="card-body pt-0">
+                        <form id="searchForm" action="@Url.Action("Index", "RolePermissions")" method="GET">
+                            <input type="hidden" id="pageIndex" name="page" value="1" />
+
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <label for="roleId">Mã Role</label>
+                                    <input type="text" id="roleId" name="roleId" value="@Context.Request.Query["roleId"]" class="form-control" placeholder="Nhập mã Role" />
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label for="roleName">Tên Role</label>
+                                    <input type="text" id="roleName" name="roleName" value="@Context.Request.Query["roleName"]" class="form-control" placeholder="Nhập tên Role" />
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label for="permissionId">Mã Permission</label>
+                                    <input type="text" id="permissionId" name="permissionId" value="@Context.Request.Query["permissionId"]" class="form-control" placeholder="Nhập mã Permission" />
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label for="permissionName">Tên Permission</label>
+                                    <input type="text" id="permissionName" name="permissionName" value="@Context.Request.Query["permissionName"]" class="form-control" placeholder="Nhập tên Permission" />
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <label for="assignedBy">Người gán (ID hoặc email)</label>
+                                    <input type="text" id="assignedBy" name="assignedBy" value="@Context.Request.Query["assignedBy"]" class="form-control" placeholder="ID hoặc email người gán" />
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label for="fromDate">Ngày gán từ</label>
+                                    <input type="date" id="fromDate" name="fromDate" value="@Context.Request.Query["fromDate"]" class="form-control" />
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label for="toDate">Ngày gán đến</label>
+                                    <input type="date" id="toDate" name="toDate" value="@Context.Request.Query["toDate"]" class="form-control" />
+                                </div>
+                                <div class="col-md-3 mb-3 text-end">
+                                    <div class="mt-4 d-flex justify-content-end align-items-center search-action-buttons">
+                                        <button type="button" id="btnAddRolePerm" class="btn btn-success btn-sm">
+                                            <i class="feather icon-plus-circle me-1"></i> Thêm Quyền
+                                        </button>
+                                        <button type="submit" class="btn btn-primary btn-sm ms-2">
+                                            <i class="feather icon-search"></i> Tìm kiếm
+                                        </button>
+                                        <button type="button" id="resetBtn" class="btn btn-label-secondary btn-sm ms-2">Đặt lại</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div style="display:none">@Html.AntiForgeryToken()</div>
+
+
+@* The list markup is rendered by the partial `_List.cshtml` into the layout's search-result container. *@
+<style>
+    /* spacing for search action buttons to avoid sticking */
+    .search-action-buttons .btn { padding: .35rem .6rem; }
+    .search-action-buttons .btn i { margin-right: .35rem; }
+</style>
+
+<script>
+    (function(){
+        var btn = document.getElementById('btnAddRolePerm');
+        if (!btn) return;
+        btn.addEventListener('click', function(){
+            fetch('@Url.Action("Create","RolePermissions")', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(r => r.text())
+            .then(html => {
+                var existing = document.getElementById('createRolePermissionModal');
+                if (existing) existing.remove();
+                var container = document.createElement('div');
+                container.innerHTML = html;
+                document.body.appendChild(container);
+                var modalEl = document.getElementById('createRolePermissionModal');
+                var modal = new bootstrap.Modal(modalEl);
+                modal.show();
+            })
+            .catch(err => { console.error(err); alert('Không thể tải form.'); });
+        });
+    })();
+</script>
+

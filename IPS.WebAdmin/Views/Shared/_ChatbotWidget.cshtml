@@ -1,0 +1,171 @@
+<div id="chatbot-container" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+    <!-- Chat Button -->
+    <button id="chatbot-btn" onclick="toggleChatbot()" style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; font-size: 28px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: transform 0.3s ease;" title="Mở chatbot">🤖</button>
+
+    <!-- Chat Window (Hidden by default) -->
+    <div id="chatbot-window" style="position: fixed; bottom: 100px; right: 20px; width: 380px; height: 550px; background: white; border-radius: 16px; box-shadow: 0 5px 40px rgba(0,0,0,0.16); display: none; flex-direction: column; overflow: hidden; animation: slideUp 0.3s ease;" class="chat-window">
+        <!-- Header -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; text-align: center; font-weight: bold; font-size: 16px;">
+            💬 Trợ lý hỗ trợ
+        </div>
+
+        <!-- Messages Area -->
+        <div id="chatbot-messages" style="flex: 1; overflow-y: auto; padding: 20px; background: #f5f5f5; display: flex; flex-direction: column; gap: 12px;"></div>
+
+        <!-- Suggested Questions (shown initially) -->
+        <div id="chatbot-suggestions" style="padding: 12px 15px; background: white; border-top: 1px solid #e2e4ea; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+            <div style="font-size: 12px; color: #888; font-weight: 600; margin-right: 4px;">💡 Gợi ý:</div>
+            <button onclick="sendSuggestion('Cách tra cứu nhãn hiệu')" style="padding: 9px 12px; background: #fff; border: 1px solid #d8dce6; border-radius: 16px; cursor: pointer; font-size: 13px; font-weight: 600; color: #2f3a4c; transition: all 0.18s ease;">🔍 Cách tra cứu nhãn hiệu</button>
+            <button onclick="sendSuggestion('Quy trình đăng ký')" style="padding: 9px 12px; background: #fff; border: 1px solid #d8dce6; border-radius: 16px; cursor: pointer; font-size: 13px; font-weight: 600; color: #2f3a4c; transition: all 0.18s ease;">📋 Quy trình đăng ký</button>
+            <button onclick="sendSuggestion('Chi phí đăng ký')" style="padding: 9px 12px; background: #fff; border: 1px solid #d8dce6; border-radius: 16px; cursor: pointer; font-size: 13px; font-weight: 600; color: #2f3a4c; transition: all 0.18s ease;">💰 Chi phí đăng ký</button>
+            <button onclick="sendSuggestion('Thời gian xử lý')" style="padding: 9px 12px; background: #fff; border: 1px solid #d8dce6; border-radius: 16px; cursor: pointer; font-size: 13px; font-weight: 600; color: #2f3a4c; transition: all 0.18s ease;">⏱️ Thời gian xử lý</button>
+            <button onclick="sendSuggestion('Liên hệ hỗ trợ')" style="padding: 9px 12px; background: #fff; border: 1px solid #d8dce6; border-radius: 16px; cursor: pointer; font-size: 13px; font-weight: 600; color: #2f3a4c; transition: all 0.18s ease;">☎️ Liên hệ hỗ trợ</button>
+        </div>
+
+        <!-- Input Area -->
+        <div style="padding: 15px; background: white; border-top: 1px solid #e0e0e0; display: flex; gap: 8px;">
+            <input id="chatbot-input" type="text" placeholder="Gõ tin nhắn..." onkeypress="if(event.key==='Enter') sendMessage()" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 20px; outline: none; font-size: 14px;">
+            <button onclick="sendMessage()" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; cursor: pointer; font-size: 18px;">➤</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .chat-window.open {
+        display: flex !important;
+    }
+    
+    .msg-bot {
+        align-self: flex-start;
+        background: white;
+        padding: 10px 15px;
+        border-radius: 12px;
+        max-width: 80%;
+        word-wrap: break-word;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .msg-user {
+        align-self: flex-end;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 10px 15px;
+        border-radius: 12px;
+        max-width: 80%;
+        word-wrap: break-word;
+    }
+</style>
+
+<script>
+// Chatbot - Gọi ChatGPT API
+async function sendMessage(responseDelayMs = 3000) {
+    const input = document.getElementById('chatbot-input');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    // Add user message
+    addMessage('user', message);
+    input.value = '';
+    
+    // Hide suggestions while typing
+    const suggestions = document.getElementById('chatbot-suggestions');
+    if (suggestions) suggestions.style.display = 'none';
+    
+    // Call ChatGPT API
+    setTimeout(async () => {
+        try {
+            const response = await fetch('/api/chatbot/ask', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ message: message })
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                addMessage('bot', '❌ Lỗi: ' + (error.error || 'Không thể kết nối ChatGPT'));
+                if (suggestions) suggestions.style.display = 'flex';
+                return;
+            }
+
+            const data = await response.json();
+            const delayMs = data.isCanned ? 3000 : 0;
+            setTimeout(() => {
+                addMessage('bot', data.answer, true);
+            }, delayMs);
+        } catch (err) {
+            addMessage('bot', '❌ Lỗi: ' + err.message);
+            if (suggestions) suggestions.style.display = 'flex';
+        }
+    }, responseDelayMs);
+}
+
+function sendSuggestion(suggestion) {
+    const input = document.getElementById('chatbot-input');
+    input.value = suggestion;
+    sendMessage(0); // trả lời ngay lập tức cho gợi ý
+}
+
+function addMessage(type, text, withTyping = false) {
+    const messagesDiv = document.getElementById('chatbot-messages');
+    const msgEl = document.createElement('div');
+    msgEl.className = type === 'bot' ? 'msg-bot' : 'msg-user';
+    
+    if (type === 'bot' && withTyping) {
+        msgEl.textContent = '';
+        messagesDiv.appendChild(msgEl);
+        const suggestions = document.getElementById('chatbot-suggestions');
+        if (suggestions) suggestions.style.display = 'none';
+        
+        let i = 0;
+        const interval = setInterval(() => {
+            msgEl.textContent += text.charAt(i);
+            i++;
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            if (i >= text.length) {
+                clearInterval(interval);
+                if (suggestions) suggestions.style.display = 'flex';
+            }
+        }, 12);
+    } else {
+        msgEl.textContent = text;
+        messagesDiv.appendChild(msgEl);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+}
+
+function toggleChatbot() {
+    const window = document.getElementById('chatbot-window');
+    const btn = document.getElementById('chatbot-btn');
+    const suggestions = document.getElementById('chatbot-suggestions');
+    
+    if (window.classList.contains('open')) {
+        window.classList.remove('open');
+        btn.textContent = '🤖';
+    } else {
+        window.classList.add('open');
+        btn.textContent = '✕';
+        
+        // Show greeting and suggestions on first open
+        if (document.getElementById('chatbot-messages').children.length === 0) {
+            addMessage('bot', 'Xin chào! 👋 Tôi là trợ lý SHTT - Hệ thống Tra cứu Nhãn Hiệu. Bạn cần tìm hiểu điều gì?');
+            if (suggestions) suggestions.style.display = 'flex';
+        }
+    }
+}
+
+// Expose to global scope
+window.toggleChatbot = toggleChatbot;
+window.sendMessage = sendMessage;
+window.sendSuggestion = sendSuggestion;
+
+// Auto init
+console.log('[Chatbot] Initialized - ChatGPT API Integration');
+</script>

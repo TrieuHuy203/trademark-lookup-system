@@ -1,0 +1,81 @@
+@{
+    Layout = "_HorizontalLayout";
+}
+
+
+@section VendorStyles {
+    @RenderSection("VendorStyles", required: false)
+}
+
+@section PageStyles {
+    @RenderSection("PageStyles", required: false)
+}
+
+@section VendorScripts {
+
+    @RenderSection("VendorScripts", required: false)
+}
+
+@section PageScripts {
+    <script>
+        // Khởi tạo khi tài liệu đã sẵn sàng
+        $(document).ready(function () {
+            // Xử lý sự kiện submit form
+            $("#searchForm").on("submit", function (e) {
+                e.preventDefault(); // Ngăn chặn hành vi mặc định của form
+
+                // Không gọi xử lý hiển thị block page vì đã xử lý ở mức toàn cục trong file site.js
+
+
+                // Lấy dữ liệu từ form
+                var formData = $(this).serialize();
+                var formAction = $(this).attr("action");
+
+                // Gửi request AJAX
+                $.ajax({
+                    url: formAction,
+                    type: 'POST',
+                    data: formData,
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest" // Thêm header để server biết đây là AJAX request
+                    },
+                    success: function (result) {
+                        // Hiển thị kết quả vào div
+                        $("#search-result").html(result);
+                    },
+                    error: function (xhr, status, error) {
+                        // Xử lý lỗi
+                        $("#search-result").html('<div class="alert alert-danger mt-3">Đã xảy ra lỗi khi tìm kiếm. Vui lòng thử lại.</div>');
+                        console.error(error);
+                    }
+                });
+            });
+
+            // Xử lý sự kiện đặt lại
+            $("#resetBtn").on("click", function () {
+                // Xóa tất cả giá trị trong form
+                $("#searchForm")[0].reset();
+
+                // Đặt lại giá trị mặc định cho trang
+                $("#pageIndex").val(1);
+
+                // Tự động kích hoạt tìm kiếm để hiển thị tất cả kết quả
+                $("#searchForm").trigger("submit");
+            });
+
+            // Tự động tìm kiếm khi trang được tải
+            $("#searchForm").trigger("submit");
+
+
+        });
+    </script>
+    @RenderSection("PageScripts", required: false)
+}
+
+@section VerticalSideBar {
+    @RenderSection("SearchForm", required: true)
+}
+
+<div id="search-result"></div>
+@RenderBody()
+

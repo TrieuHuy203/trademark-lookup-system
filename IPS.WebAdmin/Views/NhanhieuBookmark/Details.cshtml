@@ -1,0 +1,117 @@
+@model IPS.DomainEntities.SHTT.NhanhieuBookmark
+
+@{
+    ViewData["Title"] = "Chi tiết bookmark nhãn hiệu";
+    ViewData["PageHeader"] = "Quản lý bookmark nhãn hiệu";
+    ViewData["BreadcrumbName"] = "Chi tiết bookmark nhãn hiệu";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">
+                    Chi tiết bookmark nhãn hiệu: @Model.SoDon
+                </h4>
+                <div class="heading-elements">
+                    <ul class="list-inline mb-0">
+                        <li>
+                            <a href="@Url.Action("Search")" class="btn btn-primary">
+                                <i class="feather icon-arrow-left"></i> Quay lại danh sách
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">ID Bookmark List</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.ListId</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Tên Bookmark List</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.List.Name</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Loại Bookmark List</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.List.Type</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Trạng thái Bookmark List</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.List.Status</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Số đơn</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.SoDon</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Ngày tạo</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.TimeCreated.ToString("dd/MM/yyyy HH:mm:ss")</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row">
+                        <div class="col-12">
+                            <h5 class="mb-2">Thông tin người dùng</h5>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">ID người dùng</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.List.UserId</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Tên người dùng</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.List.User.FirstName @Model.List.User.LastName</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Email</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.List.User.Email</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Đã xác thực email</label>
+                                <div class="col-md-8">
+                                    @if (Model.List.User.IsVerifiedEmail)
+                                    {
+                                        <span class="badge badge-pill badge-success">Đã xác thực</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-pill badge-warning">Chưa xác thực</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

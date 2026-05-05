@@ -1,0 +1,140 @@
+@model IPS.DomainEntities.Common.PagedResult<IPS.WebAdmin.Models.LoginLogListItem>
+@{
+    Layout = "CustomLayout/_Search_HorizontalForm";
+    ViewData["Title"] = "Logs đăng nhập";
+    ViewData["PageHeader"] = "Logs đăng nhập";
+    ViewData["BreadcrumbName"] = "Logs đăng nhập";
+}
+
+@section SearchForm
+{
+    <div class="row mb-2">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">
+                        <i class="feather icon-activity text-primary"></i>
+                        Tìm kiếm log đăng nhập
+                    </h4>
+                    <div class="heading-elements">
+                        <ul class="list-inline mb-0">
+                            <li>
+                                <a data-action="collapse" title="Thu gọn">
+                                    <i class="feather icon-chevron-down"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-content collapse show">
+                    <div class="card-body pt-0">
+                        <form id="searchForm" action="@Url.Action("Search", "LoginLog")" method="GET">
+                            <input type="hidden" id="pageIndex" name="PageIndex" value="@(Model?.PageIndex ?? 1)" />
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label" for="UserId">User ID</label>
+                                    <input type="number" class="form-control" id="UserId" name="UserId" value="@Context.Request.Query["UserId"]" placeholder="Nhập User ID" />
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label" for="Email">Email</label>
+                                    <input type="text" class="form-control" id="Email" name="Email" value="@Context.Request.Query["Email"]" placeholder="Nhập email" />
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label" for="Ip">IP</label>
+                                    <input type="text" class="form-control" id="Ip" name="Ip" value="@Context.Request.Query["Ip"]" placeholder="Nhập địa chỉ IP" />
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label" for="Source">Nguồn</label>
+                                    <select class="form-select" id="Source" name="Source">
+                                        <option value="">Tất cả</option>
+                                        <option value="0" selected="@(Context.Request.Query["Source"] == "0" ? "selected" : null)">Web</option>
+                                        <option value="1" selected="@(Context.Request.Query["Source"] == "1" ? "selected" : null)">Mobile</option>
+                                        <option value="2" selected="@(Context.Request.Query["Source"] == "2" ? "selected" : null)">API</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label" for="DeviceType">Thiết bị</label>
+                                    <select class="form-select" id="DeviceType" name="DeviceType">
+                                        <option value="">Tất cả</option>
+                                        <option value="0" selected="@(Context.Request.Query["DeviceType"] == "0" ? "selected" : null)">Desktop</option>
+                                        <option value="1" selected="@(Context.Request.Query["DeviceType"] == "1" ? "selected" : null)">Mobile</option>
+                                        <option value="2" selected="@(Context.Request.Query["DeviceType"] == "2" ? "selected" : null)">Tablet</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label" for="FromDate">Từ ngày</label>
+                                    <input type="date" class="form-control" id="FromDate" name="FromDate" value="@Context.Request.Query["FromDate"]" />
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label" for="ToDate">Đến ngày</label>
+                                    <input type="date" class="form-control" id="ToDate" name="ToDate" value="@Context.Request.Query["ToDate"]" />
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label" for="PageSize">Số dòng/trang</label>
+                                    <select class="form-select" id="PageSize" name="PageSize">
+                                        <option value="10" selected="@(Context.Request.Query["PageSize"] == "10" ? "selected" : null)">10</option>
+                                        <option value="20" selected="@(Context.Request.Query["PageSize"] == "20" ? "selected" : null)">20</option>
+                                        <option value="50" selected="@(Context.Request.Query["PageSize"] == "50" ? "selected" : null)">50</option>
+                                        <option value="100" selected="@(Context.Request.Query["PageSize"] == "100" ? "selected" : null)">100</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 text-end">
+                                    <button type="submit" class="btn btn-primary me-2">
+                                        <i class="feather icon-search"></i> Tìm kiếm
+                                    </button>
+                                    <button type="button" id="resetBtn" class="btn btn-label-secondary">
+                                        <i class="feather icon-refresh-cw"></i> Đặt lại
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* <div id="list-container">
+    @await Html.PartialAsync("_List", Model ?? new IPS.DomainEntities.Common.PagedResult<IPS.WebAdmin.Models.LoginLogListItem>(10, 1, Enumerable.Empty<IPS.WebAdmin.Models.LoginLogListItem>(), 0))
+</div> *@
+
+@section Scripts {
+<script>
+    (function() {
+        // Reset form
+        document.getElementById('resetBtn')?.addEventListener('click', function() {
+            document.getElementById('UserId').value = '';
+            document.getElementById('Email').value = '';
+            document.getElementById('Ip').value = '';
+            document.getElementById('Source').value = '';
+            document.getElementById('DeviceType').value = '';
+            document.getElementById('FromDate').value = '';
+            document.getElementById('ToDate').value = '';
+            document.getElementById('PageIndex').value = 1;
+            document.getElementById('searchForm').submit();
+        });
+
+        // Pagination clicks via AJAX
+        document.addEventListener('click', function (e) {
+            var link = e.target.closest('[data-page-index]');
+            if (!link) return;
+            e.preventDefault();
+            var page = link.getAttribute('data-page-index');
+            var form = document.getElementById('searchForm');
+            if (!form) return;
+            document.getElementById('pageIndex').value = page;
+            fetch(form.action + '?' + new URLSearchParams(new FormData(form)), {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).then(r => r.text()).then(html => {
+                document.getElementById('list-container').innerHTML = html;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+    })();
+</script>
+}

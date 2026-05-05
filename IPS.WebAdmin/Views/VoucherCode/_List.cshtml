@@ -1,0 +1,356 @@
+@using IPS.DomainEntities.Common
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.VoucherCode>
+
+<style>
+    /* Compact table with WebVuexy-like header */
+    .voucher-table thead th {
+        background: #f8fafc;
+        color: #1f2d3d;
+        font-weight: 600;
+        border-bottom: 1px solid #e6e9ef;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+    .voucher-code { font-family: monospace; font-weight:600; color:#0b5ed7; }
+    .badge-custom { padding:.35em .5em; font-size:.75rem; }
+
+    /* Reuse user-list button styles so voucher action buttons match user list visuals */
+    .user-list-btn {
+        background: transparent !important;
+        border: 1px solid transparent !important;
+        color: #111 !important;
+        padding: .28rem .55rem !important;
+        border-radius: .375rem !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: .35rem !important;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
+        transition: transform .08s ease, background .12s ease, box-shadow .12s ease, border-color .12s ease, color .12s ease;
+    }
+    .user-list-btn:hover { transform: translateY(-1px); }
+
+    /* Default "view/details" button color (restore original teal) */
+    .user-btn-view {
+        background-color: #12a5ce !important;
+        border-color: #12a5ce !important;
+        color: #fff !important;
+    }
+    .user-btn-view:hover { background-color: #12a5ce !important; }
+
+    /* Activation button: voucher-only color (bright green) */
+    .user-btn-activate {
+        background-color: #085a11 !important;
+        border-color: #085a11 !important;
+        color: #fff !important;
+    }
+    .user-btn-activate:hover { background-color: #085a11 !important; }
+
+    /* Deactivate button (vô hiệu) styling */
+    .user-btn-deactivate {
+        background-color: #6c757d !important;
+        border-color: #6c757d !important;
+        color: #fff !important;
+    }
+    .user-btn-deactivate:hover { background-color: #5a6268 !important; }
+
+    .user-btn-edit {
+        background-color: #f59e0b !important;
+        border-color: #d97706 !important;
+        color: #fff !important;
+    }
+    .user-btn-edit:hover { background-color: #d97706 !important; }
+
+    .user-btn-delete, .btn-delete {
+        background-color: #dc3545 !important;
+        border-color: #b02a37 !important;
+        color: #fff !important;
+    }
+    .user-btn-delete:hover, .btn-delete:hover { background-color: #b02a37 !important; }
+
+    /* Ensure delete button is always visible and not hidden by other rules */
+    .btn-delete {
+        display: inline-flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    /* Keep icon sizing tidy */
+    .user-list-btn i { font-size: .95rem; }
+    a.user-list-btn { text-decoration: none; }
+    .badge-custom { padding:.35em .5em; font-size:.75rem; }
+    /* Table fixed layout to prevent long content breaking the layout */
+    .table-fixed {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    /* Prevent cells from expanding and hide overflow */
+    .table-fixed th,
+    .table-fixed td { overflow: hidden; }
+
+    .table-fixed th.id-col,
+    .table-fixed td.id-col {
+        width: 60px;
+        min-width: 56px;
+        max-width: 120px;
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    /* Make action column wider to protect buttons */
+    .table-fixed th.action-col,
+    .table-fixed td.action-col { width: 260px; min-width: 160px; max-width: 320px; }
+
+    /* Allow action column contents (buttons) to overflow so buttons are not clipped */
+    .table-fixed td.action-col { overflow: visible !important; }
+
+    /* Truncate long text like voucher code */  
+    .truncate-cell {
+        display: block;
+        width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Ensure action buttons don't wrap and keep fixed size */
+    .action-buttons {
+        display: inline-flex;
+        flex-wrap: nowrap;
+        gap: .25rem;
+        align-items: center;
+        white-space: nowrap;
+        position: relative; /* keep above table cells if needed */
+        z-index: 2;
+    }
+
+    /* Ensure buttons inside action-buttons keep their size and are visible */
+    .action-buttons .btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        position: relative;
+        z-index: 3;
+    }
+
+    /* Ensure delete button is positioned above other elements so it's not visually clipped */
+    .user-btn-delete, .btn-delete {
+        position: relative !important;
+        z-index: 5 !important;
+        display: inline-flex !important;
+    }
+    @@media (max-width: 767px) {
+        .voucher-actions .d-none.d-md-inline { display:none !important; }
+        .voucher-code { max-width:120px; }
+        /* On very small screens allow action column to shrink and icons-only view */
+        .table-fixed th.action-col, .table-fixed td.action-col { width: auto; min-width: 90px; }
+        .action-buttons { gap: .15rem; }
+    }
+
+    /* Ensure hover highlights the full row cells (fix broken hover clipping) */
+    .voucher-table tbody tr:hover td {
+        background-color: rgba(15, 23, 42, 0.03);
+    }
+
+    /* Soft-deleted row style */
+    .table-soft-deleted { opacity: .55; filter: grayscale(0.25); }
+    .table-soft-deleted td { pointer-events: none; }
+    .table-soft-deleted .action-buttons { pointer-events: auto; }
+</style>
+
+@if (Model == null || !Model.Data.Any())
+{
+    <div class="text-center py-4 text-muted">Không có mã voucher nào</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0 voucher-table table-fixed">
+            <colgroup>
+                <col style="width:60px" />
+                <col style="width:160px" />
+                <col />
+                <col />
+                <col />
+                <col style="width:120px" />
+                <col style="width:110px" />
+                <col style="width:260px" />
+            </colgroup>
+        <thead>
+            <tr>
+                <th class="id-col">#</th>
+                <th style="min-width:220px;">Mã</th>
+                <th>Loại</th>
+                <th>Giá trị</th>
+                <th>Thời gian</th>
+                <th>Trạng thái</th>
+                <th style="width:110px">Số lượng</th>
+                <th class="action-col">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Data)
+            {
+                var rowClass = item.IsDeleted ? "table-soft-deleted" : "";
+                <tr class="@rowClass">
+                    <td class="text-muted id-col">@item.Id</td>
+                    <td style="max-width:220px;">
+                        <div class="truncate-cell voucher-code" title="@item.Code">@item.Code</div>
+                    </td>
+                    <td>
+                        @if (item.DiscountType == 0)
+                        {
+                            <span>Phần trăm</span>
+                        }
+                        else if (item.DiscountType == 1)
+                        {
+                            <span>Tiền mặt</span>
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </td>
+                    <td>
+                        @if (item.DiscountType == 0)
+                        {
+                            <strong>@item.DiscountValue.ToString("N2")%</strong>
+                        }
+                        else if (item.DiscountType == 1)
+                        {
+                            <strong>@item.DiscountValue.ToString("N0") VNĐ</strong>
+                        }
+                        else
+                        {
+                            <span>@item.DiscountValue</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="small text-muted">@item.StartDate.ToString("dd/MM/yyyy") - @item.EndDate.ToString("dd/MM/yyyy")</div>
+                    </td>
+                    <td>
+                        @if (item.Status == 1)
+                        {
+                            <span class="badge badge-custom bg-label-success">Đang hoạt động</span>
+                        }
+                        else if (item.Status == 2)
+                        {
+                            <span class="badge badge-custom bg-label-warning">Đã hết hạn</span>
+                        }
+                        else if (item.Status == 3)
+                        {
+                            <span class="badge badge-custom bg-label-danger">Đã hủy</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-custom bg-label-secondary">Không xác định</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="small text-muted">@item.UsedQuantity / @item.TotalQuantity</div>
+                    </td>
+                    <td class="action-col">
+                        <div class="action-buttons">
+                            <button type="button" class="btn btn-sm user-list-btn user-btn-view" data-bs-toggle="modal" data-bs-target="#detailModal" onclick="loadVoucherCodeDetails(@item.Id)">
+                                <i class="feather icon-info"></i>
+                                <span class="d-none d-md-inline">Chi tiết</span>
+                            </button>
+
+                            @if (item.IsDeleted)
+                            {
+                                <button type="button" class="btn btn-sm user-list-btn user-btn-edit" disabled title="Đã xóa">
+                                    <i class="feather icon-edit-2"></i>
+                                    <span class="d-none d-md-inline">Sửa</span>
+                                </button>
+                            }
+                            else
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm user-list-btn user-btn-edit">
+                                    <i class="feather icon-edit-2"></i>
+                                    <span class="d-none d-md-inline">Sửa</span>
+                                </a>
+                            }
+
+                            <form asp-action="ToggleStatus" method="post" style="display:inline-block; margin:0;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                @if (item.Status == 1)
+                                {
+                                    <button type="submit" class="btn btn-sm user-list-btn user-btn-deactivate" title="Vô hiệu hóa" @(item.IsDeleted ? "disabled" : "")>
+                                        <i class="feather icon-eye-off"></i>
+                                        <span class="d-none d-md-inline">Vô hiệu</span>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-sm user-list-btn user-btn-activate" title="Kích hoạt" @(item.IsDeleted ? "disabled" : "")>
+                                        <i class="feather icon-eye"></i>
+                                        <span class="d-none d-md-inline">Kích hoạt</span>
+                                    </button>
+                                }
+                            </form>
+
+                          
+                            @* If the item is soft-deleted show a subtle badge *@
+                            @if (item.IsDeleted)
+                            {
+                                <span class="badge badge-custom bg-label-secondary ms-2">Đã xóa</span>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+
+    @* Pager *@
+    @Html.Pager(Model)
+
+}
+
+@* Delete confirmation modal (shared for vouchers) *@
+@* <div class="modal fade" id="confirmDeleteModalVoucher" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-danger">
+            <form asp-action="Delete" method="post" id="deleteVoucherForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="deleteVoucherId" />
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="feather icon-alert-circle me-2"></i> Xác nhận xóa</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">Bạn sắp xóa mã voucher này. Hành động này không thể hoàn tác. Vui lòng xác nhận để tiếp tục.</p>
+                    <p class="text-muted small mt-2">Nếu mã voucher đã được sử dụng, hãy đảm bảo kiểm tra dữ liệu trước khi xóa.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Xóa mã voucher</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div> *@
+
+<script>
+    (function(){
+        // Use event delegation so handlers work after AJAX insertion
+        document.addEventListener('click', function(e){
+            var btn = e.target.closest('[data-voucher-id]');
+            if (!btn) return;
+            e.preventDefault();
+            var id = btn.getAttribute('data-voucher-id');
+            var input = document.getElementById('deleteVoucherId');
+            if (input) input.value = id;
+            var modalEl = document.getElementById('confirmDeleteModalVoucher');
+            if (modalEl){
+                var modal = new bootstrap.Modal(modalEl);
+                modal.show();
+            }
+        });
+    })();
+</script>
+

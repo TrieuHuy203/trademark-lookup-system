@@ -1,0 +1,3264 @@
+@model IPS.WebAdmin.Models.HomeUserIndexViewModel
+
+@{
+    Layout = "_HomeUserLayout";
+    ViewData["Title"] = "Tra cứu Nhãn Hiệu";
+}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        background: white;
+        min-height: 100vh;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        color: #2d3436;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .container {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    
+    /* Main Card */
+    .main-card {
+        background: white;
+        border-radius: 0;
+        padding: 80px 48px;
+        box-shadow: none;
+        margin-bottom: 0;
+    }
+    
+    .page-header {
+        text-align: center;
+        margin-bottom: 48px;
+    }
+    
+    .page-header h1 {
+        font-size: 48px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 16px;
+        line-height: 1.2;
+    }
+    
+    .page-header p {
+        font-size: 18px;
+        color: #636e72;
+        margin: 0 0 32px 0;
+    }
+    
+    /* Stats Badges */
+    .stats-badges {
+        display: flex;
+        justify-content: center;
+        gap: 32px;
+        margin-top: 24px;
+        flex-wrap: wrap;
+    }
+    
+    .stat-badge {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 24px;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        border-radius: 12px;
+        border: 2px solid rgba(102, 126, 234, 0.2);
+    }
+    
+    .stat-badge-icon {
+        font-size: 28px;
+    }
+    
+    .stat-badge-content {
+        text-align: left;
+    }
+    
+    .stat-badge-number {
+        font-size: 24px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1;
+        margin-bottom: 4px;
+    }
+    
+    .stat-badge-label {
+        font-size: 13px;
+        color: #636e72;
+        font-weight: 500;
+    }
+    
+    
+    /* Search Section */
+    .search-section {
+        margin-bottom: 48px;
+    }
+    
+    .search-suggestions {
+        margin-top: 16px;
+        text-align: center;
+    }
+    
+    .search-suggestions-label {
+        font-size: 13px;
+        color: #636e72;
+        margin-bottom: 12px;
+        font-weight: 500;
+    }
+    
+    .search-suggestions-tags {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    .suggestion-tag {
+        padding: 8px 16px;
+        background: #f8f9fb;
+        border: 1px solid #e8ecf1;
+        border-radius: 20px;
+        font-size: 13px;
+        color: #636e72;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+    }
+    
+    .suggestion-tag:hover {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: transparent;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    
+    .search-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 28px;
+        padding: 6px;
+        background: #f8f9fb;
+        border-radius: 12px;
+    }
+    
+    .search-tab {
+        padding: 12px 24px;
+        border: none;
+        background: transparent;
+        font-size: 14px;
+        font-weight: 600;
+        color: #636e72;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .search-tab.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    .search-tab:hover:not(.active) {
+        background: #e8ecf1;
+        color: #2d3436;
+    }
+    
+    .search-input-group {
+        display: flex;
+        gap: 12px;
+    }
+    
+    .search-input-group input {
+        flex: 1;
+        padding: 16px 20px;
+        border: 2px solid #e8ecf1;
+        border-radius: 12px;
+        font-size: 15px;
+        background-color: white;
+        transition: all 0.3s;
+    }
+    
+    .search-input-group input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    
+    .search-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 16px 32px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .search-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+    
+    .search-image-upload {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 32px 20px;
+        background: linear-gradient(135deg, #f8f9fb 0%, #e8ecf1 100%);
+        border: 2px dashed #cbd5e0;
+        border-radius: 16px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .search-image-upload:hover {
+        border-color: #667eea;
+        background: linear-gradient(135deg, #f0f4ff 0%, #e8ecff 100%);
+        transform: translateY(-2px);
+    }
+    
+    .search-image-upload i {
+        color: #667eea;
+        font-size: 24px;
+    }
+
+    /* Search Results */
+    .search-results {
+        margin-top: 32px;
+        border: none;
+        border-radius: 16px;
+        padding: 28px;
+        background: #fff;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .search-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 14px;
+        margin-top: 16px;
+    }
+
+    .search-table th,
+    .search-table td {
+        padding: 16px;
+        border-bottom: 1px solid #f1f3f5;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    .search-table th {
+        background: linear-gradient(135deg, #f8f9fb 0%, #f1f3f5 100%);
+        font-weight: 700;
+        color: #2d3436;
+        white-space: nowrap;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .search-table th:first-child {
+        border-radius: 12px 0 0 0;
+    }
+    
+    .search-table th:last-child {
+        border-radius: 0 12px 0 0;
+    }
+
+    .search-table td {
+        color: #2d3436;
+        background: white;
+        transition: background-color 0.2s;
+    }
+    
+    .search-table tbody tr:hover td {
+        background-color: #f8f9fb;
+    }
+
+    .search-logo-cell {
+        width: 100px;
+    }
+
+    .search-logo-box {
+        width: 100px;
+        height: 100px;
+        border: 2px solid #e8ecf1;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .search-logo-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform 0.3s ease;
+    }
+
+    .search-logo-box:hover {
+        transform: scale(2.2);
+        z-index: 10;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        border-color: #667eea;
+    }
+
+    .search-logo-box:hover img {
+        transform: scale(1.15);
+    }
+
+    .search-logo-placeholder {
+        font-size: 11px;
+        color: #95a5a6;
+        text-align: center;
+        padding: 4px;
+        line-height: 1.2;
+    }
+
+    .search-text-sub {
+        color: #95a5a6;
+        font-size: 12px;
+        margin-top: 4px;
+        font-style: italic;
+    }
+
+    .search-empty {
+        padding: 64px 32px;
+        border: 2px dashed #e8ecf1;
+        border-radius: 16px;
+        color: #636e72;
+        background: #f8f9fb;
+        text-align: center;
+        font-size: 15px;
+    }
+    
+    .search-empty-icon {
+        font-size: 64px;
+        margin-bottom: 16px;
+        opacity: 0.5;
+    }
+    
+    .search-empty-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #2d3436;
+        margin-bottom: 8px;
+    }
+    
+    .search-empty-text {
+        font-size: 14px;
+        color: #636e72;
+    }
+
+    .search-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid #f1f3f5;
+        font-size: 14px;
+        color: #636e72;
+        font-weight: 500;
+    }
+
+    .pager {
+        display: flex;
+        gap: 8px;
+    }
+
+    .pager-btn {
+        padding: 10px 20px;
+        border: 2px solid #e8ecf1;
+        border-radius: 10px;
+        text-decoration: none;
+        color: #667eea;
+        font-weight: 700;
+        background: white;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .pager-btn:hover {
+        border-color: #667eea;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    
+    /* Quick Links */
+    .quick-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 48px;
+    }
+    
+    .quick-link-btn {
+        padding: 24px 20px;
+        background: white;
+        border: 2px solid #e8ecf1;
+        border-radius: 16px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        color: #2d3436;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        text-align: center;
+    }
+    
+    .quick-link-btn:hover {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: transparent;
+        color: white;
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .quick-link-btn i {
+        font-size: 20px;
+        transition: transform 0.3s;
+    }
+    
+    .quick-link-btn:hover i {
+        transform: scale(1.2);
+    }
+    
+    .quick-link-icon {
+        font-size: 32px;\n        transition: transform 0.3s;
+    }
+    
+    .quick-link-text {
+        font-size: 14px;
+        font-weight: 600;
+    }
+    
+    .quick-link-desc {
+        font-size: 12px;
+        color: #95a5a6;
+        font-weight: 400;
+        margin-top: -4px;
+    }
+    
+    /* Trust Section */
+    .trust-section {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        border-radius: 20px;
+        padding: 48px 64px;
+        margin-bottom: 32px;
+        text-align: center;
+        border: 2px solid rgba(102, 126, 234, 0.1);
+    }
+    
+    .trust-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #2d3436;
+        margin-bottom: 24px;
+    }
+    
+    .trust-items {
+        display: flex;
+        justify-content: center;
+        gap: 48px;
+        flex-wrap: wrap;
+    }
+    
+    .trust-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .trust-icon {
+        font-size: 24px;
+    }
+    
+    .trust-text {
+        text-align: left;
+    }
+    
+    .trust-text-main {
+        font-size: 14px;
+        font-weight: 600;
+        color: #2d3436;
+    }
+    
+    .trust-text-sub {
+        font-size: 12px;
+        color: #95a5a6;
+    }
+    
+    /* How It Works Section */
+    .how-it-works {
+        background: linear-gradient(to bottom, #f8f9fb 0%, white 100%);
+        padding: 80px 48px;
+    }
+    
+    .how-it-works-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .how-it-works-title {
+        text-align: center;
+        font-size: 36px;
+        font-weight: 800;
+        color: #2d3436;
+        margin-bottom: 60px;
+    }
+    
+    .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 40px;
+    }
+    
+    .step-card {
+        text-align: center;
+        position: relative;
+        padding: 40px 24px;
+        cursor: pointer;
+        border-radius: 16px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: white;
+        border: 2px solid #e8ecf1;
+    }
+    
+    .step-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 32px rgba(102, 126, 234, 0.15);
+        border-color: #667eea;
+    }
+    
+    .step-number {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        font-weight: 800;
+        color: white;
+        margin: 0 auto 24px;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+    }
+    
+    .step-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #2d3436;
+        margin-bottom: 12px;
+    }
+    
+    .step-description {
+        font-size: 15px;
+        color: #636e72;
+        line-height: 1.6;
+    }
+    
+    /* Testimonials Section */
+    .testimonials-section {
+        background: white;
+        padding: 80px 48px;
+    }
+    
+    .testimonials-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .testimonials-title {
+        text-align: center;
+        font-size: 36px;
+        font-weight: 800;
+        color: #2d3436;
+        margin-bottom: 60px;
+    }
+    
+    .testimonials-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 32px;
+    }
+    
+    .testimonial-card {
+        background: #f8f9fb;
+        padding: 32px;
+        border-radius: 16px;
+        border: 2px solid #e8ecf1;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .testimonial-card:hover {
+        border-color: #667eea;
+        box-shadow: 0 8px 30px rgba(102, 126, 234, 0.15);
+        transform: translateY(-4px);
+    }
+    
+    .testimonial-rating {
+        color: #ffd700;
+        font-size: 18px;
+        margin-bottom: 16px;
+    }
+    
+    .testimonial-text {
+        font-size: 15px;
+        color: #2d3436;
+        line-height: 1.7;
+        margin-bottom: 24px;
+        font-style: italic;
+    }
+    
+    .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    
+    .testimonial-avatar {
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+        font-weight: 700;
+    }
+    
+    .testimonial-info {
+        flex: 1;
+    }
+    
+    .testimonial-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: #2d3436;
+        margin-bottom: 4px;
+    }
+    
+    .testimonial-role {
+        font-size: 13px;
+        color: #95a5a6;
+    }
+    
+    /* Step Modal */
+    .step-modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0);
+        animation: fadeInBg 0.3s ease-out;
+    }
+    
+    .step-modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    @@keyframes fadeInBg {
+        from {
+            background: rgba(0, 0, 0, 0);
+        }
+        to {
+            background: rgba(0, 0, 0, 0.5);
+        }
+    }
+    
+    .step-modal-content {
+        background: white;
+        padding: 48px;
+        border-radius: 24px;
+        width: 90%;
+        max-width: 700px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+    
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .step-modal-close {
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        background: #f8f9fb;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        font-size: 24px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #636e72;
+    }
+    
+    .step-modal-close:hover {
+        background: #e8ecf1;
+        transform: rotate(90deg);
+    }
+    
+    .step-modal-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 32px;
+        padding-bottom: 24px;
+        border-bottom: 2px solid #f8f9fb;
+    }
+    
+    .step-modal-number {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        font-weight: 800;
+        color: white;
+        flex-shrink: 0;
+    }
+    
+    .step-modal-title {
+        font-size: 28px;
+        font-weight: 800;
+        color: #2d3436;
+    }
+    
+    .step-modal-section {
+        margin-bottom: 32px;
+    }
+    
+    .step-modal-subtitle {
+        font-size: 14px;
+        font-weight: 700;
+        color: #667eea;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+    }
+    
+    .step-modal-text {
+        font-size: 15px;
+        color: #2d3436;
+        line-height: 1.7;
+        margin-bottom: 12px;
+    }
+    
+    .step-modal-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .step-modal-list li {
+        font-size: 14px;
+        color: #2d3436;
+        line-height: 1.8;
+        padding-left: 28px;
+        position: relative;
+        margin-bottom: 10px;
+    }
+    
+    .step-modal-list li::before {
+        content: '✓';
+        position: absolute;
+        left: 0;
+        color: #667eea;
+        font-weight: 700;
+        font-size: 16px;
+    }
+    
+    .step-modal-cta {
+        margin-top: 40px;
+        padding-top: 32px;
+        border-top: 2px solid #f8f9fb;
+    }
+    
+    .step-modal-btn {
+        padding: 14px 32px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        width: 100%;
+    }
+    
+    .step-modal-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+    }
+    
+    .quick-link-text {
+        font-size: 14px;
+        font-weight: 600;
+    }
+    
+    .quick-link-desc {
+        font-size: 12px;
+        color: #95a5a6;
+        font-weight: 400;
+        margin-top: -4px;
+    }
+    
+    /* Content Sections */
+    .content-section {
+        background: white;
+        border-radius: 0;
+        padding: 80px 48px;
+        margin-bottom: 0;
+        box-shadow: none;
+    }
+    
+    /* News Section */
+    .news-section {
+        background: #f8f9fb;
+        padding: 80px 48px;
+        border-radius: 0;
+        margin-bottom: 0;
+        box-shadow: none;
+    }
+    
+    .news-section .section-title {
+        text-align: center;
+        margin-bottom: 60px;
+    }
+    
+    .section-title {
+        font-size: 28px;
+        font-weight: 800;
+        color: #2d3436;
+        margin-bottom: 32px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .section-title i {
+        font-size: 32px;
+    }
+    
+    .news-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 20px;
+    }
+    
+    .news-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        border: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .news-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+    
+    .news-card-image {
+        width: 100%;
+        height: 180px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .news-card-image::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+        animation: pulse 3s ease-in-out infinite;
+    }
+    
+    @@keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.5; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+    }
+    
+    .news-card-content {
+        padding: 24px;
+    }
+    
+    .news-card-date {
+        font-size: 13px;
+        color: #95a5a6;
+        margin-bottom: 10px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .news-card-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #f1f3f5;
+    }
+    
+    .news-card-author {
+        font-size: 12px;
+        color: #95a5a6;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .news-card-reading-time {
+        font-size: 12px;
+        color: #95a5a6;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .news-card-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #2d3436;
+        margin-bottom: 12px;
+        line-height: 1.4;
+    }
+    
+    .news-card-desc {
+        font-size: 14px;
+        color: #636e72;
+        margin-bottom: 16px;
+        line-height: 1.7;
+    }
+    
+    .news-card-link {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+    }
+    
+    .news-card-link:hover {
+        color: #764ba2;
+        transform: translateX(4px);
+    }
+    
+    /* News Modal */
+    .news-modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0);
+        animation: fadeInBg 0.3s ease-out forwards;
+        overflow-y: auto;
+    }
+    
+    .news-modal.show {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 40px;
+        background: rgba(0, 0, 0, 0.7);
+    }
+    
+    .news-modal-content {
+        background: white;
+        padding: 48px;
+        border-radius: 24px;
+        width: 90%;
+        max-width: 900px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        margin-bottom: 40px;
+    }
+    
+    .news-modal-close {
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        background: #f8f9fb;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        font-size: 24px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #636e72;
+    }
+    
+    .news-modal-close:hover {
+        background: #e8ecf1;
+        transform: rotate(90deg);
+    }
+    
+    .news-modal-header {
+        margin-bottom: 32px;
+        padding-bottom: 24px;
+        border-bottom: 2px solid #f8f9fb;
+    }
+    
+    .news-modal-meta {
+        display: flex;
+        gap: 24px;
+        align-items: center;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+    
+    .news-modal-date {
+        font-size: 14px;
+        color: #667eea;
+        font-weight: 700;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        padding: 6px 12px;
+        border-radius: 8px;
+    }
+    
+    .news-modal-category {
+        font-size: 13px;
+        color: #764ba2;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .news-modal-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: #2d3436;
+        line-height: 1.4;
+    }
+    
+    .news-modal-body {
+        font-size: 15px;
+        color: #2d3436;
+        line-height: 1.8;
+        margin-bottom: 32px;
+    }
+    
+    .news-modal-body p {
+        margin-bottom: 20px;
+    }
+    
+    .news-modal-body h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #2d3436;
+        margin-top: 28px;
+        margin-bottom: 12px;
+    }
+    
+    .news-modal-body ul {
+        list-style: none;
+        padding-left: 0;
+        margin-bottom: 20px;
+    }
+    
+    .news-modal-body li {
+        padding-left: 28px;
+        position: relative;
+        margin-bottom: 12px;
+    }
+    
+    .news-modal-body li::before {
+        content: '✓';
+        position: absolute;
+        left: 0;
+        color: #667eea;
+        font-weight: 700;
+        font-size: 16px;
+    }
+    
+    .news-modal-highlight {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        border-left: 4px solid #667eea;
+        padding: 20px;
+        border-radius: 8px;
+        margin: 24px 0;
+    }
+    
+    .news-modal-highlight p {
+        margin: 0;
+        color: #2d3436;
+    }
+    
+    .news-modal-footer {
+        margin-top: 40px;
+        padding-top: 32px;
+        border-top: 2px solid #f8f9fb;
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    
+    .news-modal-btn {
+        padding: 14px 32px;
+        border: none;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .news-modal-btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .news-modal-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+    }
+    
+    .news-modal-btn-secondary {
+        background: #f8f9fb;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+    
+    .news-modal-btn-secondary:hover {
+        background: #667eea;
+        color: white;
+    }
+    
+    /* FAQ Section */
+    .faq-section {
+        background: white;
+        padding: 80px 48px;
+        border-radius: 0;
+        margin-bottom: 0;
+        box-shadow: none;
+    }
+    
+    .faq-section .section-title {
+        text-align: center;
+        margin-bottom: 60px;
+    }
+    
+    .faq-items {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .faq-items {
+        display: grid;
+        gap: 16px;
+    }
+    
+    .faq-item {
+        background-color: white;
+        border: 2px solid transparent;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+    
+    .faq-item:hover {
+        border-color: #667eea;
+        box-shadow: 0 8px 30px rgba(102, 126, 234, 0.15);
+        transform: translateY(-2px);
+    }
+    
+    .faq-question {
+        padding: 20px 24px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 700;
+        color: #2d3436;
+        font-size: 16px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: white;
+    }
+    
+    .faq-question:hover {
+        background: linear-gradient(90deg, #f8f9fb 0%, #fff 100%);
+    }
+    
+    .faq-item.active .faq-question {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .faq-question i {
+        color: #667eea;
+        font-size: 18px;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .faq-item.active .faq-question i {
+        transform: rotate(180deg);
+        color: white;
+    }
+    
+    .faq-answer {
+        padding: 20px 24px;
+        background-color: #f8f9fb;
+        color: #636e72;
+        line-height: 1.8;
+        display: none;
+        font-size: 14px;
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .faq-item.active .faq-answer {
+        display: block;
+    }
+    
+    /* CTA Section */
+    .cta-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        padding: 64px;
+        margin-bottom: 32px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 500px;
+        height: 500px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        filter: blur(80px);
+    }
+    
+    .cta-content {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .cta-title {
+        font-size: 36px;
+        font-weight: 800;
+        color: white;
+        margin-bottom: 16px;
+    }
+    
+    .cta-description {
+        font-size: 18px;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 32px;
+    }
+    
+    .cta-button {
+        display: inline-block;
+        padding: 16px 40px;
+        background: white;
+        color: #667eea;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+    
+    .cta-button:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* Footer */
+    .footer-section {
+        background: #2d3436;
+        padding: 48px;
+        border-radius: 0;
+        text-align: center;
+        color: white;
+        font-size: 14px;
+        border-top: none;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .footer-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.1) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    
+    .footer-section p {
+        position: relative;
+        z-index: 1;
+        font-weight: 500;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+        margin: 0 0 12px 0;
+    }
+    
+    /* Modal Pricing */
+    .pricing-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(8px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .pricing-modal.show {
+        display: flex;
+        animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    @@keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .pricing-modal-content {
+        background-color: white;
+        border-radius: 24px;
+        max-width: 1100px;
+        width: 95%;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.4);
+        animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    @@keyframes slideUp {
+        from { 
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .pricing-modal-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 32px;
+        border-radius: 24px 24px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .pricing-modal-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    
+    .pricing-modal-header h2 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 800;
+        position: relative;
+        z-index: 1;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .pricing-modal-close {
+        font-size: 28px;
+        color: white;
+        cursor: pointer;
+        border: none;
+        background: rgba(255, 255, 255, 0.2);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        z-index: 1;
+    }
+    
+    .pricing-modal-close:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: rotate(90deg);
+    }
+    
+    .pricing-modal-body {
+        padding: 40px;
+        background: linear-gradient(to bottom, #f8f9fb 0%, #fff 100%);
+    }
+    
+    .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        margin-top: 24px;
+        max-width: 100%;
+    }
+    
+    .pricing-card {
+        border: 2px solid transparent;
+        border-radius: 20px;
+        padding: 32px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        text-align: center;
+        background: white;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .pricing-card:hover {
+        border-color: #667eea;
+        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.2);
+        transform: translateY(-8px);
+    }
+    
+    .pricing-card.popular {
+        border-color: #667eea;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        box-shadow: 0 12px 40px rgba(102, 126, 234, 0.15);
+    }
+    
+    .pricing-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-block;
+        margin-bottom: 16px;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .pricing-name {
+        font-size: 20px;
+        font-weight: 800;
+        color: #2d3436;
+        margin-bottom: 12px;
+    }
+    
+    .pricing-price {
+        font-size: 36px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 16px 0;
+    }
+    
+    .pricing-price span {
+        font-size: 14px;
+        color: #636e72;
+        font-weight: 500;
+    }
+    
+    .pricing-description {
+        color: #636e72;
+        font-size: 14px;
+        margin-bottom: 20px;
+        min-height: 40px;
+        line-height: 1.6;
+    }
+    
+    .pricing-features {
+        text-align: left;
+        margin: 24px 0;
+        border-top: 2px solid rgba(102, 126, 234, 0.1);
+        border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+        padding: 20px 0;
+    }
+    
+    .pricing-feature {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+        color: #636e72;
+        font-size: 14px;
+    }
+    
+    .pricing-feature:last-child {
+        margin-bottom: 0;
+    }
+    
+    .pricing-feature i {
+        color: #667eea;
+        font-weight: bold;
+        font-size: 16px;
+    }
+    
+    .pricing-button {
+        width: 100%;
+        padding: 14px 24px;
+        border: 2px solid transparent;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .pricing-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .pricing-comparison {
+        margin-top: 40px;
+        padding-top: 40px;
+        border-top: 2px solid rgba(102, 126, 234, 0.1);
+    }
+    
+    .pricing-comparison h3 {
+        text-align: center;
+        margin-bottom: 24px;
+        font-size: 20px;
+        font-weight: 800;
+        color: #2d3436;
+    }
+    
+    .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+    
+    .comparison-table th,
+    .comparison-table td {
+        padding: 16px;
+        text-align: left;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .comparison-table th {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        font-weight: 700;
+        color: #2d3436;
+    }
+    
+    .comparison-table td {
+        color: #636e72;
+    }
+    
+    .comparison-table .feature-name {
+        font-weight: 600;
+        color: #2d3436;
+    }
+    
+    .check-mark {
+        color: #667eea;
+        font-weight: bold;
+    }
+    
+    /* Scroll to Top Button */
+    .scroll-top-btn {
+        position: fixed;
+        bottom: 32px;
+        right: 32px;
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        font-size: 24px;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 999;
+    }
+    
+    .scroll-top-btn.show {
+        opacity: 1;
+        visibility: visible;
+    }
+    
+    .scroll-top-btn:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
+    }
+
+    /* Trademark Detail Link */
+    .trademark-sodonnhieu-link {
+        color: #667eea;
+        text-decoration: underline;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+
+    .trademark-sodonnhieu-link:hover {
+        color: #764ba2;
+        background-color: rgba(102, 126, 234, 0.1);
+        text-decoration: none;
+    }
+
+    /* Trademark Detail Modal */
+    .trademark-detail-modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0);
+        animation: fadeInBg 0.3s ease-out;
+        overflow-y: auto;
+    }
+
+    .trademark-detail-modal.show {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 40px;
+        background: rgba(0, 0, 0, 0.7);
+    }
+
+    .trademark-detail-content {
+        background: white;
+        padding: 48px;
+        border-radius: 24px;
+        width: 90%;
+        max-width: 1000px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        margin-bottom: 40px;
+    }
+
+    .trademark-detail-close {
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        background: #f8f9fb;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        font-size: 24px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #636e72;
+    }
+
+    .trademark-detail-close:hover {
+        background: #e8ecf1;
+        transform: rotate(90deg);
+    }
+
+    .trademark-detail-header {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 32px;
+        margin-bottom: 32px;
+        padding-bottom: 24px;
+        border-bottom: 2px solid #f8f9fb;
+    }
+
+    .trademark-detail-logo {
+        width: 200px;
+        height: 200px;
+        border: 2px solid #e8ecf1;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fb;
+        overflow: hidden;
+    }
+
+    .trademark-detail-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .trademark-detail-logo-placeholder {
+        font-size: 14px;
+        color: #95a5a6;
+        text-align: center;
+        padding: 4px;
+    }
+
+    .trademark-detail-header-info h2 {
+        font-size: 28px;
+        font-weight: 800;
+        color: #2d3436;
+        margin: 0 0 16px 0;
+    }
+
+    .trademark-detail-header-meta {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .trademark-detail-meta-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .trademark-detail-meta-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #667eea;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+    }
+
+    .trademark-detail-meta-value {
+        font-size: 16px;
+        font-weight: 600;
+        color: #2d3436;
+    }
+
+    .trademark-detail-status {
+        display: inline-block;
+        padding: 6px 12px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .trademark-detail-body {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 32px;
+        margin-bottom: 32px;
+    }
+
+    .trademark-detail-section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .trademark-detail-section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #2d3436;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #f8f9fb;
+    }
+
+    .trademark-detail-field {
+        display: grid;
+        grid-template-columns: 140px 1fr;
+        gap: 12px;
+    }
+
+    .trademark-detail-field-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #667eea;
+        text-transform: uppercase;
+    }
+
+    .trademark-detail-field-value {
+        font-size: 14px;
+        color: #2d3436;
+        word-break: break-word;
+    }
+
+    .trademark-detail-field-value-empty {
+        color: #95a5a6;
+        font-style: italic;
+    }
+
+    .trademark-detail-footer {
+        margin-top: 40px;
+        padding-top: 32px;
+        border-top: 2px solid #f8f9fb;
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .trademark-detail-btn {
+        padding: 14px 32px;
+        border: none;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .trademark-detail-btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .trademark-detail-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+    }
+
+    .trademark-detail-btn-secondary {
+        background: #f8f9fb;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+
+    .trademark-detail-btn-secondary:hover {
+        background: #667eea;
+        color: white;
+    }
+
+</style>
+
+<div class="container">
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+        <div class="hero-content">
+            <h1 class="hero-title">Tra Cứu Nhãn Hiệu Thông Minh</h1>
+            <p class="hero-subtitle">Nền tảng tra cứu nhãn hiệu hàng đầu Việt Nam - Nhanh chóng, Chính xác, Chuyên nghiệp</p>
+            <div class="hero-cta">
+                <a href="#search" class="hero-btn-primary" onclick="document.getElementById('search-text').focus(); return false;">Bắt đầu tìm kiếm</a>
+                <a href="#howitworks" class="hero-btn-secondary">Tìm hiểu thêm</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-card">
+        <div class="page-header">
+            <h1>Tra Cứu Nhãn Hiệu</h1>
+            <p>Tìm kiếm và quản lý nhãn hiệu một cách dễ dàng và chuyên nghiệp</p>
+            
+            <div class="stats-badges">
+                <div class="stat-badge">
+                    <div class="stat-badge-icon">🏢</div>
+                    <div class="stat-badge-content">
+                        <div class="stat-badge-number">1M+</div>
+                        <div class="stat-badge-label">Nhãn hiệu</div>
+                    </div>
+                </div>
+                <div class="stat-badge">
+                    <div class="stat-badge-icon">👥</div>
+                    <div class="stat-badge-content">
+                        <div class="stat-badge-number">50K+</div>
+                        <div class="stat-badge-label">Người dùng</div>
+                    </div>
+                </div>
+                <div class="stat-badge">
+                    <div class="stat-badge-icon">⚡</div>
+                    <div class="stat-badge-content">
+                        <div class="stat-badge-number">24/7</div>
+                        <div class="stat-badge-label">Hỗ trợ</div>
+                    </div>
+                </div>
+                <div class="stat-badge">
+                    <div class="stat-badge-icon">✓</div>
+                    <div class="stat-badge-content">
+                        <div class="stat-badge-number">99.9%</div>
+                        <div class="stat-badge-label">Chính xác</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Search Section -->
+        <div class="search-section">
+        <div class="search-tabs">
+            <button class="search-tab active" onclick="switchSearchTab(this, 'text-search')">📝 Tìm kiếm văn bản</button>
+            @* <button class="search-tab" onclick="switchSearchTab(this, 'image-search')">🖼️ Tìm kiếm hình ảnh</button> *@
+           <button class="search-tab"
+        onclick="window.location.href='http://localhost:5055/ImageSearch/CompareTrademark'">
+    🖼️ Tìm kiếm hình ảnh
+</button>
+
+
+            <button class="search-tab" onclick="switchSearchTab(this, 'advanced-search')">⚙️ Tìm kiếm nâng cao</button>
+               <button class="search-tab"
+        onclick="window.location.href='http://localhost:5055/ImageSearch/TrademarkNameCheck'">
+    🔎 Kiểm tra trùng tên
+</button>
+
+  
+
+
+
+
+
+
+
+        </div>
+        
+        <!-- Text Search Tab -->
+        <div id="text-search" class="search-content" style="display: block;">
+            <form asp-action="Index" asp-controller="HomeUser" method="get">
+                <div class="search-input-group">
+                    <input type="text" name="keyword" value="@Model.Keyword" placeholder="Nhập tên nhãn hiệu hoặc từ khóa...">
+                    <input type="hidden" name="page" value="1" />
+                    <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                    <button class="search-btn" type="submit">Tìm kiếm</button>
+                </div>
+            </form>
+            
+            <div class="search-suggestions">
+                <div class="search-suggestions-label">Tìm kiếm phổ biến:</div>
+                <div class="search-suggestions-tags">
+                    <a href="?keyword=Gucci" class="suggestion-tag">Gucci</a>
+                    <a href="?keyword=Louis Vuitton" class="suggestion-tag">Louis Vuitton</a>
+                    <a href="?keyword=Samsung" class="suggestion-tag">Samsung</a>
+                    <a href="?keyword=Apple" class="suggestion-tag">Apple</a>
+                    <a href="?keyword=Nike" class="suggestion-tag">Nike</a>
+                    <a href="?keyword=Adidas" class="suggestion-tag">Adidas</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Image Search Tab -->
+        <div id="image-search" class="search-content" style="display: none;">
+            <form id="imageSearchForm" enctype="multipart/form-data" style="max-width: 500px; margin: 0 auto;">
+                <div style="display: flex; flex-direction: column; gap: 16px; align-items: center;">
+                    <label style="font-weight: 600;">Chọn 1 ảnh để tìm kiếm trong kho dữ liệu:</label>
+                    <input type="file" name="file" accept="image/*" required style="margin-bottom: 8px;" />
+                    <button type="submit" class="search-btn">Tìm kiếm ảnh liên quan</button>
+                </div>
+            </form>
+            <div id="imageSearchResult" style="margin-top: 24px; text-align: center;"></div>
+        </div>
+
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('imageSearchForm');
+            if (form) {
+                form.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    const resultDiv = document.getElementById('imageSearchResult');
+                    resultDiv.innerHTML = '<span>Đang tìm kiếm...</span>';
+                    const formData = new FormData(form);
+                    try {
+                        // Gọi API trung gian .NET (tìm trong DB SQL Server)
+                        const response = await fetch('/api/ImageSearch/phash-search-db', {
+                            method: 'POST',
+                            body: formData
+                        });
+                        if (!response.ok) throw new Error('Lỗi khi gọi API tìm kiếm hình ảnh');
+                        const data = await response.json();
+                        if (data.error) {
+                            resultDiv.innerHTML = '<span style="color:red">' + data.error + '</span>';
+                            return;
+                        }
+                        let html = `<div style='margin-bottom:12px;'>Hash ảnh upload: <b>${data.query_phash}</b></div>`;
+                        if (data.results && data.results.length > 0) {
+                            html += `<table style='margin:0 auto;'><tr><th>Ảnh</th><th>Số đơn</th><th>Khoảng cách</th></tr>`;
+                            data.results.forEach(item => {
+                                html += `<tr><td><img src='${item.MauNhanUrl}' style='max-width:80px;max-height:80px;border-radius:8px;border:1px solid #eee;'/></td><td>${item.SoDon}</td><td style='font-weight:bold;color:${item.distance==0?'green':'#764ba2'}'>${item.distance}</td></tr>`;
+                            });
+                            html += `</table>`;
+                        } else {
+                            html += '<div>Không tìm thấy ảnh liên quan.</div>';
+                        }
+                        resultDiv.innerHTML = html;
+                    } catch (err) {
+                        resultDiv.innerHTML = '<span style="color:red">' + err.message + '</span>';
+                    }
+                });
+            }
+        });
+        </script>
+        
+        <!-- Advanced Search Tab -->
+        <div id="advanced-search" class="search-content" style="display: none;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 500; color: #2d3436; margin-bottom: 6px;">Tên nhãn hiệu</label>
+                    <input type="text" placeholder="Nhập tên nhãn hiệu..." style="width: 100%; padding: 10px 12px; border: 1px solid #e8ecf1; border-radius: 4px; font-size: 14px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 500; color: #2d3436; margin-bottom: 6px;">Số đơn đăng ký</label>
+                    <input type="text" placeholder="VD: 4-2024-123456" style="width: 100%; padding: 10px 12px; border: 1px solid #e8ecf1; border-radius: 4px; font-size: 14px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 500; color: #2d3436; margin-bottom: 6px;">Chủ sở hữu</label>
+                    <input type="text" placeholder="Tên công ty hoặc cá nhân..." style="width: 100%; padding: 10px 12px; border: 1px solid #e8ecf1; border-radius: 4px; font-size: 14px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 500; color: #2d3436; margin-bottom: 6px;">Địa chỉ chủ sở hữu</label>
+                    <input type="text" placeholder="Tỉnh/Thành phố..." style="width: 100%; padding: 10px 12px; border: 1px solid #e8ecf1; border-radius: 4px; font-size: 14px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 500; color: #2d3436; margin-bottom: 6px;">Phân loại Nice</label>
+                    <select style="width: 100%; padding: 10px 12px; border: 1px solid #e8ecf1; border-radius: 4px; font-size: 14px; background-color: white;">
+                        <option value="">-- Tất cả phân loại --</option>
+                        <option value="1">Lớp 01 - Hóa chất</option>
+                        <option value="2">Lớp 02 - Sơn, vecni</option>
+                        <option value="3">Lớp 03 - Mỹ phẩm</option>
+                        <option value="5">Lớp 05 - Dược phẩm</option>
+                        <option value="9">Lớp 09 - Điện tử</option>
+                        <option value="25">Lớp 25 - Quần áo</option>
+                        <option value="29">Lớp 29 - Thực phẩm</option>
+                        <option value="30">Lớp 30 - Cà phê, trà</option>
+                        <option value="32">Lớp 32 - Nước giải khát</option>
+                        <option value="35">Lớp 35 - Quảng cáo</option>
+                        <option value="41">Lớp 41 - Giáo dục</option>
+                        <option value="42">Lớp 42 - Khoa học, công nghệ</option>
+                        <option value="43">Lớp 43 - Nhà hàng</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 500; color: #2d3436; margin-bottom: 6px;">Trạng thái</label>
+                    <select style="width: 100%; padding: 10px 12px; border: 1px solid #e8ecf1; border-radius: 4px; font-size: 14px; background-color: white;">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="registered">Đã đăng ký</option>
+                        <option value="pending">Đang thẩm định</option>
+                        <option value="published">Đã công bố</option>
+                        <option value="opposed">Đang bị phản đối</option>
+                        <option value="rejected">Bị từ chối</option>
+                        <option value="expired">Hết hiệu lực</option>
+                        <option value="cancelled">Đã hủy</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 500; color: #2d3436; margin-bottom: 6px;">Ngày nộp đơn từ</label>
+                    <input type="date" style="width: 100%; padding: 10px 12px; border: 1px solid #e8ecf1; border-radius: 4px; font-size: 14px;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 500; color: #2d3436; margin-bottom: 6px;">Ngày nộp đơn đến</label>
+                    <input type="date" style="width: 100%; padding: 10px 12px; border: 1px solid #e8ecf1; border-radius: 4px; font-size: 14px;">
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                <button type="button" style="padding: 10px 20px; border: 1px solid #e8ecf1; background-color: white; color: #636e72; border-radius: 4px; font-weight: 500; font-size: 14px; cursor: pointer;">Xóa bộ lọc</button>
+                <button class="search-btn" style="padding: 10px 24px;">Tìm kiếm nâng cao</button>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Keyword) && Model.SearchResult != null)
+    {
+        <div class="search-results">
+            <div class="section-title">🔎 Kết quả tra cứu</div>
+            @if (!Model.SearchResult.Data.Any())
+            {
+                <div class="search-empty">
+                    <div class="search-empty-icon">🔍</div>
+                    <div class="search-empty-title">Không tìm thấy kết quả</div>
+                    <div class="search-empty-text">Không có nhãn hiệu phù hợp với từ khóa "@Model.Keyword". Hãy thử từ khóa khác hoặc sử dụng tìm kiếm nâng cao.</div>
+                </div>
+            }
+            else
+            {
+                var items = Model.SearchResult.Data.ToList();
+                <table class="search-table">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mẫu Nhãn</th>
+                            <th>Nhãn Hiệu</th>
+                            <th>Nhóm</th>
+                            <th>Trạng Thái</th>
+                            <th>Ngày Nộp Đơn</th>
+                            <th>Số Đơn</th>
+                            <th>Chủ Đơn</th>
+                            <th>Đại diện SHCN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < items.Count; i++)
+                        {
+                            var item = items[i];
+                            var displayName = !string.IsNullOrWhiteSpace(item.NhanHieuVi) ? item.NhanHieuVi : (!string.IsNullOrWhiteSpace(item.NhanHieuEn) ? item.NhanHieuEn : "(Chưa có tên)");
+                            var stt = (Model.SearchResult.PageIndex - 1) * Model.SearchResult.PageSize + i + 1;
+                            <tr>
+                                <td>@stt</td>
+                                <td class="search-logo-cell">
+                                    <div class="search-logo-box">
+                                        @if (!string.IsNullOrWhiteSpace(item.MauNhanUrl))
+                                        {
+                                            <img src="@item.MauNhanUrl" alt="@displayName" loading="lazy" />
+                                        }
+                                        else
+                                        {
+                                            <div class="search-logo-placeholder">No logo</div>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>@displayName</div>
+                                    @if (!string.IsNullOrWhiteSpace(item.NhanHieuEn) && item.NhanHieuEn != displayName)
+                                    {
+                                        <div class="search-text-sub">@item.NhanHieuEn</div>
+                                    }
+                                </td>
+                                <td>@(string.IsNullOrWhiteSpace(item.NhomSanPhamDichVu) ? "-" : item.NhomSanPhamDichVu)</td>
+                                <td>@(string.IsNullOrWhiteSpace(item.TrangThai) ? "-" : item.TrangThai)</td>
+                                <td>@item.NgayNopDon.ToString("dd/MM/yyyy")</td>
+                                <td><a href="#" class="trademark-sodonnhieu-link" onclick="openTrademarkDetailModal('@item.SoDon', '@displayName', '@item.MauNhanUrl', '@item.TrangThai', '@item.NgayNopDon.ToString("dd/MM/yyyy")', '@item.NgayHetHan?.ToString("dd/MM/yyyy")', '@item.NhomSanPhamDichVu', '@item.ChuDonTen', '@item.DaiDienShcnTen', '@item.LoaiDon1', '@item.LoaiDon2', '@item.SoBang', '@item.NgayCapBang?.ToString("dd/MM/yyyy")', '@item.CongBo', '@item.NhanHieuEn', '@item.MauSacNhanHieu', '@item.NhanHieu571', '@item.NhanHieuDichThuat', '@item.KieuCuaMauNhan', '@item.YeuToLoaiTru', '@item.ChuDonDiaChi', '@item.ChuDonFull', '@item.DaiDienShcnDiaChi', '@item.DaiDienShcnFull', '@item.TienTrinhXuLy', '@item.LastUpdated?.ToString("dd/MM/yyyy HH:mm")', '@item.PhanLoaiHinh', '@item.TrangThaiSub', '@item.ChuDonThanhPho'); return false;">@item.SoDon</a></td>
+                                <td>@(string.IsNullOrWhiteSpace(item.ChuDonTen) ? "-" : item.ChuDonTen)</td>
+                                <td>@(string.IsNullOrWhiteSpace(item.DaiDienShcnTen) ? "-" : item.DaiDienShcnTen)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div class="search-pagination">
+                    <div>Trang @Model.SearchResult.PageIndex / @Model.SearchResult.TotalPages · @Model.SearchResult.TotalItems kết quả</div>
+                    <div class="pager">
+                        @if (Model.SearchResult.HasPreviousPage)
+                        {
+                            <a class="pager-btn" asp-action="Index" asp-route-page="@(Model.SearchResult.PageIndex - 1)" asp-route-pageSize="@Model.PageSize" asp-route-keyword="@Model.Keyword">← Trước</a>
+                        }
+                        @if (Model.SearchResult.HasNextPage)
+                        {
+                            <a class="pager-btn" asp-action="Index" asp-route-page="@(Model.SearchResult.PageIndex + 1)" asp-route-pageSize="@Model.PageSize" asp-route-keyword="@Model.Keyword">Sau →</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    
+        <!-- Quick Links -->
+        <div class="quick-links">
+            <a asp-action="Create" class="quick-link-btn">
+                <div class="quick-link-icon">📝</div>
+                <div class="quick-link-text">Đăng ký nhãn hiệu</div>
+                <div class="quick-link-desc">Nhanh chóng và dễ dàng</div>
+            </a>
+            <a href="#" class="quick-link-btn">
+                <div class="quick-link-icon">💾</div>
+                <div class="quick-link-text">Nhãn hiệu đã lưu</div>
+                <div class="quick-link-desc">Quản lý danh sách</div>
+            </a>
+            <a href="#" class="quick-link-btn">
+                <div class="quick-link-icon">👁️</div>
+                <div class="quick-link-text">Theo dõi</div>
+                <div class="quick-link-desc">Cập nhật liên tục</div>
+            </a>
+            <a href="#" class="quick-link-btn">
+                <div class="quick-link-icon">📊</div>
+                <div class="quick-link-text">Xu hướng</div>
+                <div class="quick-link-desc">Thống kê chi tiết</div>
+            </a>
+            <a href="@Url.Action("PriceList", "HomeUser")" class="quick-link-btn">
+                <div class="quick-link-icon">💰</div>
+                <div class="quick-link-text">Bảng giá</div>
+                <div class="quick-link-desc">Xem gói dịch vụ</div>
+            </a>
+            <a href="#" class="quick-link-btn">
+                <div class="quick-link-icon">❓</div>
+                <div class="quick-link-text">Hỗ trợ</div>
+                <div class="quick-link-desc">24/7 sẵn sàng</div>
+            </a>
+          
+        </div>
+    </div>
+
+<!-- How It Works Section -->
+<div class="how-it-works" id="howitworks">
+    <div class="how-it-works-container">
+        <h2 class="how-it-works-title">Cách thức hoạt động</h2>
+        <div class="steps-grid">
+            <div class="step-card" onclick="openStepModal(1)">
+                <div class="step-number">1</div>
+                <h3 class="step-title">Nhập từ khóa</h3>
+                <p class="step-description">Nhập tên nhãn hiệu hoặc từ khóa bạn muốn tìm kiếm vào ô tìm kiếm</p>
+            </div>
+            <div class="step-card" onclick="openStepModal(2)">
+                <div class="step-number">2</div>
+                <h3 class="step-title">Chọn bộ lọc</h3>
+                <p class="step-description">Tùy chọn lọc theo ngành hàng, trạng thái, hoặc thông tin chi tiết khác</p>
+            </div>
+            <div class="step-card" onclick="openStepModal(3)">
+                <div class="step-number">3</div>
+                <h3 class="step-title">Xem kết quả</h3>
+                <p class="step-description">Nhận kết quả chi tiết với đầy đủ thông tin pháp lý và lịch sử nhãn hiệu</p>
+            </div>
+            <div class="step-card" onclick="openStepModal(4)">
+                <div class="step-number">4</div>
+                <h3 class="step-title">Lưu & Quản lý</h3>
+                <p class="step-description">Lưu nhãn hiệu yêu thích và quản lý danh sách theo dõi của bạn</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Step Modals -->
+<div id="stepModal1" class="step-modal">
+    <div class="step-modal-content">
+        <button class="step-modal-close" onclick="closeStepModal(1)">&times;</button>
+        <div class="step-modal-header">
+            <div class="step-modal-number">1</div>
+            <h2 class="step-modal-title">Nhập từ khóa</h2>
+        </div>
+        <div class="step-modal-section">
+            <h4 class="step-modal-subtitle">Mô tả chi tiết</h4>
+            <p class="step-modal-text">Bước đầu tiên để tìm kiếm nhãn hiệu là nhập từ khóa hoặc tên nhãn hiệu mà bạn quan tâm vào ô tìm kiếm trên trang chủ. Hệ thống của chúng tôi sử dụng công nghệ AI tiên tiến để hiểu rõ ý định tìm kiếm của bạn.</p>
+        </div>
+        <div class="step-modal-section">
+            <h4 class="step-modal-subtitle">Các loại tìm kiếm</h4>
+            <ul class="step-modal-list">
+                <li>Tìm kiếm theo tên nhãn hiệu chính xác</li>
+                <li>Tìm kiếm gần giống (Similarity Search)</li>
+                <li>Tìm kiếm theo từ khóa (Keyword Search)</li>
+                <li>Tìm kiếm nâng cao với các bộ lọc chi tiết</li>
+            </ul>
+        </div>
+        <div class="step-modal-section">
+            <h4 class="step-modal-subtitle">Mẹo hữu ích</h4>
+            <p class="step-modal-text">💡 Sử dụng ký tự đại diện (*) để tìm kiếm mở rộng. Ví dụ: "Samsung*" sẽ tìm kiếm tất cả nhãn hiệu bắt đầu bằng Samsung.</p>
+        </div>
+        <div class="step-modal-cta">
+            <button class="step-modal-btn" onclick="closeStepModal(1); document.getElementById('search-text').focus();">Bắt đầu tìm kiếm ngay</button>
+        </div>
+    </div>
+</div>
+
+<div id="stepModal2" class="step-modal">
+    <div class="step-modal-content">
+        <button class="step-modal-close" onclick="closeStepModal(2)">&times;</button>
+        <div class="step-modal-header">
+            <div class="step-modal-number">2</div>
+            <h2 class="step-modal-title">Chọn bộ lọc</h2>
+        </div>
+        <div class="step-modal-section">
+            <h4 class="step-modal-subtitle">Mô tả chi tiết</h4>
+            <p class="step-modal-text">Sau khi nhập từ khóa, bạn có thể sử dụng các bộ lọc để thu hẹp kết quả tìm kiếm và tìm được chính xác những gì mình cần. Các bộ lọc là tùy chọn và hoàn toàn miễn phí.</p>
+        </div>
+        <div class="step-modal-section">
+            <h4 class="step-modal-subtitle">Các bộ lọc chính</h4>
+            <ul class="step-modal-list">
+                <li>Lọc theo ngành hàng / Phân loại quốc tế (IPC)</li>
+                <li>Lọc theo trạng thái (Đang có hiệu lực, Hết hiệu lực)</li>
+                <li>Lọc theo thời gian đăng ký</li>
+                <li>Lọc theo quốc gia / Khu vực</li>
+                <li>Lọc theo chủ sở hữu / Công ty</li>
+            </ul>
+        </div>
+        <div class="step-modal-section">
+            <h4 class="step-modal-subtitle">Lợi ích</h4>
+            <p class="step-modal-text">⚡ Sử dụng bộ lọc giúp bạn tiết kiệm thời gian và tìm được kết quả liên quan nhất đến nhu cầu của mình.</p>
+        </div>
+        <div class="step-modal-cta">
+            <button class="step-modal-btn" onclick="closeStepModal(2);">Tìm hiểu thêm</button>
+        </div>
+    </div>
+</div>
+
+<div id="stepModal3" class="step-modal">
+    <div class="step-modal-content">
+        <button class="step-modal-close" onclick="closeStepModal(3)">&times;</button>
+        <div class="step-modal-header">
+            <div class="step-modal-number">3</div>
+            <h2 class="step-modal-title">Xem kết quả</h2>
+        </div>
+        <div class="step-modal-section">
+            <h4 class="step-modal-subtitle">Mô tả chi tiết</h4>
+            <p class="step-modal-text">Kết quả tìm kiếm được hiển thị dưới dạng bảng chi tiết với đầy đủ thông tin pháp lý của từng nhãn hiệu. Bạn có thể xem lịch sử đầy đủ của nhãn hiệu từ khi đăng ký đến nay.</p>
+        </div>
+        <div class="step-modal-section">
+            <h4 class="step-modal-subtitle">Thông tin hiển thị</h4>
+            <ul class="step-modal-list">
+                <li>Tên nhãn hiệu và hình ảnh logo</li>
+                <li>Trạng thái pháp lý hiện tại</li>
+                <li>Ngành hàng / Phân loại IPC</li>
+                <li>Chủ sở hữu và thông tin liên hệ</li>
+                <li>Ngày đăng ký, gia hạn, và hết hiệu lực</li>
+                <li>Các bản ghi chép pháp lý chi tiết</li>
+            </ul>
+        </div>
+        <div class="step-modal-cta">
+            <button class="step-modal-btn" onclick="closeStepModal(3);">Quay lại</button>
+        </div>
+    </div>
+</div>
+
+<div id="stepModal4" class="step-modal">
+    <div class="step-modal-content">
+        <button class="step-modal-close" onclick="closeStepModal(4)">&times;</button>
+        <div class="step-modal-header">
+            <div class="step-modal-number">4</div>
+            <h2 class="step-modal-title">Lưu & Quản lý</h2>
+        </div>
+        <div class="step-modal-section">
+            <h4 class="step-modal-subtitle">Mô tả chi tiết</h4>
+            <p class="step-modal-text">Bạn có thể lưu nhãn hiệu yêu thích vào danh sách cá nhân và quản lý chúng một cách dễ dàng. Tính năng này giúp bạn theo dõi các nhãn hiệu quan trọng và không bỏ lỡ thông tin cập nhật.</p>
+        </div>
+        <div class="step-modal-section">
+            <h4 class="step-modal-subtitle">Các tính năng quản lý</h4>
+            <ul class="step-modal-list">
+                <li>Lưu nhãn hiệu vào danh sách yêu thích</li>
+                <li>Tổ chức nhãn hiệu thành các thư mục chủ đề</li>
+                <li>Nhận thông báo khi có thay đổi trạng thái</li>
+                <li>Xuất dữ liệu dưới dạng PDF hoặc Excel</li>
+                <li>So sánh các nhãn hiệu song song</li>
+                <li>Chia sẻ danh sách với đội ngũ của bạn</li>
+            </ul>
+        </div>
+        <div class="step-modal-section">
+            <h4 class="step-modal-subtitle">Tài khoản Premium</h4>
+            <p class="step-modal-text">🌟 Nâng cấp lên Premium để mở khóa thêm các tính năng: Báo cáo tự động, API truy cập, và hỗ trợ ưu tiên.</p>
+        </div>
+        <div class="step-modal-cta">
+            <button class="step-modal-btn" onclick="closeStepModal(4);">Nâng cấp tài khoản</button>
+        </div>
+    </div>
+</div>
+
+<!-- Trust Section -->
+<div class="trust-section">
+    <div class="trust-title">🏆 Đáng tin cậy bởi hàng nghìn doanh nghiệp</div>
+    <div class="trust-items">
+        <div class="trust-item">
+            <div class="trust-icon">✓</div>
+            <div class="trust-text">
+                <div class="trust-text-main">Chứng nhận ISO 27001</div>
+                <div class="trust-text-sub">An toàn dữ liệu</div>
+            </div>
+        </div>
+        <div class="trust-item">
+            <div class="trust-icon">⭐</div>
+            <div class="trust-text">
+                <div class="trust-text-main">4.9/5 Đánh giá</div>
+                <div class="trust-text-sub">Từ 10,000+ người dùng</div>
+            </div>
+        </div>
+        <div class="trust-item">
+            <div class="trust-icon">🚀</div>
+            <div class="trust-text">
+                <div class="trust-text-main">99.9% Uptime</div>
+                <div class="trust-text-sub">Luôn sẵn sàng phục vụ</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Testimonials Section -->
+<div class="testimonials-section">
+    <div class="testimonials-container">
+        <h2 class="testimonials-title">💬 Khách hàng nói gì về chúng tôi</h2>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+                <p class="testimonial-text">"Nền tảng tra cứu nhãn hiệu tốt nhất mà tôi từng sử dụng. Giao diện thân thiện, kết quả chính xác và nhanh chóng. Rất đáng để đầu tư cho doanh nghiệp."</p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">N</div>
+                    <div class="testimonial-info">
+                        <div class="testimonial-name">Nguyễn Văn A</div>
+                        <div class="testimonial-role">Giám đốc, Công ty ABC</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card">
+                <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+                <p class="testimonial-text">"Dịch vụ hỗ trợ 24/7 rất tuyệt vời. Mỗi khi có thắc mắc, đội ngũ luôn phản hồi nhanh chóng và nhiệt tình. Công cụ không thể thiếu cho luật sư sở hữu trí tuệ."</p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">T</div>
+                    <div class="testimonial-info">
+                        <div class="testimonial-name">Trần Thị B</div>
+                        <div class="testimonial-role">Luật sư, Văn phòng XYZ</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card">
+                <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+                <p class="testimonial-text">"Cơ sở dữ liệu khổng lồ với hơn 1 triệu nhãn hiệu. Tìm kiếm nhanh, kết quả đầy đủ. Đã giúp công ty tôi tiết kiệm rất nhiều thời gian và công sức."</p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">L</div>
+                    <div class="testimonial-info">
+                        <div class="testimonial-name">Lê Văn C</div>
+                        <div class="testimonial-role">Trưởng phòng Pháp chế, Tập đoàn DEF</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- News Section -->
+<div class="news-section">
+    <div class="section-title">📰 Tin tức mới nhất</div>
+    <div class="news-grid">
+        <div class="news-card">
+            <div class="news-card-image">📋</div>
+            <div class="news-card-content">
+                <div class="news-card-date">9 tháng 12, 2025</div>
+                <div class="news-card-title">Cập nhật quy định đăng ký nhãn hiệu năm 2025</div>
+                <div class="news-card-desc">Những thay đổi quan trọng trong quy trình đăng ký nhãn hiệu mà bạn cần biết.</div>
+                <a href="#" class="news-card-link" onclick="openNewsModal(1); return false;">Đọc thêm →</a>
+            </div>
+        </div>
+        
+        <div class="news-card">
+            <div class="news-card-image">🔍</div>
+            <div class="news-card-content">
+                <div class="news-card-date">7 tháng 12, 2025</div>
+                <div class="news-card-title">Hướng dẫn sử dụng tìm kiếm hình ảnh</div>
+                <div class="news-card-desc">Tìm kiếm nhãn hiệu dễ dàng hơn với công nghệ nhận dạng hình ảnh.</div>
+                <a href="#" class="news-card-link" onclick="openNewsModal(2); return false;">Đọc thêm →</a>
+            </div>
+        </div>
+        
+        <div class="news-card">
+            <div class="news-card-image">📈</div>
+            <div class="news-card-content">
+                <div class="news-card-date">5 tháng 12, 2025</div>
+                <div class="news-card-title">Thống kê nhãn hiệu nổi bật tháng 12</div>
+                <div class="news-card-desc">Những nhãn hiệu được đăng ký nhiều nhất trong tháng vừa qua.</div>
+                <a href="#" class="news-card-link" onclick="openNewsModal(3); return false;">Đọc thêm →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- News Modal 1 -->
+<div id="newsModal1" class="news-modal">
+    <div class="news-modal-content">
+        <button class="news-modal-close" onclick="closeNewsModal(1)">&times;</button>
+        <div class="news-modal-header">
+            <div class="news-modal-meta">
+                <span class="news-modal-date">9 tháng 12, 2025</span>
+                <span class="news-modal-category">Quy định & Pháp lý</span>
+            </div>
+            <h2 class="news-modal-title">Cập nhật Quy định Đăng ký Nhãn hiệu Năm 2025</h2>
+        </div>
+        <div class="news-modal-body">
+            <p>Năm 2025 đánh dấu một bước ngoặt quan trọng trong lĩnh vực bảo vệ quyền sở hữu trí tuệ tại Việt Nam. Cục Quản lý Đăng ký Kinh doanh và Nhãn hiệu vừa công bố những thay đổi đáng kể về quy trình, yêu cầu tài liệu, và phí đăng ký nhãn hiệu.</p>
+            
+            <h3>1. Rút Ngắn Thời Gian Xét Duyệt</h3>
+            <p>Một trong những thay đổi lớn nhất là rút ngắn thời gian xét duyệt hồ sơ từ 12-18 tháng xuống còn 6-9 tháng. Bước tiến này nhằm tăng hiệu quả hành chính, hỗ trợ doanh nghiệp nhanh chóng bảo vệ thương hiệu của mình.</p>
+            <ul>
+                <li>Giai đoạn khảo sát chính thức: 3-4 tháng (giảm 50% so với trước)</li>
+                <li>Giai đoạn phản đối công khai: 2-3 tháng (không thay đổi)</li>
+                <li>Giai đoạn xét duyệt cuối cùng: 1-2 tháng (cải thiện đáng kể)</li>
+            </ul>
+            
+            <h3>2. Yêu Cầu Tài Liệu Bổ Sung Mới</h3>
+            <p>Từ năm 2025, tất cả hồ sơ đăng ký phải bao gồm các tài liệu sau để được chấp nhận:</p>
+            <ul>
+                <li>Bằng chứng sử dụng hiện tại của nhãn hiệu (nếu đã sử dụng trước đó)</li>
+                <li>Tuyên bố xác nhận về sự khác biệt của thương hiệu so với nhãn hiệu hiện có</li>
+                <li>Tài liệu kỹ thuật chi tiết nếu nhãn hiệu bao gồm các yếu tố đặc biệt (3D, âm thanh)</li>
+                <li>Bản dịch tiếng Anh cho các nhãn hiệu có chữ nước ngoài</li>
+                <li>Bằng cấp hoặc chứng chỉ quốc tế nếu áp dụng</li>
+            </ul>
+            
+            <h3>3. Điều Chỉnh Phí Đăng Ký</h3>
+            <div class="news-modal-highlight">
+                <p><strong>Phí đăng ký cơ bản:</strong> Tăng từ 1.650.000 VNĐ lên 2.000.000 VNĐ (+21%)</p>
+                <p><strong>Phí cho mỗi ngành hàng bổ sung:</strong> Tăng từ 550.000 VNĐ lên 700.000 VNĐ (+27%)</p>
+                <p><strong>Phí gia hạn (10 năm):</strong> Tăng từ 1.200.000 VNĐ lên 1.500.000 VNĐ (+25%)</p>
+                <p><strong>Phí kiểm tra sơ bộ:</strong> Mới thêm 300.000 VNĐ</p>
+            </div>
+            
+            <h3>4. Hạn Chế Nghiêm Ngặt Về Cách Sử Dụng</h3>
+            <p>Quy định mới đặt ra những yêu cầu chặt chẽ hơn về việc sử dụng nhãn hiệu để tránh tổn thất quyền sở hữu:</p>
+            <ul>
+                <li>Nếu không sử dụng nhãn hiệu trong vòng 3 năm liên tục, bạn phải chứng minh sử dụng</li>
+                <li>Sử dụng phải phù hợp với đúng ngành hàng được đăng ký</li>
+                <li>Không được thay đổi đáng kể hình thức nhãn hiệu mà không cập nhật đăng ký</li>
+                <li>Phải duy trì chất lượng sản phẩm/dịch vụ gắn với nhãn hiệu</li>
+            </ul>
+            
+            <h3>5. Hỗ Trợ Cho Doanh Nghiệp Vừa Và Nhỏ (SMEs)</h3>
+            <p>Chính phủ đã phát hành chương trình hỗ trợ mới nhằm khuyến khích các doanh nghiệp vừa và nhỏ bảo vệ thương hiệu của mình:</p>
+            <ul>
+                <li>Giảm 30% phí đăng ký cho doanh nghiệp vừa (có doanh thu 5-50 tỷ VNĐ/năm)</li>
+                <li>Giảm 50% phí đăng ký cho doanh nghiệp nhỏ (dưới 5 tỷ VNĐ/năm)</li>
+                <li>Giảm 40% cho doanh nghiệp nộp 5+ đơn cùng lúc</li>
+                <li>Cố vấn pháp lý miễn phí qua nền tảng online của cục</li>
+                <li>Khóa đào tạo miễn phí về bảo vệ nhãn hiệu</li>
+            </ul>
+            
+            <h3>6. Tích Hợp Công Nghệ AI Trong Quy Trình Xét Duyệt</h3>
+            <p>Cục đăng ký nhãn hiệu đã triển khai công nghệ AI tiên tiến để:</p>
+            <ul>
+                <li>So sánh tự động nhãn hiệu mới với hơn 1 triệu nhãn hiệu hiện có</li>
+                <li>Phát hiện xung đột tiềm ẩn nhanh hơn 10 lần so với phương pháp thủ công</li>
+                <li>Cải thiện độ chính xác từ 92% lên 98%</li>
+                <li>Giảm số lần yêu cầu bổ sung thông tin từ 25% xuống 8%</li>
+            </ul>
+            
+            <h3>7. Mở Rộng Phạm Vi Bảo Vệ</h3>
+            <p>Từ năm 2025, nền tảng bảo vệ nhãn hiệu được mở rộng bao gồm:</p>
+            <ul>
+                <li>Nhãn hiệu âm thanh (sound marks)</li>
+                <li>Nhãn hiệu hương thơm (smell marks)</li>
+                <li>Nhãn hiệu chuyển động (motion marks)</li>
+                <li>Nhãn hiệu hologram</li>
+                <li>Nhãn hiệu địa chỉ (geographical indications)</li>
+            </ul>
+            
+            <div class="news-modal-highlight">
+                <p><strong>⚠️ Lưu ý quan trọng:</strong> Tất cả hồ sơ được nộp sau ngày 1/1/2025 phải tuân thủ quy định mới. Hãy liên hệ với chuyên gia pháp lý sở hữu trí tuệ để chuẩn bị hồ sơ của bạn sớm.</p>
+            </div>
+        </div>
+        <div class="news-modal-footer">
+            <button class="news-modal-btn news-modal-btn-primary" onclick="closeNewsModal(1);">Đóng</button>
+            <button class="news-modal-btn news-modal-btn-secondary" onclick="alert('Tính năng chia sẻ sẽ được bổ sung sớm!')">Chia sẻ bài viết</button>
+        </div>
+    </div>
+</div>
+
+<!-- News Modal 2 -->
+<div id="newsModal2" class="news-modal">
+    <div class="news-modal-content">
+        <button class="news-modal-close" onclick="closeNewsModal(2)">&times;</button>
+        <div class="news-modal-header">
+            <div class="news-modal-meta">
+                <span class="news-modal-date">7 tháng 12, 2025</span>
+                <span class="news-modal-category">Hướng dẫn & Công nghệ</span>
+            </div>
+            <h2 class="news-modal-title">Hướng dẫn Chi Tiết Sử Dụng Tìm Kiếm Hình Ảnh</h2>
+        </div>
+        <div class="news-modal-body">
+            <p>Tìm kiếm hình ảnh là tính năng tiên tiến nhất của nền tảng tra cứu nhãn hiệu của chúng tôi. Thay vì phải gõ tên nhãn hiệu, bạn có thể đơn giản tải lên một hình ảnh và hệ thống sẽ tự động tìm kiếm các nhãn hiệu có độ tương đồng cao.</p>
+            
+            <h3>1. Cơ Chế Hoạt Động Của Tính Năng</h3>
+            <p>Tính năng tìm kiếm hình ảnh sử dụng công nghệ deep learning và computer vision tiên tiến để phân tích hình ảnh bạn tải lên:</p>
+            <ul>
+                <li>Trích xuất các đặc trưng hình ảnh chính (màu sắc, hình dáng, cấu trúc)</li>
+                <li>So sánh với hơn 1 triệu nhãn hiệu trong cơ sở dữ liệu toàn quốc</li>
+                <li>Trả về danh sách 50 kết quả có độ tương đồng cao nhất</li>
+                <li>Cung cấp mức độ tương đồng (%) cho mỗi kết quả</li>
+                <li>Xử lý trong vòng 5-10 giây</li>
+            </ul>
+            
+            <h3>2. Hướng Dẫn Từng Bước Chi Tiết</h3>
+            <div class="news-modal-highlight">
+                <p><strong>Bước 1:</strong> Truy cập trang chủ và chọn tab "Tìm kiếm hình ảnh"</p>
+                <p><strong>Bước 2:</strong> Tải lên hình ảnh nhãn hiệu của bạn (PNG, JPG, SVG, GIF)</p>
+                <p><strong>Bước 3:</strong> (Tùy chọn) Chọn ngành hàng để thu hẹp kết quả</p>
+                <p><strong>Bước 4:</strong> Nhấn nút "Tìm kiếm" hoặc "Search"</p>
+                <p><strong>Bước 5:</strong> Chờ kết quả và kiểm tra từng item</p>
+            </div>
+            
+            <h3>3. Gợi Ý Tối Ưu Hóa Để Có Kết Quả Tốt Nhất</h3>
+            <ul>
+                <li><strong>Độ phân giải:</strong> Sử dụng ảnh có độ phân giải cao (tối thiểu 300x300 pixels)</li>
+                <li><strong>Chất lượng ảnh:</strong> Chọn ảnh clear, không bị mờ hoặc bị che khuất</li>
+                <li><strong>Nền ảnh:</strong> Ảnh có nền trắng hoặc đơn sắc sẽ cho kết quả tốt hơn</li>
+                <li><strong>Kích thước file:</strong> Tối đa 10MB, nên dưới 5MB để xử lý nhanh</li>
+                <li><strong>Khuôn hình:</strong> Lấy ảnh trực tiếp của nhãn hiệu, không chụp trên sản phẩm</li>
+                <li><strong>Màu sắc:</strong> Nếu nhãn hiệu có nhiều màu, hãy tải ảnh có màu sắc tương tự</li>
+            </ul>
+            
+            <h3>4. Diễn Giải Mức Độ Tương Đồng</h3>
+            <p>Mỗi kết quả sẽ được gán một mức độ tương đồng (similarity score) từ 0% đến 100%:</p>
+            <ul>
+                <li><strong>90-100%:</strong> Rất tương đồng - Có nguy cơ xung đột cao, cần tránh</li>
+                <li><strong>75-90%:</strong> Tương đồng đáng kể - Cần kiểm tra kỹ thêm, có thể có rủi ro</li>
+                <li><strong>60-75%:</strong> Phần nào tương đồng - Cần xem xét, rủi ro trung bình</li>
+                <li><strong>40-60%:</strong> Tương đồng nhẹ - Rủi ro thấp nhưng vẫn cần chú ý</li>
+                <li><strong>Dưới 40%:</strong> Ít tương đồng - Có thể sử dụng nhãn hiệu, rủi ro rất thấp</li>
+            </ul>
+            
+            <h3>5. Các Trường Hợp Sử Dụng Phổ Biến</h3>
+            <p>Tìm kiếm hình ảnh rất hữu ích trong các tình huống sau:</p>
+            <ul>
+                <li>Bạn có một thiết kế nhãn hiệu mới và muốn kiểm tra xem nó có xung đột với các nhãn hiệu đang tồn tại không</li>
+                <li>Bạn phát hiện một sản phẩm giả mạo trên thị trường và muốn xác định nhãn hiệu gốc</li>
+                <li>Bạn muốn khám phá các nhãn hiệu tương tự để học hỏi xu hướng thiết kế của ngành</li>
+                <li>Bạn cần kiểm tra danh sách cạnh tranh trong lĩnh vực kinh doanh của mình</li>
+                <li>Bạn đang thực hiện nghiên cứu thị trường cho một sản phẩm/dịch vụ mới</li>
+            </ul>
+            
+            <h3>6. Các Bộ Lọc Nâng Cao</h3>
+            <p>Sau khi nhận được kết quả, bạn có thể sử dụng các bộ lọc để tinh chỉnh:</p>
+            <ul>
+                <li>Lọc theo trạng thái (Đang có hiệu lực / Hết hiệu lực)</li>
+                <li>Lọc theo ngành hàng / IPC code</li>
+                <li>Lọc theo thời gian đăng ký (từ - đến)</li>
+                <li>Lọc theo quốc gia / Khu vực</li>
+                <li>Lọc theo chủ sở hữu / Công ty</li>
+                <li>Lọc theo mức độ tương đồng (từ bao nhiêu % trở lên)</li>
+            </ul>
+            
+            <h3>7. Xử Lý Sự Cố Thường Gặp</h3>
+            <div class="news-modal-highlight">
+                <p><strong>Vấn đề:</strong> "Không thể tải lên ảnh"</p>
+                <p><strong>Giải pháp:</strong> Kiểm tra định dạng file (PNG, JPG, SVG), kích thước file (dưới 10MB), và kết nối internet</p>
+            </div>
+            <div class="news-modal-highlight">
+                <p><strong>Vấn đề:</strong> "Kết quả không chính xác"</p>
+                <p><strong>Giải pháp:</strong> Thử với ảnh khác, kiểm tra chất lượng ảnh, hoặc thử tìm kiếm bằng text thay vì hình ảnh</p>
+            </div>
+            <div class="news-modal-highlight">
+                <p><strong>Vấn đề:</strong> "Tìm kiếm quá lâu"</p>
+                <p><strong>Giải pháp:</strong> Giảm kích thước file ảnh, hoặc chọn ngành hàng cụ thể để hạn chế phạm vi tìm kiếm</p>
+            </div>
+        </div>
+        <div class="news-modal-footer">
+            <button class="news-modal-btn news-modal-btn-primary" onclick="closeNewsModal(2);">Đóng</button>
+            <button class="news-modal-btn news-modal-btn-secondary" onclick="alert('Tính năng chia sẻ sẽ được bổ sung sớm!')">Chia sẻ bài viết</button>
+        </div>
+    </div>
+</div>
+
+<!-- News Modal 3 -->
+<div id="newsModal3" class="news-modal">
+    <div class="news-modal-content">
+        <button class="news-modal-close" onclick="closeNewsModal(3)">&times;</button>
+        <div class="news-modal-header">
+            <div class="news-modal-meta">
+                <span class="news-modal-date">5 tháng 12, 2025</span>
+                <span class="news-modal-category">Thống kê & Phân tích</span>
+            </div>
+            <h2 class="news-modal-title">Phân Tích Thống Kê Nhãn Hiệu Nổi Bật Tháng 12/2025</h2>
+        </div>
+        <div class="news-modal-body">
+            <p>Tháng 12 năm 2025 là một tháng sôi động và nhiều biến động trong lĩnh vực đăng ký nhãn hiệu tại Việt Nam. Chúng tôi đã tổng hợp những thống kê chi tiết và những xu hướng thú vị từ các đơn đăng ký trong tháng này để giúp bạn nắm bắt cơ hội thị trường.</p>
+            
+            <h3>1. Tổng Quan Về Số Lượng Đơn Đăng Ký</h3>
+            <div class="news-modal-highlight">
+                <p><strong>5.342 đơn đăng ký mới</strong> được nộp vào cục đăng ký nhãn hiệu trong tháng 12</p>
+                <p><strong>Tăng 15% so với tháng 11</strong> và <strong>tăng 23% so với cùng kỳ năm ngoái</strong></p>
+                <p>Đây là con số cao nhất trong 3 năm qua, phản ánh sự quan tâm ngày càng tăng của doanh nghiệp Việt</p>
+            </div>
+            
+            <h3>2. Top 10 Ngành Hàng Có Nhiều Đơn Đăng Ký Nhất</h3>
+            <ul>
+                <li><strong>🍽️ Thực phẩm & Đồ uống:</strong> 845 đơn (15.8%) - Lĩnh vực dẫn đầu</li>
+                <li><strong>👕 Thời trang & Dệt may:</strong> 723 đơn (13.5%) - Tăng 18% so với tháng trước</li>
+                <li><strong>💻 Công nghệ & Điện tử:</strong> 687 đơn (12.9%) - Xu hướng tăng mạnh</li>
+                <li><strong>🏠 Xây dựng & Nội thất:</strong> 564 đơn (10.6%) - Ổn định</li>
+                <li><strong>💄 Mỹ phẩm & Chăm sóc sức khỏe:</strong> 456 đơn (8.5%) - Tăng 22%</li>
+                <li><strong>📱 Viễn thông & Internet:</strong> 389 đơn (7.3%) - Tăng vì bùng nổ startup công nghệ</li>
+                <li><strong>🚗 Ô tô & Vận tải:</strong> 312 đơn (5.8%) - Ổn định, có xu hướng tăng</li>
+                <li><strong>⚽ Thể thao & Giải trí:</strong> 245 đơn (4.6%) - Phục hồi sau mùa đông</li>
+                <li><strong>🎓 Giáo dục & Đào tạo:</strong> 198 đơn (3.7%) - Tăng trước kỳ năm học mới</li>
+                <li><strong>💰 Tài chính & Bảo hiểm:</strong> 156 đơn (2.9%) - Tăng vì fintech phát triển</li>
+            </ul>
+            
+            <h3>3. Top 10 Công Ty Đăng Ký Nhãn Hiệu Nhiều Nhất</h3>
+            <ul>
+                <li><strong>1. Tập đoàn Vinamilk:</strong> 127 đơn đăng ký</li>
+                <li><strong>2. Samsung Electronics:</strong> 94 đơn đăng ký</li>
+                <li><strong>3. Tập đoàn FPT:</strong> 87 đơn đăng ký</li>
+                <li><strong>4. Công ty Cocacola:</strong> 76 đơn đăng ký</li>
+                <li><strong>5. Tập đoàn Adidas:</strong> 65 đơn đăng ký</li>
+                <li><strong>6. Tập đoàn Masan:</strong> 58 đơn đăng ký</li>
+                <li><strong>7. Startup Tiki:</strong> 52 đơn đăng ký</li>
+                <li><strong>8. Công ty Apple Vietnam:</strong> 49 đơn đăng ký</li>
+                <li><strong>9. Tập đoàn Viettel:</strong> 43 đơn đăng ký</li>
+                <li><strong>10. Công ty Nike Vietnam:</strong> 38 đơn đăng ký</li>
+            </ul>
+            
+            <h3>4. Phân Loại Theo Loại Nhãn Hiệu</h3>
+            <ul>
+                <li><strong>Nhãn hiệu chữ (ký tự):</strong> 3.256 đơn (61.0%) - Loại phổ biến nhất</li>
+                <li><strong>Nhãn hiệu hình ảnh:</strong> 1.489 đơn (27.9%) - Loại thứ hai</li>
+                <li><strong>Nhãn hiệu kết hợp (chữ + hình):</strong> 512 đơn (9.6%) - Tăng 15% so với tháng trước</li>
+                <li><strong>Nhãn hiệu 3D:</strong> 85 đơn (1.6%) - Xu hướng tăng trong ngành sản xuất</li>
+                <li><strong>Nhãn hiệu âm thanh/hương thơm:</strong> Hơn 20 đơn - Thử nghiệm loại mới</li>
+            </ul>
+            
+            <h3>5. Xu Hướng Thú Vị Và Nổi Bật</h3>
+            <div class="news-modal-highlight">
+                <p><strong>📈 Tăng Mạnh:</strong> Nhãn hiệu cho các sản phẩm công nghệ xanh (green technology) và bền vững tăng 45% so với cùng kỳ năm ngoái. Đây phản ánh xu hướng quan tâm đến môi trường.</p>
+                <p><strong>🎨 Tính Sáng Tạo:</strong> Số lượng nhãn hiệu 3D tăng 23% và nhãn hiệu âm thanh tăng 34% so với năm ngoái, cho thấy doanh nghiệp đang tìm tòi những cách mới để bảo vệ thương hiệu.</p>
+                <p><strong>🌐 Quốc Tế Hóa:</strong> Số lượng đơn đăng ký quốc tế từ Việt Nam tăng 31%, cho thấy doanh nghiệp Việt đang mở rộng tầm nhìn toàn cầu.</p>
+            </div>
+            
+            <h3>6. Mức Độ Chấp Nhận Hồ Sơ</h3>
+            <ul>
+                <li><strong>Hồ sơ được chấp nhận (approved):</strong> 89.2% (tăng từ 87.5% tháng trước nhờ quy trình AI cải thiện)</li>
+                <li><strong>Hồ sơ bị từ chối (rejected):</strong> 8.1% (chủ yếu do xung đột với nhãn hiệu hiện có hoặc vi phạm quy định)</li>
+                <li><strong>Hồ sơ cần bổ sung thông tin (need info):</strong> 2.7% (giảm 0.5% so với tháng trước)</li>
+            </ul>
+            
+            <h3>7. Phân Tích Theo Khu Vực Địa Lý</h3>
+            <ul>
+                <li><strong>Hà Nội:</strong> 1.234 đơn (23.1%) - Trung tâm chính trị, kinh tế</li>
+                <li><strong>Thành phố Hồ Chí Minh:</strong> 1.456 đơn (27.2%) - Dẫn đầu cả nước</li>
+                <li><strong>Đà Nẵng:</strong> 456 đơn (8.5%) - Tăng do phát triển du lịch, thương mại</li>
+                <li><strong>Cần Thơ:</strong> 289 đơn (5.4%) - Khu vực nông lâm thủy sản</li>
+                <li><strong>Các tỉnh khác:</strong> 907 đơn (17.0%) - Phân tán</li>
+            </ul>
+            
+            <h3>8. Dự Báo Cho Tháng 1/2026</h3>
+            <p>Dựa trên xu hướng hiện tại và mô hình dự báo thống kê, chúng tôi dự báo tháng 1/2026 sẽ có những đặc điểm sau:</p>
+            <ul>
+                <li>Khoảng <strong>5.500-6.000 đơn đăng ký mới</strong> (tăng do lượng doanh nghiệp tăng sau kỳ Tết Nguyên Đán)</li>
+                <li>Tiếp tục tăng mạnh trong lĩnh vực <strong>công nghệ AI, web3, metaverse</strong></li>
+                <li>Sự cạnh tranh gia tăng trong các ngành truyền thống như thực phẩm và thời trang</li>
+                <li>Nhu cầu dịch vụ tư vấn pháp lý tăng do quy định mới</li>
+            </ul>
+            
+            <h3>9. Khuyến Nghị Cho Doanh Nghiệp</h3>
+            <p>Dựa trên phân tích thống kê trên, chúng tôi khuyến nghị các doanh nghiệp:</p>
+            <ul>
+                <li>Nộp đơn đăng ký sớm để tránh sự chậm trễ không mong muốn và rủi ro xung đột</li>
+                <li>Tiến hành tìm kiếm sơ bộ kỹ lưỡng trước khi nộp đơn để tăng tỷ lệ chấp nhận</li>
+                <li>Chuẩn bị tài liệu đầy đủ theo quy định mới năm 2025 để tránh bị yêu cầu bổ sung</li>
+                <li>Xem xét bảo vệ nhãn hiệu quốc tế nếu có kế hoạch mở rộng thị trường toàn cầu</li>
+                <li>Sử dụng các công cụ tìm kiếm hiện đại (text search, image search, advanced filters) để tiết kiệm thời gian</li>
+            </ul>
+        </div>
+        <div class="news-modal-footer">
+            <button class="news-modal-btn news-modal-btn-primary" onclick="closeNewsModal(3);">Đóng</button>
+            <button class="news-modal-btn news-modal-btn-secondary" onclick="alert('Tính năng chia sẻ sẽ được bổ sung sớm!')">Chia sẻ bài viết</button>
+        </div>
+    </div>
+</div>
+
+<!-- FAQ Section -->
+<div class="faq-section">
+    <div class="section-title">❓ Câu hỏi thường gặp</div>
+    <div class="faq-items">
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                <span>Làm cách nào để tra cứu nhãn hiệu?</span>
+                <i class="feather icon-chevron-down">▼</i>
+            </div>
+            <div class="faq-answer">
+                Bạn có thể nhập tên nhãn hiệu hoặc từ khóa vào ô tìm kiếm. Hệ thống sẽ hiển thị tất cả kết quả phù hợp với thông tin đăng ký của bạn.
+            </div>
+        </div>
+        
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                <span>Tìm kiếm hình ảnh hoạt động như thế nào?</span>
+                <i class="feather icon-chevron-down">▼</i>
+            </div>
+            <div class="faq-answer">
+                Tải lên một hình ảnh nhãn hiệu và hệ thống sẽ sử dụng công nghệ nhận dạng ảnh để tìm các nhãn hiệu tương tự trong cơ sở dữ liệu.
+            </div>
+        </div>
+        
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                <span>Tôi có thể lưu nhãn hiệu để theo dõi không?</span>
+                <i class="feather icon-chevron-down">▼</i>
+            </div>
+            <div class="faq-answer">
+                Có, bạn có thể lưu các nhãn hiệu yêu thích và theo dõi chúng. Hệ thống sẽ thông báo cho bạn khi có cập nhật về các nhãn hiệu này.
+            </div>
+        </div>
+        
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                <span>Thông tin được cập nhật bao thường xuyên?</span>
+                <i class="feather icon-chevron-down">▼</i>
+            </div>
+            <div class="faq-answer">
+                Cơ sở dữ liệu nhãn hiệu được cập nhật hàng ngày với các đăng ký mới nhất từ cơ quan nhãn hiệu.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div class="footer-section">
+    <p>© 2025 SHTT - Hệ thống Tra cứu Nhãn Hiệu. Tất cả quyền được bảo lưu.</p>
+    <p>Liên hệ: support@shtt.vn | Hotline: 1900-0000</p>
+</div>
+
+<!-- Scroll to Top Button -->
+<button class="scroll-top-btn" id="scrollTopBtn" onclick="scrollToTop()">↑</button>
+</div>
+
+<script>
+    // Search Tab Switching
+    function switchSearchTab(element, contentId) {
+        // Hide all search contents
+        document.querySelectorAll('.search-content').forEach(el => {
+            el.style.display = 'none';
+        });
+        
+        // Remove active class from all tabs
+        document.querySelectorAll('.search-tab').forEach(el => {
+            el.classList.remove('active');
+        });
+        
+        // Show selected content
+        document.getElementById(contentId).style.display = 'block';
+        
+        // Add active class to clicked tab
+        element.classList.add('active');
+    }
+    
+    // FAQ Toggle
+    function toggleFaq(element) {
+        const faqItem = element.parentElement;
+        faqItem.classList.toggle('active');
+    }
+    
+    // Pricing Modal Functions
+    function openPricingModal(event) {
+        if (event) event.preventDefault();
+        document.getElementById('pricingModal').classList.add('show');
+    }
+    
+    function closePricingModal() {
+        document.getElementById('pricingModal').classList.remove('show');
+    }
+    
+    // Close modal when clicking outside
+    window.addEventListener('click', function(event) {
+        const modal = document.getElementById('pricingModal');
+        if (event.target === modal) {
+            closePricingModal();
+        }
+    });
+    
+    // Scroll to Top Button
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+    
+    window.addEventListener('scroll', function() {
+        if (window.pageYOffset > 300) {
+            scrollTopBtn.classList.add('show');
+        } else {
+            scrollTopBtn.classList.remove('show');
+        }
+    });
+    
+    function scrollToTop() {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    }
+    
+    // Step Modal Functions
+    function openStepModal(stepNumber) {
+        const modal = document.getElementById('stepModal' + stepNumber);
+        if (modal) {
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+    
+    function closeStepModal(stepNumber) {
+        const modal = document.getElementById('stepModal' + stepNumber);
+        if (modal) {
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+    }
+    
+    // Close modal when clicking outside content
+    document.querySelectorAll('.step-modal').forEach(modal => {
+        modal.addEventListener('click', function(event) {
+            if (event.target === this) {
+                const stepNumber = this.id.replace('stepModal', '');
+                closeStepModal(stepNumber);
+            }
+        });
+    });
+    
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            document.querySelectorAll('.step-modal.show').forEach(modal => {
+                const stepNumber = modal.id.replace('stepModal', '');
+                closeStepModal(stepNumber);
+            });
+            // Also close news modals
+            document.querySelectorAll('.news-modal.show').forEach(modal => {
+                const modalNumber = modal.id.replace('newsModal', '');
+                closeNewsModal(modalNumber);
+            });
+        }
+    });
+    
+    // News Modal Functions
+    function openNewsModal(modalNumber) {
+        const modal = document.getElementById('newsModal' + modalNumber);
+        if (modal) {
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+    
+    function closeNewsModal(modalNumber) {
+        const modal = document.getElementById('newsModal' + modalNumber);
+        if (modal) {
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+    }
+    
+    // Close news modal when clicking outside content
+    document.querySelectorAll('.news-modal').forEach(modal => {
+        modal.addEventListener('click', function(event) {
+            if (event.target === this) {
+                const modalNumber = this.id.replace('newsModal', '');
+                closeNewsModal(modalNumber);
+            }
+        });
+    });
+
+</script>
+
+<!-- Trademark Detail Modal -->
+<div id="trademarkDetailModal" class="trademark-detail-modal">
+    <div class="trademark-detail-content">
+        <button class="trademark-detail-close" onclick="closeTrademarkDetailModal()">&times;</button>
+        <div class="trademark-detail-header">
+            <div class="trademark-detail-logo">
+                <img id="trademarkDetailImg" src="" alt="Logo" onerror="this.style.display='none'; this.parentElement.querySelector('.trademark-detail-logo-placeholder').style.display='block';">
+                <div class="trademark-detail-logo-placeholder" id="trademarkDetailImgPlaceholder">Không có logo</div>
+            </div>
+            <div class="trademark-detail-header-info">
+                <h2 id="trademarkDetailName">-</h2>
+                <div class="trademark-detail-header-meta">
+                    <div class="trademark-detail-meta-item">
+                        <div class="trademark-detail-meta-label">Số đơn</div>
+                        <div class="trademark-detail-meta-value" id="trademarkDetailSoDon">-</div>
+                    </div>
+                    <div class="trademark-detail-meta-item">
+                        <div class="trademark-detail-meta-label">Trạng thái</div>
+                        <div class="trademark-detail-meta-value"><span class="trademark-detail-status" id="trademarkDetailStatus">-</span></div>
+                    </div>
+                    <div class="trademark-detail-meta-item">
+                        <div class="trademark-detail-meta-label">Ngày nộp đơn</div>
+                        <div class="trademark-detail-meta-value" id="trademarkDetailNgayNop">-</div>
+                    </div>
+                    <div class="trademark-detail-meta-item">
+                        <div class="trademark-detail-meta-label">Ngày hết hạn</div>
+                        <div class="trademark-detail-meta-value" id="trademarkDetailNgayHetHan">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="trademark-detail-body">
+            <!-- Thông tin nhãn hiệu -->
+            <div class="trademark-detail-section">
+                <div class="trademark-detail-section-title">📋 Thông tin nhãn hiệu</div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Tên nhãn hiệu (Anh)</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailNameEn">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Màu sắc nhãn hiệu</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailMauSac">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Kiểu của mẫu nhãn</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailKieuMau">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Yếu tố loại trừ</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailYeuToLoaiTru">-</div>
+                </div>
+            </div>
+
+            <!-- Loại đơn -->
+            <div class="trademark-detail-section">
+                <div class="trademark-detail-section-title">📝 Thông tin đơn</div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Loại đơn 1</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailLoaiDon1">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Loại đơn 2</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailLoaiDon2">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Số bằng</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailSoBang">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Ngày cấp bằng</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailNgayCapBang">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Công bố</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailCongBo">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Trạng thái phụ</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailTrangThaiPhu">-</div>
+                </div>
+            </div>
+
+            <!-- Phân loại hàng -->
+            <div class="trademark-detail-section">
+                <div class="trademark-detail-section-title">🏷️ Phân loại hàng/dịch vụ</div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Nhóm sản phẩm/dịch vụ</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailNganh">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Phân loại hình</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailPhanLoai">-</div>
+                </div>
+            </div>
+
+            <!-- Chủ đơn -->
+            <div class="trademark-detail-section">
+                <div class="trademark-detail-section-title">👤 Thông tin chủ đơn</div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Tên chủ đơn</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailChuDon">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Địa chỉ chủ đơn</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailChuDonDiaChi">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Thành phố chủ đơn</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailChuDonThanhPho">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Thông tin đầy đủ chủ đơn</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailChuDonFull">-</div>
+                </div>
+            </div>
+
+            <!-- Đại diện SHCN -->
+            <div class="trademark-detail-section">
+                <div class="trademark-detail-section-title">🏢 Thông tin đại diện SHCN</div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Tên đại diện SHCN</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailDaiDien">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Địa chỉ đại diện SHCN</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailDaiDienDiaChi">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Thông tin đầy đủ đại diện</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailDaiDienFull">-</div>
+                </div>
+            </div>
+
+            <!-- Bản dịch và phiên âm -->
+            <div class="trademark-detail-section">
+                <div class="trademark-detail-section-title">🔤 Bản dịch và phiên âm</div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Nhãn hiệu 571</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailNhanHieu571">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Bản dịch thuật</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailBanDich">-</div>
+                </div>
+            </div>
+
+            <!-- Tiến trình xử lý -->
+            <div class="trademark-detail-section">
+                <div class="trademark-detail-section-title">⚙️ Tiến trình xử lý</div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Tiến trình xử lý</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailTienTrinh">-</div>
+                </div>
+                <div class="trademark-detail-field">
+                    <div class="trademark-detail-field-label">Lần cập nhật cuối</div>
+                    <div class="trademark-detail-field-value" id="trademarkDetailLastUpdated">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="trademark-detail-footer">
+            <button class="trademark-detail-btn trademark-detail-btn-primary" onclick="alert('Tính năng lưu nhãn hiệu sẽ được bổ sung sớm!')">💾 Lưu nhãn hiệu</button>
+            <button class="trademark-detail-btn trademark-detail-btn-secondary" onclick="closeTrademarkDetailModal()">Đóng</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openTrademarkDetailModal(soDon, name, imgUrl, status, ngayNop, ngayHetHan, nganh, chuDon, daiDien, loaiDon1, loaiDon2, soBang, ngayCapBang, congBo, nameEn, mauSac, nhanHieu571, banDich, kieuMau, yeuToLoaiTru, chuDonDiaChi, chuDonFull, daiDienDiaChi, daiDienFull, tienTrinh, lastUpdated, phanLoai, trangThaiSub, chuDonThanhPho) {
+        const modal = document.getElementById('trademarkDetailModal');
+        
+        // Header info
+        document.getElementById('trademarkDetailSoDon').textContent = soDon || '-';
+        document.getElementById('trademarkDetailName').textContent = name || '-';
+        document.getElementById('trademarkDetailStatus').textContent = status || '-';
+        document.getElementById('trademarkDetailNgayNop').textContent = ngayNop || '-';
+        document.getElementById('trademarkDetailNgayHetHan').textContent = ngayHetHan || '-';
+        
+        // Thông tin nhãn hiệu
+        document.getElementById('trademarkDetailNameEn').textContent = nameEn || '-';
+        document.getElementById('trademarkDetailMauSac').textContent = mauSac || '-';
+        document.getElementById('trademarkDetailKieuMau').textContent = kieuMau || '-';
+        document.getElementById('trademarkDetailYeuToLoaiTru').textContent = yeuToLoaiTru || '-';
+        
+        // Thông tin đơn
+        document.getElementById('trademarkDetailLoaiDon1').textContent = loaiDon1 || '-';
+        document.getElementById('trademarkDetailLoaiDon2').textContent = loaiDon2 || '-';
+        document.getElementById('trademarkDetailSoBang').textContent = soBang || '-';
+        document.getElementById('trademarkDetailNgayCapBang').textContent = ngayCapBang || '-';
+        document.getElementById('trademarkDetailCongBo').textContent = congBo || '-';
+        document.getElementById('trademarkDetailTrangThaiPhu').textContent = trangThaiSub || '-';
+        
+        // Phân loại hàng
+        document.getElementById('trademarkDetailNganh').textContent = nganh || '-';
+        document.getElementById('trademarkDetailPhanLoai').textContent = phanLoai || '-';
+        
+        // Chủ đơn
+        document.getElementById('trademarkDetailChuDon').textContent = chuDon || '-';
+        document.getElementById('trademarkDetailChuDonDiaChi').textContent = chuDonDiaChi || '-';
+        document.getElementById('trademarkDetailChuDonThanhPho').textContent = chuDonThanhPho || '-';
+        document.getElementById('trademarkDetailChuDonFull').textContent = chuDonFull || '-';
+        
+        // Đại diện SHCN
+        document.getElementById('trademarkDetailDaiDien').textContent = daiDien || '-';
+        document.getElementById('trademarkDetailDaiDienDiaChi').textContent = daiDienDiaChi || '-';
+        document.getElementById('trademarkDetailDaiDienFull').textContent = daiDienFull || '-';
+        
+        // Bản dịch và phiên âm
+        document.getElementById('trademarkDetailNhanHieu571').textContent = nhanHieu571 || '-';
+        document.getElementById('trademarkDetailBanDich').textContent = banDich || '-';
+        
+        // Tiến trình xử lý
+        document.getElementById('trademarkDetailTienTrinh').textContent = tienTrinh || '-';
+        document.getElementById('trademarkDetailLastUpdated').textContent = lastUpdated || '-';
+        
+        // Set image
+        const imgElement = document.getElementById('trademarkDetailImg');
+        const placeholderElement = document.getElementById('trademarkDetailImgPlaceholder');
+        if (imgUrl && imgUrl !== 'undefined') {
+            imgElement.src = imgUrl;
+            imgElement.style.display = 'block';
+            placeholderElement.style.display = 'none';
+        } else {
+            imgElement.style.display = 'none';
+            placeholderElement.style.display = 'block';
+        }
+        
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeTrademarkDetailModal() {
+        const modal = document.getElementById('trademarkDetailModal');
+        modal.classList.remove('show');
+        document.body.style.overflow = 'auto';
+    }
+
+    // Close modal when clicking outside content
+    document.getElementById('trademarkDetailModal').addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeTrademarkDetailModal();
+        }
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            const modal = document.getElementById('trademarkDetailModal');
+            if (modal.classList.contains('show')) {
+                closeTrademarkDetailModal();
+            }
+        }
+    });
+</script>
+
+<!-- Chatbot Widget (moved to document body) -->
+@await Html.PartialAsync("_ChatbotWidget")

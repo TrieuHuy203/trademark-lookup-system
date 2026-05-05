@@ -1,0 +1,45 @@
+/* Làm đậm tên folder cấp cao nhất trong explorer */
+.monaco-workbench .explorer-folders-view .monaco-list-row.has-children > .monaco-tl-row > .monaco-tl-contents {
+    font-weight: bold;
+} 
+
+/* Làm đậm tên folder cấp cao nhất trong explorer */
+.monaco-workbench .explorer-folders-view .monaco-list-row.has-children > .monaco-tl-row > .monaco-tl-contents {
+    font-weight: bold;
+    color: #0066cc; /* Thêm màu xanh để dễ nhận biết */
+    font-size: 14px; /* Tăng kích thước chữ một chút */
+} 
+
+/* Làm đậm workspace folders trong Cursor */
+.monaco-list-row[data-index="0"] > .monaco-tl-row > .monaco-tl-contents,
+.monaco-list-row[data-index="1"] > .monaco-tl-row > .monaco-tl-contents {
+    font-weight: 800 !important;
+    color: #0066cc !important;
+    font-size: 14px !important;
+} 
+
+/* Small compact details card used in User Details view */
+.small-details .card-title {
+    font-size: 1rem;
+}
+.small-details .form-group {
+    margin-bottom: 0.45rem;
+}
+.small-details .col-form-label {
+    font-size: 0.9rem;
+    padding-top: 0.375rem;
+}
+.small-details .form-control-static {
+    margin: 0;
+    padding-top: 0.375rem;
+    font-size: 0.95rem;
+}
+
+/* Fade-in effect for nicer appearance when opening details page */
+.fade-in {
+    animation: fadeInUp 220ms ease-in-out;
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}

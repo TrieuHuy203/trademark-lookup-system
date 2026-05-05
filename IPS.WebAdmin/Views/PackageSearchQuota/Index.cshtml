@@ -1,0 +1,186 @@
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.PackageSearchQuota>
+@using Microsoft.AspNetCore.Authorization
+
+@{
+    ViewBag.Title = "Quản lý giới hạn gói";
+}
+
+@{
+    var qPackageId = ViewContext.HttpContext.Request.Query["packageId"].ToString();
+    var qIsActive = ViewContext.HttpContext.Request.Query["isActive"].ToString();
+    var qExpiresBefore = ViewContext.HttpContext.Request.Query["expiresBefore"].ToString();
+}
+
+@{
+    // Read TempData into local variables and remove entries so toasts show only once
+    var successMsg = TempData["Success"] as string;
+    var errorMsg = TempData["Error"] as string;
+    if (successMsg != null) { TempData.Remove("Success"); }
+    if (errorMsg != null) { TempData.Remove("Error"); }
+}
+
+<div class="card">
+    @* Toast area for success / error messages *@
+    @if (successMsg != null || errorMsg != null)
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index:1080;" id="pkgToastContainer">
+                @if (successMsg != null)
+                {
+                    <div id="pkgToast" class="toast align-items-start text-white border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="4500">
+                        <div class="toast-header bg-success text-white border-0">
+                            <strong class="me-auto"><i class="feather icon-check-circle me-1"></i> Thành công</strong>
+                            <small></small>
+                            <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
+                        </div>
+                        <div class="toast-body bg-success text-white">
+                            @successMsg
+                        </div>
+                    </div>
+                }
+                @if (errorMsg != null)
+                {
+                    <div id="pkgToastError" class="toast align-items-start text-white border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="7000">
+                        <div class="toast-header bg-danger text-white border-0">
+                            <strong class="me-auto"><i class="feather icon-alert-circle me-1"></i> Lỗi</strong>
+                            <small></small>
+                            <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
+                        </div>
+                        <div class="toast-body bg-danger text-white">
+                            @errorMsg
+                        </div>
+                    </div>
+                }
+        </div>
+    }
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Quản lý giới hạn gói</h5>
+            <div>
+                <a class="btn btn-outline-secondary me-2" href="@Url.Action("Index", "PackageSearchQuota")"><i class="feather icon-refresh-ccw"></i> Làm mới</a>
+                @* Always show the Create button in UI; controller protects action via [Authorize]. *@
+                <a class="btn btn-success" href="@Url.Action("Create", "PackageSearchQuota")"><i class="feather icon-plus-circle"></i> Tạo mới</a>
+            </div>
+        </div>
+        <div class="mt-3">
+            <form id="pkg-search-form" class="row g-2 align-items-end" method="get" action="@Url.Action("Index", "PackageSearchQuota")">
+                <div class="col-auto" style="min-width:180px">
+                    <label class="form-label small mb-1">PackageId</label>
+                    <input type="number" name="packageId" class="form-control form-control-sm" value="@qPackageId" />
+                </div>
+                <div class="col-auto" style="min-width:180px">
+                    <label class="form-label small mb-1">Trạng thái</label>
+                    <select name="isActive" class="form-select form-select-sm">
+                        <option value="">Tất cả</option>
+                        @if (qIsActive == "true") {
+                            <option value="true" selected>Kích hoạt</option>
+                        } else {
+                            <option value="true">Kích hoạt</option>
+                        }
+                        @if (qIsActive == "false") {
+                            <option value="false" selected>Vô hiệu</option>
+                        } else {
+                            <option value="false">Vô hiệu</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-auto" style="min-width:220px">
+                    <label class="form-label small mb-1">Hết hạn trước</label>
+                    <input type="date" name="expiresBefore" class="form-control form-control-sm" value="@qExpiresBefore" />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-sm btn-primary"><i class="feather icon-search"></i> Tìm</button>
+                    <a class="btn btn-sm btn-outline-secondary ms-2" href="@Url.Action("Index", "PackageSearchQuota")">Đặt lại</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card-body">
+        @Html.Partial("_List", Model)
+    </div>
+</div>
+
+@* Initialize and show toast if present *@
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof bootstrap === 'undefined') return;
+
+        var container = document.getElementById('pkgToastContainer');
+        if (!container) return;
+
+        // initialize any toast in the container and show it
+        var toastEls = container.querySelectorAll('.toast');
+        toastEls.forEach(function(el) {
+            var toast = new bootstrap.Toast(el);
+            // show toast
+            toast.show();
+
+            // remove from DOM after fully hidden to keep DOM clean
+            el.addEventListener('hidden.bs.toast', function () {
+                try { el.remove(); } catch (err) { /* ignore */ }
+            });
+        });
+    });
+</script>
+
+@* Modal for package quota details (AJAX loaded) *@
+<div class="modal fade" id="pkgQuotaDetailModal" tabindex="-1" aria-labelledby="pkgQuotaDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="pkgQuotaDetailModalLabel">Chi tiết cấu hình gói</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="pkgQuotaDetailContent">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+        // Load package quota details via AJAX and render inside modal
+        function loadPackageQuotaDetails(id) {
+                var modalEl = document.getElementById('pkgQuotaDetailModal');
+                var modal = new bootstrap.Modal(modalEl);
+                modal.show();
+
+                var content = document.getElementById('pkgQuotaDetailContent');
+                // show loading spinner
+                content.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>';
+
+                fetch('@Url.Action("GetDetails","PackageSearchQuota")/' + id, { credentials: 'same-origin' })
+                        .then(function (r) { if (!r.ok) throw new Error('Network response was not ok'); return r.json(); })
+                        .then(function (data) {
+                                var html = [];
+                                html.push('<div class="row">');
+                                html.push('<div class="col-md-6">');
+                                html.push('<h6 class="small text-muted text-uppercase">Gói</h6>');
+                                html.push('<p class="mb-2">' + (data.packageName || '-') + '</p>');
+                                html.push('<h6 class="small text-muted text-uppercase">Giới hạn/ngày</h6>');
+                                html.push('<p class="mb-2">' + (data.limitPerDayText || '-') + '</p>');
+                                html.push('<h6 class="small text-muted text-uppercase">Chu kỳ</h6>');
+                                html.push('<p class="mb-2">' + (data.periodDaysText || '-') + '</p>');
+                                html.push('</div>');
+                                html.push('<div class="col-md-6">');
+                                html.push('<h6 class="small text-muted text-uppercase">Hết hạn</h6>');
+                                html.push('<p class="mb-2">' + (data.expiresAtText || '-') + '</p>');
+                                html.push('<h6 class="small text-muted text-uppercase">Trạng thái</h6>');
+                                html.push('<p class="mb-2">' + (data.isActive ? '<span class="badge bg-success">Kích hoạt</span>' : '<span class="badge bg-secondary">Vô hiệu</span>') + '</p>');
+                                html.push('</div>');
+                                html.push('</div>');
+
+                                content.innerHTML = html.join('');
+                        })
+                        .catch(function (err) {
+                                content.innerHTML = '<div class="alert alert-danger">Không thể tải dữ liệu chi tiết. Vui lòng thử lại sau.</div>';
+                        });
+        }
+</script>

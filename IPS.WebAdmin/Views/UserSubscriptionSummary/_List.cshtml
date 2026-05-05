@@ -1,0 +1,49 @@
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.UserSubscriptionSummary>
+
+@if (Model == null || !Model.Data.Any())
+{
+    <div class="alert alert-info">
+        <i class="feather icon-info mr-1"></i>
+        Không tìm thấy dữ liệu thông tin đăng ký gói người dùng nào phù hợp với tiêu chí tìm kiếm.
+    </div>
+    return;
+}
+
+<div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>ID Người dùng</th>
+                <th>ID Gói dịch vụ</th>
+                <th>Ngày kết thúc</th>
+                <th>Số người dùng được chia sẻ</th>
+                <th>Ngày tạo</th>
+                <th>Ngày cập nhật</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var subscription in Model.Data)
+            {
+                <tr>
+                    <td>@subscription.UserId</td>
+                    <td>@subscription.PackageId</td>
+                    <td>@subscription.EndDate.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@subscription.NumberOfSharedUsers</td>
+                    <td>@subscription.TimeCreated.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@subscription.TimeUpdated.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a href="@Url.Action("Details", new { userId = subscription.UserId, packageId = subscription.PackageId })" class="btn btn-sm btn-info">
+                                <i class="feather icon-info"></i> Chi tiết
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@* Sử dụng HtmlHelper Extension để hiển thị pager *@
+@Html.Pager(Model)

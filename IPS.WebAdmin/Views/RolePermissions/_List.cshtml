@@ -1,0 +1,227 @@
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.RolePermission>
+
+<style>
+    /* Compact action buttons for RolePermissions list */
+    .rp-list-btn {
+        padding: .25rem .5rem;
+        border-radius: .375rem;
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        font-size: .85rem;
+        line-height: 1;
+        border: 1px solid transparent;
+        transition: transform .08s ease, box-shadow .12s ease;
+    }
+    .rp-list-btn:hover { transform: translateY(-1px); }
+
+    /* prevent icon + label from wrapping to next line */
+    .rp-list-btn { white-space: nowrap; flex-wrap: nowrap; }
+    .rp-list-btn span { white-space: nowrap; display: inline-block; }
+
+    .rp-btn-view { background-color: #00bcd4; border-color: #00a3b3; color: #fff; }
+    /* Edit button: use orange to distinguish from view */
+    .rp-btn-edit { background-color: #fd7e14; border-color: #e76f11; color: #fff; }
+    .rp-btn-edit:hover { filter: brightness(0.95); }
+    .rp-btn-delete { background-color: #dc3545; border-color: #b02a37; color: #fff; }
+
+    /* Ensure action column doesn't wrap buttons */
+    .table-fixed th.action-col, .table-fixed td.action-col { width: 180px; min-width: 140px; }
+
+    /* Small visual adjustment of pager area */
+    .rp-pager { margin-top: .75rem; }
+</style>
+
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <h4 class="card-title mb-0"><i class="feather icon-lock text-primary me-2"></i> Danh sách quyền theo vai trò</h4>
+        <div class="d-flex align-items-center">
+            <a data-action="collapse" title="Thu gọn" class="text-muted">
+                <i class="feather icon-chevron-down"></i>
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        @if (Model == null || !Model.Data.Any())
+        {
+            <div class="alert alert-info">Không có dữ liệu Role-Permission.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-striped table-hover table-fixed">
+                    <thead>
+                        <tr>
+                            <th style="width:60px">RoleId</th>
+                            <th>Role</th>
+                            <th style="width:80px">PermissionId</th>
+                            <th>Permission</th>
+                            <th style="width:140px">Người gán</th>
+                            <th style="width:160px">Ngày gán</th>
+                            <th style="width:120px">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var rp in Model.Data)
+                        {
+                            <tr>
+                                <td class="align-middle">@rp.RoleId</td>
+                                <td class="align-middle">@(rp.Role?.DisplayName ?? rp.Role?.Name ?? "-")</td>
+                                <td class="align-middle">@rp.PermissionId</td>
+                                <td class="align-middle">@(rp.Permission?.DisplayName ?? rp.Permission?.Name ?? "-")</td>
+                                <td class="align-middle">@((rp.AssignedByUser != null) ? ((string.IsNullOrWhiteSpace(rp.AssignedByUser.FirstName) && string.IsNullOrWhiteSpace(rp.AssignedByUser.LastName)) ? rp.AssignedByUser.Email : (rp.AssignedByUser.FirstName + " " + rp.AssignedByUser.LastName).Trim()) : (rp.AssignedBy?.ToString() ?? "-"))</td>
+                                <td class="align-middle">@rp.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="align-middle">
+                                        <div class="d-flex align-items-center">
+                                                <button type="button" class="rp-list-btn rp-btn-view" data-roleid="@rp.RoleId" data-permissionid="@rp.PermissionId" data-bs-toggle="tooltip" title="Xem">
+                                                    <i class="feather icon-eye"></i>
+                                                    <span class="d-none d-md-inline ms-1">Chi tiết</span>
+                                                </button>
+                                                <button type="button" class="rp-list-btn rp-btn-edit ms-2" data-roleid="@rp.RoleId" data-permissionid="@rp.PermissionId" data-bs-toggle="tooltip" title="Sửa">
+                                                    <i class="feather icon-edit-2"></i>
+                                                    <span class="d-none d-md-inline ms-1">Sửa</span>
+                                                </button>
+                                                <button type="button" class="rp-list-btn rp-btn-delete ms-2 btn-delete-roleperm" data-roleid="@rp.RoleId" data-permissionid="@rp.PermissionId" data-bs-toggle="tooltip" title="Xóa">
+                                                    <i class="feather icon-trash-2"></i>
+                                                    <span class="d-none d-md-inline ms-1">Xóa</span>
+                                                </button>
+                                        </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @* Pager *@
+            @Html.Pager((IPS.DomainEntities.Common.PagedResult)Model)
+        }
+    </div>
+</div>
+
+@* Confirm delete modal *@
+<div class="modal fade" id="confirmDeleteRPModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-danger">
+            <form id="deleteRPForm" method="post" action="@Url.Action("Remove", "RolePermissions")">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="roleId" id="rpDeleteRoleId" />
+                <input type="hidden" name="permissionId" id="rpDeletePermissionId" />
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="feather icon-alert-circle me-2"></i> Xác nhận xóa</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Bạn sắp xóa liên kết quyền này khỏi vai trò. Hành động này không thể hoàn tác.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Xóa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        document.querySelectorAll('.btn-delete-roleperm').forEach(function(b){
+            b.addEventListener('click', function(){
+                var roleId = b.getAttribute('data-roleid');
+                var permissionId = b.getAttribute('data-permissionid');
+                document.getElementById('rpDeleteRoleId').value = roleId;
+                document.getElementById('rpDeletePermissionId').value = permissionId;
+                var modalEl = document.getElementById('confirmDeleteRPModal');
+                var modal = new bootstrap.Modal(modalEl);
+                modal.show();
+            });
+        });
+
+        // view detail handler (bind to compact view button)
+        document.querySelectorAll('.rp-btn-view').forEach(function(b){
+            b.addEventListener('click', function(){
+                var roleId = b.getAttribute('data-roleid');
+                var permissionId = b.getAttribute('data-permissionid');
+                fetch('@Url.Action("Details","RolePermissions")?roleId=' + encodeURIComponent(roleId) + '&permissionId=' + encodeURIComponent(permissionId), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(r => r.text())
+                .then(html => {
+                    var existing = document.getElementById('detailRolePermissionModal');
+                    if (existing) existing.remove();
+                    var container = document.createElement('div');
+                    container.innerHTML = html;
+                    document.body.appendChild(container);
+                    var modalEl = document.getElementById('detailRolePermissionModal');
+                    var modal = new bootstrap.Modal(modalEl);
+                    modal.show();
+                })
+                .catch(err => { console.error(err); alert('Không thể tải chi tiết.'); });
+            });
+        });
+
+        // edit handler (open edit modal partial)
+        document.querySelectorAll('.rp-btn-edit').forEach(function(b){
+            b.addEventListener('click', function(){
+                var roleId = b.getAttribute('data-roleid');
+                var permissionId = b.getAttribute('data-permissionid');
+                fetch('@Url.Action("Edit","RolePermissions")?roleId=' + encodeURIComponent(roleId) + '&permissionId=' + encodeURIComponent(permissionId), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(r => r.text())
+                .then(html => {
+                    var existing = document.getElementById('editRolePermissionModal');
+                    if (existing) existing.remove();
+                    var container = document.createElement('div');
+                    container.innerHTML = html;
+                    document.body.appendChild(container);
+                    var modalEl = document.getElementById('editRolePermissionModal');
+                    var modal = new bootstrap.Modal(modalEl);
+                    modal.show();
+                })
+                .catch(err => { console.error(err); alert('Không thể tải form sửa.'); });
+            });
+        });
+
+        // init bootstrap tooltips for action buttons
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.forEach(function (el) { new bootstrap.Tooltip(el); });
+
+        var form = document.getElementById('deleteRPForm');
+        if (form) {
+            form.addEventListener('submit', function(e){
+                e.preventDefault();
+                var formData = new FormData(form);
+                // capture the row to remove for immediate UI feedback
+                var roleId = document.getElementById('rpDeleteRoleId').value;
+                var permissionId = document.getElementById('rpDeletePermissionId').value;
+                var rowSelector = 'button.btn-delete-roleperm[data-roleid="' + roleId + '"][data-permissionid="' + permissionId + '"]';
+                var rowBtn = document.querySelector(rowSelector);
+                var rowEl = rowBtn ? rowBtn.closest('tr') : null;
+
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: formData
+                })
+                .then(async r => {
+                    let res;
+                    try { res = await r.json(); } catch (err) { alert('Lỗi server'); return; }
+                    if (res && res.success) {
+                        // remove the row immediately if present
+                        if (rowEl) rowEl.remove();
+                        // if after removal table has no rows, trigger a searchForm submit to refresh (or reload page)
+                        var tbody = document.querySelector('table.table-fixed tbody');
+                        var hasRows = tbody && tbody.querySelectorAll('tr').length > 0;
+                        var sf = document.getElementById('searchForm');
+                        if (!hasRows && sf) sf.dispatchEvent(new Event('submit'));
+                        else if (!hasRows) location.reload();
+                        // also hide the confirm modal
+                        var modalEl = document.getElementById('confirmDeleteRPModal');
+                        var modal = bootstrap.Modal.getInstance(modalEl);
+                        if (modal) modal.hide();
+                    }
+                    else alert(res && res.message ? res.message : 'Không thể xóa');
+                })
+                .catch(() => alert('Lỗi mạng'));
+            });
+        }
+    })();
+</script>
+
+

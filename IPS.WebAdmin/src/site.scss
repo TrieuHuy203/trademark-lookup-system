@@ -1,0 +1,115 @@
+/* Custom styles goes here */
+
+/* [windsurf]: Overwrite Tabler Icons với SVG background image */
+/* Base class cho tất cả các icon */
+.ti {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  vertical-align: -0.125em;
+}
+
+/* Icons đã được tìm thấy trong dự án */
+.ti-smart-home {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/smart-home.svg');
+}
+
+.ti-user-circle {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/user-circle.svg');
+}
+
+.ti-file-text {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/file-text.svg');
+}
+
+.ti-package {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/package.svg');
+}
+
+.ti-clipboard-list {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/clipboard-list.svg');
+}
+
+.ti-receipt {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/receipt.svg');
+}
+
+.ti-ticket {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/ticket.svg');
+}
+
+.ti-activity {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/activity.svg');
+}
+
+.ti-search {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/search.svg');
+}
+
+.ti-bookmark {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/bookmark.svg');
+}
+
+.ti-list {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/list.svg');
+}
+
+.ti-bookmark-filled {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/bookmark-filled.svg');
+}
+
+.ti-brand-google {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/brand-google.svg');
+}
+
+/* Icons bổ sung từ file Login.cshtml và các file layout */
+.ti-check {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/check.svg');
+}
+
+.ti-x {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/x.svg');
+}
+
+.ti-menu-2 {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/menu-2.svg');
+}
+
+.ti-bell {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/bell.svg');
+}
+
+.ti-settings {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/settings.svg');
+}
+
+.ti-sun {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/sun.svg');
+}
+
+.ti-moon {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/moon.svg');
+}
+
+.ti-logout {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/logout.svg');
+}
+
+.ti-user {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/user.svg');
+}
+
+.ti-home {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/home.svg');
+}
+
+.ti-chevron-down {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/chevron-down.svg');
+}
+
+.ti-chevron-right {
+  background-image: url('/WebVuexy/src/fonts/tabler/svg/outline/chevron-right.svg');
+}

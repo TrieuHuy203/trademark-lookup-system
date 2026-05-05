@@ -1,0 +1,63 @@
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.UserTransaction>
+
+@if (Model == null || !Model.Data.Any())
+{
+    return;
+}
+
+
+<div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>Mã giao dịch</th>
+                <th>Mã người dùng</th>
+                <th>Thời gian tạo</th>
+                <th>Loại giao dịch</th>
+                <th>Số tiền</th>
+                <th>Số dư trước</th>
+                <th>Số dư sau</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Data)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.UserId</td>
+                    <td>@item.TimeCreated.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                    <td>
+                        @switch (item.Type)
+                        {
+                            case 1:
+                                <span class="badge badge-pill badge-success">Nạp tiền</span>
+                                break;
+                            case 2:
+                                <span class="badge badge-pill badge-danger">Trừ tiền</span>
+                                break;
+                            default:
+                                <span class="badge badge-pill badge-secondary">Khác</span>
+                                break;
+                        }
+                    </td>
+                    <td>@item.Amount.ToString("N0") VNĐ</td>
+                    <td>@item.AmountBefore.ToString("N0") VNĐ</td>
+                    <td>@item.AmountAfter.ToString("N0") VNĐ</td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <!-- [windsurf]: Thay đổi từ link thành button mở modal dialog -->
+                            <button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#detailModal" 
+                                   onclick="loadTransactionDetails(@item.Id)">
+                                <i class="feather icon-info"></i> Chi tiết
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@* Sử dụng HtmlHelper Extension để hiển thị pager *@
+@Html.Pager(Model)

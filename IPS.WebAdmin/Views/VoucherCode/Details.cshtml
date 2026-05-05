@@ -1,0 +1,191 @@
+@model IPS.DomainEntities.SHTT.VoucherCode
+
+@{
+    ViewData["Title"] = "Chi tiết mã voucher";
+    ViewData["PageHeader"] = "Quản lý mã voucher";
+    ViewData["BreadcrumbName"] = "Chi tiết mã voucher";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">
+                    Chi tiết mã voucher: @Model.Code
+                </h4>
+                <div class="heading-elements">
+                    <ul class="list-inline mb-0">
+                        <li>
+                            <a href="@Url.Action("Search")" class="btn btn-primary">
+                                <i class="feather icon-arrow-left"></i> Quay lại danh sách
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm user-list-btn user-btn-edit">
+                                <i class="feather icon-edit-2"></i> Sửa
+                            </a>
+                        </li>
+                        <li>
+                            <form asp-action="ToggleStatus" method="post" style="display:inline-block; margin:0;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                @if (Model.Status == 1)
+                                {
+                                    <button type="submit" class="btn btn-sm user-list-btn user-btn-deactivate" title="Vô hiệu hóa">
+                                        <i class="feather icon-eye-off"></i>
+                                        <span class="d-none d-md-inline">Vô hiệu</span>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-sm user-list-btn user-btn-activate" title="Kích hoạt">
+                                        <i class="feather icon-eye"></i>
+                                        <span class="d-none d-md-inline">Kích hoạt</span>
+                                    </button>
+                                }
+                            </form>
+                        </li>
+                        <li>
+                            <form asp-action="Delete" method="post" style="display:inline-block; margin:0;" onsubmit="return confirm('Bạn có chắc muốn xóa mã voucher này?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger user-list-btn user-btn-delete">
+                                    <i class="feather icon-trash-2"></i>
+                                    <span class="d-none d-md-inline">Xóa</span>
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="card-body">
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">ID</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.Id</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Mã voucher</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.Code</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Loại giảm giá</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">
+                                        @if (Model.DiscountType == 1)
+                                        {
+                                            <span>Giảm theo %</span>
+                                        }
+                                        else if (Model.DiscountType == 2)
+                                        {
+                                            <span>Giảm theo số tiền</span>
+                                        }
+                                        else
+                                        {
+                                            <span>-</span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Giá trị giảm</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">
+                                        @if (Model.DiscountType == 1)
+                                        {
+                                            @(Model.DiscountValue.ToString("N2") + "%")
+                                        }
+                                        else if (Model.DiscountType == 2)
+                                        {
+                                            @(Model.DiscountValue.ToString("N0") + " VNĐ")
+                                        }
+                                        else
+                                        {
+                                            <span>-</span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Ngày bắt đầu</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.StartDate.ToString("dd/MM/yyyy HH:mm:ss")</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Ngày kết thúc</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.EndDate.ToString("dd/MM/yyyy HH:mm:ss")</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Trạng thái</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">
+                                        @if (Model.Status == 1)
+                                        {
+                                            <span class="badge badge-pill badge-success">Hoạt động</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-pill badge-danger">Không hoạt động</span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Tổng số lượng</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.TotalQuantity</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Đã sử dụng</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">@Model.UsedQuantity</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-4 col-form-label font-weight-bold">Thời gian tạo</label>
+                                <div class="col-md-8">
+                                    <p class="form-control-static">
+                                        @if (Model.TimeCreated.HasValue)
+                                        {
+                                            @Model.TimeCreated.Value.ToString("dd/MM/yyyy HH:mm:ss")
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.PackageTypeJsonArray))
+                    {
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h5 class="font-weight-bold">Loại gói áp dụng</h5>
+                                <hr />
+                                <div class="form-group">
+                                    <p class="form-control-static">@Model.PackageTypeJsonArray</p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

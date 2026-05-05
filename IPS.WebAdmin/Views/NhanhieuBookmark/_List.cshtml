@@ -1,0 +1,47 @@
+@model IPS.DomainEntities.Common.PagedResult<IPS.DomainEntities.SHTT.NhanhieuBookmark>
+
+@if (Model == null || !Model.Data.Any())
+{
+    <div class="alert alert-info">Không có kết quả phù hợp.</div>
+    return;
+}
+
+<div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>ID Bookmark List</th>
+                <th>Tên Bookmark List</th>
+                <th>Tên người dùng</th>
+                <th>Email người dùng</th>
+                <th>Số đơn</th>
+                <th>Ngày tạo</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var bookmark in Model.Data)
+            {
+                <tr>
+                    <td>@bookmark.ListId</td>
+                    <td>@(bookmark.List?.Name ?? "Không có")</td>
+                    <td>@(bookmark.List?.User != null ? (bookmark.List.User.FirstName + " " + bookmark.List.User.LastName) : "Không có")</td>
+                    <td>@(bookmark.List?.User?.Email ?? "Không có")</td>
+                    <td>@bookmark.SoDon</td>
+                    <td>@bookmark.TimeCreated.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <!-- // [windsurf]: Sửa nút chi tiết để gọi AJAX và hiển thị dữ liệu trong modal -->
+                            <button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#detailModal" 
+                                   onclick="loadBookmarkDetails(@bookmark.ListId, '@bookmark.SoDon')">
+                                <i class="feather icon-info"></i> Chi tiết
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@* Sử dụng HtmlHelper Extension để hiển thị pager *@
+@Html.Pager(Model)

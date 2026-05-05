@@ -1,0 +1,496 @@
+@using IPS.DomainEntities.SHTT
+@{
+    Layout = "CustomLayout/_Search_HorizontalForm";
+    // Layout = "CustomLayout/_Search_VerticalForm";
+    ViewData["Title"] = "Danh sách người dùng";
+    ViewData["PageHeader"] = "Quản lý người dùng";
+    ViewData["BreadcrumbName"] = "Danh sách người dùng";
+}
+
+@* Hiển thị thông báo thành công / lỗi sau các thao tác (giống Voucher view) *@
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+    TempData.Remove("Success");
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+    TempData.Remove("Error");
+}
+
+@section PageStyles {
+    <style>
+        /* small consistent spacing and subtle hover for action buttons */
+        .user-btn { margin-left: .15rem; margin-right: .15rem; transition: transform .08s ease, box-shadow .12s ease; }
+        .user-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .user-btn i { margin-right: .35rem; }
+        .btn-primary.rounded-pill.user-btn { padding-left: .9rem; padding-right: .9rem; }
+    </style>
+}
+
+@*body ở đây*@
+
+@section SearchForm {
+    <div class="row mb-2">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <h4 class="card-title mb-0"><i class="feather icon-user text-primary me-2"></i> Tìm kiếm người dùng</h4>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <a data-action="collapse" title="Thu gọn" class="text-muted">
+                            <i class="feather icon-chevron-down"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card-content collapse show">
+                    <div class="card-body pt-0">
+                        <form id="searchForm" action='@Url.Action("Search", "User")' method="GET">
+                            <input type="hidden" id="pageIndex" name="PageIndex" value="1" />
+
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="q">Từ khóa</label>
+                                        <input type="text" id="q" name="q" value="@Context.Request.Query["q"]" class="form-control" placeholder="Email, tên, ID..." />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="email">Email</label>
+                                        <input type="email" id="email" name="email" value="@Context.Request.Query["email"]" class="form-control" placeholder="Email" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2 mb-3">
+                                    <div class="form-group">
+                                        <label for="firstName">Họ</label>
+                                        <input type="text" id="firstName" name="firstName" value="@Context.Request.Query["firstName"]" class="form-control" placeholder="Họ" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2 mb-3">
+                                    <div class="form-group">
+                                        <label for="lastName">Tên</label>
+                                        <input type="text" id="lastName" name="lastName" value="@Context.Request.Query["lastName"]" class="form-control" placeholder="Tên" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2 mb-3">
+                                    <div class="form-group">
+                                        <label for="isVerifiedEmail">Xác thực Email</label>
+                                        <select id="isVerifiedEmail" name="isVerifiedEmail" class="form-select">
+                                            @{ var isVerified = Context.Request.Query["isVerifiedEmail"].ToString(); }
+                                            <option value="">Tất cả</option>
+                                            @if (isVerified == "true") { <option value="true" selected>Đã xác thực</option> } else { <option value="true">Đã xác thực</option> }
+                                            @if (isVerified == "false") { <option value="false" selected>Chưa xác thực</option> } else { <option value="false">Chưa xác thực</option> }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="roleId">Vai trò</label>
+                                        <select id="roleId" name="roleId" class="form-select">
+                                            <option value="">Tất cả</option>
+                                            @if (ViewBag.Roles != null)
+                                            {
+                                                foreach (var r in (IEnumerable<IPS.WebAdmin.Models.RoleDto>)ViewBag.Roles)
+                                                {
+                                                    if (Context.Request.Query["roleId"].ToString() == r.Id.ToString())
+                                                    {
+                                                        <option value="@r.Id" selected>@((!string.IsNullOrWhiteSpace(r.DisplayName) ? r.DisplayName : r.Name))</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@r.Id">@((!string.IsNullOrWhiteSpace(r.DisplayName) ? r.DisplayName : r.Name))</option>
+                                                    }
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="dateFrom">Ngày tạo (Từ)</label>
+                                        <input type="date" id="dateFrom" name="dateFrom" value="@Context.Request.Query["dateFrom"]" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="dateTo">Ngày tạo (Đến)</label>
+                                        <input type="date" id="dateTo" name="dateTo" value="@Context.Request.Query["dateTo"]" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="lastLoginFrom">Đăng nhập cuối (Từ)</label>
+                                        <input type="date" id="lastLoginFrom" name="lastLoginFrom" value="@Context.Request.Query["lastLoginFrom"]" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="lastLoginTo">Đăng nhập cuối (Đến)</label>
+                                        <input type="date" id="lastLoginTo" name="lastLoginTo" value="@Context.Request.Query["lastLoginTo"]" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="balanceMin">Số dư (Từ)</label>
+                                        <input type="number" step="0.01" id="balanceMin" name="balanceMin" value="@Context.Request.Query["balanceMin"]" class="form-control" placeholder="0" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="balanceMax">Số dư (Đến)</label>
+                                        <input type="number" step="0.01" id="balanceMax" name="balanceMax" value="@Context.Request.Query["balanceMax"]" class="form-control" placeholder="" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 col-12 d-flex align-items-center">
+                                    <a asp-action="Create" asp-controller="User" class="btn btn-success user-btn">
+                                        <i class="feather icon-user-plus me-1"></i> Thêm người dùng
+                                    </a>
+                                </div>
+                                <div class="col-md-6 col-12 d-flex justify-content-end align-items-center gap-2 mt-2 mt-md-0">
+                                    <button type="submit" class="btn btn-primary me-2">
+                                        <i class="feather icon-search"></i> Tìm kiếm
+                                    </button>
+
+                                    <button type="button" id="resetBtn" class="btn btn-label-secondary">
+                                        <i class="feather icon-refresh-cw"></i> Đặt lại
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* Nút Thêm người dùng đã di chuyển lên header card để đồng bộ giao diện *@
+
+<!-- [windsurf]: Modal dialog hiển thị thông tin chi tiết người dùng -->
+<div class="modal fade" id="userDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Chi tiết thông tin người dùng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="userDetailModalContent">
+                <!-- [windsurf]: Phần hiển thị nội dung chi tiết người dùng -->
+                <div id="userDetailContent" style="display: none;">
+                    <div class="row">
+                        <div class="col-12"> 
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>ID</strong></label>
+                                        <div class="col-md-8" id="user-id"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Họ</strong></label>
+                                        <div class="col-md-8" id="user-lastName"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Tên</strong></label>
+                                        <div class="col-md-8" id="user-firstName"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Email</strong></label>
+                                        <div class="col-md-8" id="user-email"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Số dư</strong></label>
+                                        <div class="col-md-8" id="user-balance"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Đã xác thực email</strong></label>
+                                        <div class="col-md-8" id="user-isVerifiedEmail"></div>
+                                    </div>
+                                    <!-- Trạng thái tài khoản (removed to restore original search UI) -->
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Ngày tạo</strong></label>
+                                        <div class="col-md-8" id="user-timeCreated"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Đăng nhập cuối</strong></label>
+                                        <div class="col-md-8" id="user-timeLastLogin"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Thời gian đổi mật khẩu gần nhất</strong></label>
+                                        <div class="col-md-8" id="user-timeLastChangePassword"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Giới hạn thiết bị</strong></label>
+                                        <div class="col-md-8" id="user-deviceLimit"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Giới hạn bookmark</strong></label>
+                                        <div class="col-md-8" id="user-limitBookmarkList"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Vai trò (Roles)</strong></label>
+                                        <div class="col-md-8" id="user-roles"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                                    @* Modal for Assign Permissions (loaded via AJAX from UserPermissions/Create?userId=...) *@
+                                    <div class="modal fade" id="permissionsModal" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Gán quyền cho người dùng</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body" id="permissionsModalBody"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- [windsurf]: Script xử lý tải thông tin chi tiết và render vào modal -->
+<script>
+    // [windsurf]: Hàm định dạng ngày giờ
+    function formatDateTime(dateStr) {
+        if (!dateStr) return "Chưa có";
+
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="dateFrom">Ngày tạo (Từ)</label>
+                                        <input type="date" id="dateFrom" name="dateFrom" value="@Context.Request.Query["dateFrom"]" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="dateTo">Ngày tạo (Đến)</label>
+                                        <input type="date" id="dateTo" name="dateTo" value="@Context.Request.Query["dateTo"]" class="form-control" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="lastLoginFrom">Đăng nhập cuối (Từ)</label>
+                                        <input type="date" id="lastLoginFrom" name="lastLoginFrom" value="@Context.Request.Query["lastLoginFrom"]" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="lastLoginTo">Đăng nhập cuối (Đến)</label>
+                                        <input type="date" id="lastLoginTo" name="lastLoginTo" value="@Context.Request.Query["lastLoginTo"]" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="balanceMin">Số dư (Từ)</label>
+                                        <input type="number" step="0.01" id="balanceMin" name="balanceMin" value="@Context.Request.Query["balanceMin"]" class="form-control" placeholder="0" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-group">
+                                        <label for="balanceMax">Số dư (Đến)</label>
+                                        <input type="number" step="0.01" id="balanceMax" name="balanceMax" value="@Context.Request.Query["balanceMax"]" class="form-control" placeholder="" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 text-end">
+                                    <button type="submit" class="btn btn-primary me-2">
+                                        <i class="feather icon-search"></i> Tìm kiếm
+                                    </button>
+                                    <button type="button" id="resetBtn" class="btn btn-label-secondary">
+                                        <i class="feather icon-refresh-cw"></i> Đặt lại
+                                    </button>
+                                </div>
+                            </div>
+    
+    // [windsurf]: Hàm gọi AJAX để lấy thông tin chi tiết dạng JSON và render vào modal
+    function loadUserDetails(id) {
+        // Hiển thị modal
+        const modal = new bootstrap.Modal(document.getElementById('userDetailModal'));
+        modal.show();
+        
+        // Ẩn nội dung chi tiết trong khi đang tải
+        $('#userDetailContent').hide();
+        
+        $.ajax({
+            url: '@Url.Action("GetDetails", "User")/' + id,
+            type: 'GET',
+            dataType: 'json',
+            success: function (data) {
+                // Hiển thị nội dung
+                $('#userDetailContent').show();
+                
+                // Render thông tin cơ bản
+                $('#user-id').text(data.id);
+                $('#user-firstName').text(data.firstName);
+                $('#user-lastName').text(data.lastName);
+                $('#user-email').text(data.email);
+                $('#user-balance').text(data.balanceFormatted);
+                
+                // Render trạng thái email
+                if (data.isVerifiedEmail) {
+                    $('#user-isVerifiedEmail').html('<span class="badge badge-pill badge-success">Đã xác thực</span>');
+                } else {
+                    $('#user-isVerifiedEmail').html('<span class="badge badge-pill badge-warning">Chưa xác thực</span>');
+                }
+
+                // Render deleted/disabled state
+                // No deleted-status field in details modal (restored original behavior)
+                
+                // Render thông tin thời gian
+                $('#user-timeCreated').text(data.timeCreatedFormatted);
+                $('#user-timeLastLogin').text(data.timeLastLoginFormatted ? data.timeLastLoginFormatted : 'Chưa đăng nhập');
+                $('#user-timeLastChangePassword').text(data.timeLastChangePasswordFormatted ? data.timeLastChangePasswordFormatted : 'Chưa đổi mật khẩu');
+                
+                // Render thông tin giới hạn
+                $('#user-deviceLimit').text(data.deviceLimit ? data.deviceLimit.toString() : 'Không giới hạn');
+                $('#user-limitBookmarkList').text(data.limitBookmarkList ? data.limitBookmarkList.toString() : 'Không giới hạn');
+                // Render roles nếu server trả về
+                if (data.roles && data.roles.length > 0) {
+                    var html = data.roles.map(function(r){ return '<span class="badge bg-secondary me-1">' + (r.displayName || r.name) + '</span>'; }).join(' ');
+                    $('#user-roles').html(html);
+                } else {
+                    $('#user-roles').text('—');
+                }
+            },
+            error: function () {
+                $('#userDetailModalContent').html('<div class="alert alert-danger">Có lỗi xảy ra khi tải dữ liệu. Vui lòng thử lại sau.</div>');
+            }
+        });
+    }
+    
+    // [windsurf]: Xử lý sự kiện đặt lại form tìm kiếm
+    $(document).ready(function() {
+        $('#resetBtn').click(function() {
+            $('#searchForm')[0].reset();
+            $('#pageIndex').val(1);
+        });
+        // Initialize Bootstrap tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>
+
+<script>
+    // Open the assign-permission partial for a given userId inside permissionsModal
+    function openAssignPermissionModalForUser(userId) {
+        var url = '@Url.Action("Create", "UserPermissions")' + '?userId=' + encodeURIComponent(userId);
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (r) { return r.text(); })
+            .then(function (html) {
+                var modalEl = document.getElementById('permissionsModal');
+                var body = document.getElementById('permissionsModalBody');
+                body.innerHTML = html;
+                // Execute inline scripts inside returned HTML
+                (function executeInlineScripts(container){
+                    const scripts = Array.from(container.querySelectorAll('script'));
+                    scripts.forEach(s => {
+                        try {
+                            const newS = document.createElement('script');
+                            for (let i = 0; i < s.attributes.length; i++) { const a = s.attributes[i]; newS.setAttribute(a.name, a.value); }
+                            if (s.src) { newS.src = s.src; newS.async = false; }
+                            else { newS.text = s.innerHTML; }
+                            s.parentNode.replaceChild(newS, s);
+                        } catch (err) { console.warn('script exec failed', err); }
+                    });
+                })(body);
+
+                var bsModal = new bootstrap.Modal(modalEl);
+                bsModal.show();
+
+                // Attach AJAX submit handler to any form inside the loaded partial
+                attachAssignFormHandlerForPermissionsModal(modalEl);
+            })
+            .catch(function () { alert('Không thể tải giao diện gán quyền. Vui lòng thử lại.'); });
+    }
+
+    // Similar to attachAssignFormHandler used in UserPermissions index — binds form submit inside modal
+    function attachAssignFormHandlerForPermissionsModal(modalEl) {
+        if (!modalEl) return;
+        var form = modalEl.querySelector('form');
+        if (!form) return;
+        if (form._hasHandler) return; form._hasHandler = true;
+
+        var errorsEl = modalEl.querySelector('#assignErrors') || modalEl.querySelector('#editErrors');
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var submitBtn = form.querySelector('button[type="submit"]');
+            var originalBtnHtml = submitBtn ? submitBtn.innerHTML : null;
+            var formData = new FormData(form);
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Đang xử lý'; }
+
+            fetch(form.action, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: formData
+            }).then(async function (r) {
+                var result;
+                try {
+                    var ct = r.headers.get('content-type') || '';
+                    if (ct.indexOf('application/json') !== -1) result = await r.json();
+                    else { var text = await r.text(); result = { success: false, message: text }; }
+                } catch (err) { result = { success: false, message: 'Lỗi server' }; }
+
+                if (result && result.success) {
+                    if (errorsEl) { errorsEl.innerHTML = ''; errorsEl.classList.add('d-none'); }
+                    var bs = bootstrap.Modal.getInstance(modalEl);
+                    if (bs) bs.hide();
+                    var sf = document.getElementById('searchForm');
+                    if (sf) sf.submit(); else location.reload();
+                } else {
+                    if (errorsEl) {
+                        var html = '';
+                        if (result && result.errors) html = '<ul>' + result.errors.map(function(e){ return '<li>'+e+'</li>'; }).join('') + '</ul>';
+                        else if (result && result.message) html = '<div>' + (result.message || 'Lỗi') + '</div>';
+                        else html = '<div>Không thể lưu thay đổi</div>';
+                        errorsEl.innerHTML = html; errorsEl.classList.remove('d-none');
+                    } else {
+                        var msg = result && result.message ? result.message : 'Không thể lưu thay đổi';
+                        if (msg && msg.match && msg.match(/^\s*</)) { try { var tmp = document.createElement('div'); tmp.innerHTML = msg; msg = tmp.textContent || tmp.innerText || msg; } catch(e){} }
+                        alert(msg);
+                    }
+                }
+
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalBtnHtml; }
+            }).catch(function (err) {
+                if (errorsEl) { errorsEl.innerHTML = '<div>Lỗi mạng hoặc server</div>'; errorsEl.classList.remove('d-none'); }
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalBtnHtml; }
+            });
+        });
+    }
+</script>

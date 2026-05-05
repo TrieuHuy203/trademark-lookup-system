@@ -1,0 +1,145 @@
+@{
+    TempData.Keep();
+    string? currentPage = ViewContext.HttpContext.Request.Path;
+    ViewData["containerNav"] ??= "container-fluid";
+}
+
+<aside id="layout-menu" class="layout-menu-horizontal menu-horizontal menu bg-menu-theme shadow-md rounded-b-xl">
+    <div class="@ViewData["containerNav"] d-flex h-100">
+        <ul class="menu-inner flex gap-1 items-center">
+
+            <!-- USER MANAGEMENT -->
+            <li class='menu-item@(currentPage.StartsWith("/User/") ? " active" : "")'>
+                <a href="javascript:void(0)" class="menu-link menu-toggle">
+                    <div class="menu-text">Người dùng</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class='menu-item@(currentPage.StartsWith("/User/Search") ? " active" : "")'>
+                        <a asp-controller="User" asp-action="Search" class="menu-link">
+                            <div class="menu-text">Danh sách</div>
+                        </a>
+                    </li>
+                    <li class='menu-item@(currentPage.StartsWith("/NhanHieuUserNote/Search") ? " active" : "")'>
+                        <a asp-controller="NhanHieuUserNote" asp-action="Search" class="menu-link">
+                            <div class="menu-text">Ghi chú về nhãn hiệu</div>
+                        </a>
+                    </li>
+                    <li class='menu-item@(currentPage.StartsWith("/PackageSearchQuota/Index") ? " active" : "")'>
+                        <a asp-controller="PackageSearchQuota" asp-action="Index" class="menu-link">
+                            <div class="menu-text">Giới hạn tìm kiếm </div>
+                        </a>
+                    </li>
+                </ul>
+            </li}
+            <!-- SUBSCRIPTION MANAGEMENT -->
+            <li class='menu-item@(currentPage.StartsWith("/UserSubscription") || currentPage.StartsWith("/VoucherCode") ? " active" : "")'>
+                <a href="javascript:void(0)" class="menu-link menu-toggle">
+                    <div class="menu-text">Quản lý gói dịch vụ</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class='menu-item@(currentPage.StartsWith("/UserSubscription/Search") ? " active" : "")'>
+                        <a asp-controller="UserSubscription" asp-action="Search" class="menu-link">
+                            <div class="menu-text">Đăng ký dịch vụ</div>
+                        </a>
+                    </li>
+                    <li class='menu-item@(currentPage.StartsWith("/UserSubscriptionSummary/Search") ? " active" : "")'>
+                        <a asp-controller="UserSubscriptionSummary" asp-action="Search" class="menu-link">
+                            <div class="menu-text">Subscription Summary</div>
+                        </a>
+                    </li>
+                    <li class='menu-item@(currentPage.StartsWith("/UserTransaction") ? " active" : "")'>
+                        <a asp-controller="UserTransaction" asp-action="Search" class="menu-link">
+                            <div class="menu-text">Giao dịch</div>
+                        </a>
+                    </li>
+                    <li class='menu-item@(currentPage.StartsWith("/VoucherCode") ? " active" : "")'>
+                        <a asp-controller="VoucherCode" asp-action="Search" class="menu-link">
+                            <div class="menu-text">Mã giảm giá</div>
+                        </a>
+                    </li>
+                    <li class='menu-item@(currentPage.StartsWith("/PriceConfig") ? " active" : "")'>
+                        <a asp-controller="Packages" asp-action="Index" class="menu-link">
+                            <div class="menu-text">Cấu hình bảng giá dịch vụ</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- SEARCH LOG -->
+            <li class='menu-item@(currentPage.StartsWith("/TrademarkSearchLog") ? " active" : "")'>
+                <a href="javascript:void(0)" class="menu-link menu-toggle">
+                    <div class="menu-text">Quản lý log hoạt động</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class='menu-item@(currentPage.StartsWith("/TrademarkSearchLog/Search") ? " active" : "")'>
+                        <a asp-controller="TrademarkSearchLog" asp-action="Search" class="menu-link">
+                            <div class="menu-text">Log tìm kiếm nhãn hiệu</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- BOOKMARK MANAGEMENT -->
+            <li class='menu-item@(currentPage.StartsWith("/BookmarkList") || currentPage.StartsWith("/NhanhieuBookmark") ? " active" : "")'>
+                <a href="javascript:void(0)" class="menu-link menu-toggle">
+                    <div class="menu-text">Quản lý bookmark</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class='menu-item@(currentPage.StartsWith("/BookmarkList/Search") ? " active" : "")'>
+                        <a asp-controller="BookmarkList" asp-action="Search" class="menu-link">
+                            <div class="menu-text">Danh sách bookmark</div>
+                        </a>
+                    </li>
+                    <li class='menu-item@(currentPage.StartsWith("/NhanhieuBookmark/Search") ? " active" : "")'>
+                        <a asp-controller="NhanhieuBookmark" asp-action="Search" class="menu-link">
+                            <div class="menu-text">Bookmark nhãn hiệu</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- DASHBOARD -->
+            <li class='menu-item@(currentPage.StartsWith("/Home") ? " active" : "")'>
+                <a asp-controller="Home" asp-action="Index" class="menu-link">
+                    <div class="menu-text">Thống kê</div>
+                </a>
+            </li>
+
+            <!-- PERMISSIONS -->
+            <li class='menu-item@(currentPage.StartsWith("/Permissions") || currentPage.StartsWith("/Roles") || currentPage.StartsWith("/UserRole") ? " active" : "")'>
+                <a href="javascript:void(0)" class="menu-link menu-toggle">
+                    <div class="menu-text">Phân quyền</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class='menu-item'><a asp-controller="Permissions" asp-action="Index" class="menu-link"><div class="menu-text">Quyền</div></a></li>
+                    <li class='menu-item'><a asp-controller="Roles" asp-action="Index" class="menu-link"><div class="menu-text">Roles</div></a></li>
+                    <li class='menu-item'><a asp-controller="UserRole" asp-action="Search" class="menu-link"><div class="menu-text">Gán Role cho User</div></a></li>
+                     <li class='menu-item'><a asp-controller="RolePermissions" asp-action="Index" class="menu-link"><div class="menu-text">Gán role cho quyền</div></a></li>
+                    <li class='menu-item'><a asp-controller="UserPermissions" asp-action="Index" class="menu-link"><div class="menu-text">Ghi đè quyền User</div></a></li>
+                    
+                </ul>
+            </li>
+
+            <!-- LOGS -->
+            <li class='menu-item@(currentPage.StartsWith("/AdminLog") || currentPage.StartsWith("/LoginLog") ? " active" : "")'>
+                <a href="javascript:void(0)" class="menu-link menu-toggle">
+                    <div class="menu-text">Logs sửa đổi</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class='menu-item@(currentPage.StartsWith("/AdminLog") ? " active" : "")'>
+                        <a asp-controller="AdminLog" asp-action="Index" class="menu-link">
+                            <div class="menu-text">Lịch sử thay đổi</div>
+                        </a>
+                    </li>
+                    <li class='menu-item@(currentPage.StartsWith("/LoginLog") ? " active" : "")'>
+                        <a asp-controller="LoginLog" asp-action="Search" class="menu-link">
+                            <div class="menu-text">Log đăng nhập</div>
+                        </a>
+                    </li>
+
+                </ul>
+            </li>
+
+        </ul>
+    </div>
+</aside>

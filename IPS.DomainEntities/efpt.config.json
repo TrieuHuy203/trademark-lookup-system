@@ -1,0 +1,93 @@
+﻿{
+   "CodeGenerationMode": 4,
+   "ContextClassName": "ShttContext",
+   "ContextNamespace": null,
+   "FilterSchemas": false,
+   "IncludeConnectionString": false,
+   "ModelNamespace": null,
+   "OutputContextPath": "..\/IPS.DAL",
+   "OutputPath": "SHTT",
+   "PreserveCasingWithRegex": true,
+   "ProjectRootNamespace": "IPS.DomainEntities",
+   "Schemas": null,
+   "SelectedHandlebarsLanguage": 4,
+   "SelectedToBeGenerated": 0,
+   "T4TemplatePath": null,
+   "Tables": [
+      {
+         "Name": "[dbo].[ActivityLogs]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[BookmarkLists]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[LoginLogs]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[NhanhieuBookmarks]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[NhanHieuUserNotes]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[TrademarkSearchLogs]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[UserIPSs]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[UserSubscriptionDetails]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[UserSubscriptions]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[UserSubscriptionSummaries]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[UserTransactions]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[VoucherCodes]",
+         "ObjectType": 0
+      }
+   ],
+   "UiHint": null,
+   "UncountableWords": null,
+   "UseAsyncStoredProcedureCalls": true,
+   "UseBoolPropertiesWithoutDefaultSql": false,
+   "UseDatabaseNames": false,
+   "UseDatabaseNamesForRoutines": true,
+   "UseDateOnlyTimeOnly": true,
+   "UseDbContextSplitting": false,
+   "UseDecimalDataAnnotationForSprocResult": true,
+   "UseFluentApiOnly": true,
+   "UseHandleBars": false,
+   "UseHierarchyId": false,
+   "UseInflector": true,
+   "UseInternalAccessModifiersForSprocsAndFunctions": false,
+   "UseLegacyPluralizer": false,
+   "UseManyToManyEntity": false,
+   "UseNoDefaultConstructor": false,
+   "UseNoNavigations": false,
+   "UseNoObjectFilter": false,
+   "UseNodaTime": false,
+   "UseNullableReferences": true,
+   "UsePrefixNavigationNaming": false,
+   "UseSchemaFolders": false,
+   "UseSchemaNamespaces": false,
+   "UseSpatial": false,
+   "UseT4": false,
+   "UseT4Split": true
+}

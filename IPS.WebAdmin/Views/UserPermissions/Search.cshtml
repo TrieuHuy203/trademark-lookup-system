@@ -1,0 +1,260 @@
+@using IPS.DomainEntities.SHTT
+@{
+    Layout = "CustomLayout/_Search_HorizontalForm";
+    ViewData["Title"] = "Danh sách gán quyền";
+    ViewData["PageHeader"] = "Quản lý gán quyền";
+    ViewData["BreadcrumbName"] = "Danh sách gán quyền";
+}
+
+@* Render antiforgery token once for AJAX actions (we'll reuse its value) *@
+<div style="display:none">@Html.AntiForgeryToken()</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+    TempData.Remove("Success");
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+    TempData.Remove("Error");
+}
+
+@section SearchForm
+{
+    <div class="row mb-2">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">
+                        <i class="feather icon-search text-primary"></i>
+                        Tìm kiếm gán quyền
+                    </h4>
+                </div>
+                <div class="card-content collapse show">
+                    <div class="card-body pt-0">
+                        <form id="searchForm" action="@Url.Action("Search", "UserPermissions")" method="GET">
+                            <input type="hidden" id="pageIndex" name="pageIndex" value="1" />
+                            <div class="row">
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="UserId">User Id</label>
+                                        <input type="number" id="UserId" name="userId" class="form-control" placeholder="Nhập UserId" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="PermissionSearch">Tên quyền / Key</label>
+                                        <input type="text" id="PermissionSearch" name="q" class="form-control" placeholder="Nhập tên quyền hoặc key" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="AssignedBy">Người gán (UserId)</label>
+                                        <input type="number" id="AssignedBy" name="assignedBy" class="form-control" placeholder="Nhập UserId người gán" />
+                                    </div>
+                                </div>
+                                    <div class="col-md-3 mb-4">
+                                        <div class="form-group">
+                                            <label for="AssignedByName">Người gán (tên/email)</label>
+                                            <input type="text" id="AssignedByName" name="assignedByName" class="form-control" placeholder="Nhập tên hoặc email người gán" />
+                                        </div>
+                                    </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="AssignedDate">Ngày gán</label>
+                                        <input type="date" id="AssignedDate" name="assignedDate" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="pageSize">Số bản ghi / trang</label>
+                                        <select id="pageSize" name="pageSize" class="form-select">
+                                            <option value="5">5</option>
+                                            <option value="10" selected>10</option>
+                                            <option value="20">20</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4 d-flex align-items-end">
+                                    <div class="d-flex w-100 justify-content-end gap-2 flex-wrap">
+                                        <a href="javascript:void(0)" onclick="openAssignPermissionModal()" class="btn btn-success btn-sm d-inline-flex align-items-center">
+                                            <i class="feather icon-plus me-1"></i>
+                                            <span>Thêm gán quyền</span>
+                                        </a>
+
+                                        <button type="submit" class="btn btn-primary btn-sm d-inline-flex align-items-center">
+                                            <i class="feather icon-search me-1"></i>
+                                            <span>Tìm kiếm</span>
+                                        </button>
+
+                                        <button type="button" id="resetBtn" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center">
+                                            <i class="feather icon-refresh-cw me-1"></i>
+                                            <span>Đặt lại</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* Modal for details/create/edit *@
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Chi tiết gán quyền</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="detailModalContent">
+            </div>
+            @section PageScripts {
+                <script>
+                    (function () {
+                        const createUrl = '@Url.Action("Create", "UserPermissions")';
+                        const editUrl = '@Url.Action("Edit", "UserPermissions")';
+                        const removeUrl = '@Url.Action("Remove", "UserPermissions")';
+
+                        // Reset button
+                        var resetBtn = document.getElementById('resetBtn');
+                        if (resetBtn) {
+                            resetBtn.addEventListener('click', function () {
+                                var uid = document.getElementById('UserId'); if (uid) uid.value = '';
+                                var ps = document.getElementById('PermissionSearch'); if (ps) ps.value = '';
+                                var ab = document.getElementById('AssignedBy'); if (ab) ab.value = '';
+                                var abn = document.getElementById('AssignedByName'); if (abn) abn.value = '';
+                                var ad = document.getElementById('AssignedDate'); if (ad) ad.value = '';
+                                document.getElementById('pageSize').value = '10';
+                                document.getElementById('searchForm').submit();
+                            });
+                        }
+
+                        function attachAssignFormHandler(modalEl) {
+                            const form = modalEl.querySelector('form');
+                            if (!form) return;
+                            if (form._hasHandler) return; form._hasHandler = true;
+
+                            const errorsEl = modalEl.querySelector('#assignErrors') || modalEl.querySelector('#editErrors');
+
+                            form.addEventListener('submit', function (e) {
+                                e.preventDefault();
+                                const submitBtn = form.querySelector('button[type="submit"]');
+                                const originalBtnHtml = submitBtn ? submitBtn.innerHTML : null;
+
+                                const formData = new FormData(form);
+
+                                if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Đang xử lý'; }
+
+                                fetch(form.action, {
+                                    method: 'POST',
+                                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                                    body: formData
+                                })
+                                .then(async r => {
+                                    let result;
+                                    try { result = await r.json(); } catch (err) { result = { success: false, message: 'Lỗi server' }; }
+
+                                    if (result && result.success) {
+                                        if (errorsEl) { errorsEl.innerHTML = ''; errorsEl.classList.add('d-none'); }
+                                        const bsModal = bootstrap.Modal.getInstance(modalEl);
+                                        if (bsModal) bsModal.hide();
+                                        document.getElementById('searchForm').submit();
+                                    } else {
+                                        if (errorsEl) {
+                                            var html = '';
+                                            if (result && result.errors) html = '<ul>' + result.errors.map(e => '<li>' + e + '</li>').join('') + '</ul>';
+                                            else if (result && result.message) html = '<div>' + (result.message || 'Lỗi') + '</div>';
+                                            else html = '<div>Không thể lưu thay đổi</div>';
+                                            errorsEl.innerHTML = html; errorsEl.classList.remove('d-none');
+                                        } else {
+                                            alert(result && result.message ? result.message : 'Không thể lưu thay đổi');
+                                        }
+                                    }
+
+                                    if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalBtnHtml; }
+                                })
+                                .catch(err => {
+                                    if (errorsEl) { errorsEl.innerHTML = '<div>Lỗi mạng hoặc server</div>'; errorsEl.classList.remove('d-none'); }
+                                    if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalBtnHtml; }
+                                });
+                            });
+                        }
+
+                        window.openAssignPermissionModal = function () {
+                            fetch(createUrl)
+                                .then(r => r.text())
+                                .then(html => {
+                                    const modalEl = document.getElementById('detailModal');
+                                    modalEl.querySelector('.modal-body').innerHTML = html;
+                                    var modal = new bootstrap.Modal(modalEl);
+                                    modal.show();
+                                    attachAssignFormHandler(modalEl);
+                                });
+                        };
+
+                        window.openPermissionEditModal = function (userId, permissionId) {
+                            fetch(editUrl + '?userId=' + userId + '&permissionId=' + permissionId)
+                                .then(r => r.text())
+                                .then(html => {
+                                    const modalEl = document.getElementById('detailModal');
+                                    modalEl.querySelector('.modal-body').innerHTML = html;
+                                    var modal = new bootstrap.Modal(modalEl);
+                                    modal.show();
+                                    attachAssignFormHandler(modalEl);
+                                });
+                        };
+
+                        window.openPermissionDetailModal = function (userId, permissionId) {
+                            fetch('@Url.Action("Details", "UserPermissions")?userId=' + userId + '&permissionId=' + permissionId)
+                                .then(r => r.text())
+                                .then(html => {
+                                    const modalEl = document.getElementById('detailModal');
+                                    modalEl.querySelector('.modal-body').innerHTML = html;
+                                    var modal = new bootstrap.Modal(modalEl);
+                                    modal.show();
+                                });
+                        };
+
+                        window.unassignPermission = function (userId, permissionId) {
+                            if (!confirm('Bạn chắc chắn muốn bỏ quyền này cho user?')) return;
+
+                            var tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                            var token = tokenInput ? tokenInput.value : '';
+
+                            var formData = new FormData();
+                            formData.append('userId', userId);
+                            formData.append('permissionId', permissionId);
+                            if (token) formData.append('__RequestVerificationToken', token);
+
+                            fetch(removeUrl, {
+                                method: 'POST',
+                                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                                body: formData
+                            })
+                            .then(async r => {
+                                let result;
+                                try { result = await r.json(); } catch (e) { alert('Lỗi server'); return; }
+                                if (result && result.success) {
+                                    document.getElementById('searchForm').submit();
+                                } else {
+                                    if (result && result.message) alert('Lỗi: ' + result.message);
+                                    else alert('Không thể bỏ quyền');
+                                }
+                            })
+                            .catch(() => alert('Lỗi mạng'));
+                        };
+
+                    })();
+                </script>
+            }
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/bin/Debug/net8.0/IPS.BusinessService.deps.json
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/bin/Debug/net8.0/IPS.BusinessService.dll
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/bin/Debug/net8.0/IPS.BusinessService.pdb
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/bin/Debug/net8.0/IPS.DAL.dll
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/bin/Debug/net8.0/IPS.DomainEntities.dll
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/bin/Debug/net8.0/IPS.DAL.pdb
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/bin/Debug/net8.0/IPS.DomainEntities.pdb
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/obj/Debug/net8.0/IPS.BusinessService.csproj.AssemblyReference.cache
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/obj/Debug/net8.0/IPS.BusinessService.GeneratedMSBuildEditorConfig.editorconfig
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/obj/Debug/net8.0/IPS.BusinessService.AssemblyInfoInputs.cache
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/obj/Debug/net8.0/IPS.BusinessService.AssemblyInfo.cs
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/obj/Debug/net8.0/IPS.BusinessService.csproj.CoreCompileInputs.cache
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/obj/Debug/net8.0/IPS.Busi.66E6B9A4.Up2Date
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/obj/Debug/net8.0/IPS.BusinessService.dll
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/obj/Debug/net8.0/refint/IPS.BusinessService.dll
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/obj/Debug/net8.0/IPS.BusinessService.pdb
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.BusinessService/obj/Debug/net8.0/ref/IPS.BusinessService.dll

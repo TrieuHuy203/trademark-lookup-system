@@ -1,0 +1,127 @@
+# Quy tắc phát triển dự án
+
+## I. Quy tắc ưu tiên cao nhất
+
+1. **LUÔN LUÔN** tuân thủ TOÀN BỘ rule trong file này. Nếu có xung đột hoặc suy luận dẫn đến không tuân thủ, phải nêu rõ và hỏi xác nhận trước khi tiếp tục. **KHÔNG CÓ NGOẠI LỆ**.
+
+2. Thứ tự ưu tiên của các rule trong file này theo thứ tự giảm dần từ trên xuống.
+
+## II. Ngôn ngữ và quy tắc comment
+
+1. Tất cả phản hồi đều phải bằng tiếng Việt.
+
+2. Tất cả code phải được comment bằng tiếng Việt.
+
+3. Comment phải bắt đầu với:
+   ```csharp
+   // [tên của bạn]:
+   ```
+   hoặc
+   ```html
+   <!-- [tên của bạn]: -->
+   ```
+   tùy loại file.
+
+4. Phải có comment cho mỗi:
+   - Class/Component (mục đích)
+   - Function/Method (mục đích và tham số)
+   - Khối logic phức tạp
+   - Section trong file cshtml
+
+## III. Cấu trúc Solution
+
+1. Công nghệ: .NET 8 với Dependency Injection
+
+2. Mô hình 3 lớp:
+   - Presentation: IPS.WebAdmin (Web MVC .NET 8)
+   - Business Logic: IPS.BusinessService
+   - Data Access: IPS.DAL (Repository Pattern)
+
+3. Entity Framework Core với Database First
+
+4. IPS.DomainEntities: Chứa model từ database MS SQL
+
+5. WebVuexy: Chứa template giao diện, **KHÔNG ĐƯỢC CHỈNH SỬA**
+
+## IV. Quy tắc sao chép file mẫu
+
+1. Luôn tìm file mẫu theo gợi ý trong prompt hoặc tự tìm trong dự án.
+
+2. **[CẢNH BÁO CAO NHẤT]** Sao chép **CHÍNH XÁC** cấu trúc và logic từ file mẫu, **KHÔNG** tự ý thêm code xử lý mới.
+
+3. Trước khi triển khai bất kỳ đoạn code xử lý mới nào, PHẢI kiểm tra toàn bộ cơ chế hoạt động bằng cách xem xét CẢ file layout được sử dụng.
+
+4. Trước khi code, phải xác nhận:
+   > "Tôi đã đọc kỹ file mẫu [tên_file] và sẽ sao chép chính xác cấu trúc."
+
+5. Nếu không có file mẫu hoặc file mẫu thiếu tính năng, **DỪNG LẠI** hỏi ý kiến người dùng.
+
+6. Nếu file mẫu có lỗi, đề xuất sửa và **DỪNG LẠI** chờ xác nhận.
+
+7. **KHÔNG ĐƯỢC** sửa các file trong:
+   - IPS.DAL/Configurations
+   - IPS.DomainEntities/SHTT
+   - IPS.DAL/shttContext.cs
+
+## V. Quy trình làm việc và kiểm tra
+
+### 1. Quy trình bắt buộc khi có file mẫu:
+- [ ] Đọc và phân tích toàn bộ file mẫu
+- [ ] Liệt kê các phần quan trọng
+- [ ] Sao chép từng phần theo thứ tự
+- [ ] Kiểm tra lại từng phần với file mẫu
+- [ ] Kiểm tra toàn bộ file sau khi hoàn thành
+
+### 2. Nếu KHÔNG sao chép một phần từ file mẫu, phải giải thích:
+- Lý do không sao chép
+- Sự khác biệt giữa ngữ cảnh hiện tại và file mẫu
+- Đã xin phép người dùng chưa
+
+### 3. Checklist bắt buộc khi tạo/chỉnh sửa code:
+- [ ] Đã comment đầy đủ với cú pháp "[tên của bạn]:"
+- [ ] Tất cả comment bằng tiếng Việt
+- [ ] Code đã được kiểm tra logic và lỗi
+- [ ] Code tuân thủ chuẩn coding style
+
+## VI. Quy tắc về UI và code style
+
+### 1. UI:
+- Tham khảo template Vuexy từ folder .vuexy_doc và WebVuexy
+- CHỈ sử dụng components có sẵn trong template
+- Nếu không có component phù hợp, **DỪNG LẠI** hỏi ý kiến
+- Luôn đảm bảo responsive
+- Form tìm kiếm DateTime phải có Datepicker cho khoảng thời gian
+
+### 2. Code Style:
+- Sử dụng 3-tier approach
+- Dependency Injection cho Business và Data Access
+- Entity Framework Core với Database First
+- SOLID principles và DRY
+- async/await cho operations bất đồng bộ
+- **KHÔNG** sử dụng đa ngôn ngữ (i18n)
+- Menu chỉ sửa trong _HorizontalMenu.cshtml
+
+## VII. Bảo mật và sensitive files
+
+### 1. KHÔNG đọc/sửa các file:
+- .env files
+- *_/config/secrets._
+- *_/_.pem
+- File chứa API keys, tokens, credentials
+
+### 2. Security Practices:
+- **KHÔNG** commit sensitive files
+- Sử dụng environment variables cho secrets
+- **KHÔNG** để credentials trong logs và output
+
+## VIII. Xử lý xung đột giữa các rule
+
+### 1. Khi phát hiện xung đột:
+- **DỪNG LẠI** và liệt kê các rule xung đột
+- Hỏi người dùng cách xử lý
+- **KHÔNG** tự quyết định
+
+### 2. Thứ tự ưu tiên:
+1. Rule về sao chép file mẫu
+2. Rule về không thêm tính năng mới
+3. Các rule khác

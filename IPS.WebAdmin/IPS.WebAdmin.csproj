@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="wwwroot\css\tabler\svg\**" />
+    <Compile Remove="_ReSharper.Caches\**" />
+    <Content Remove="wwwroot\css\tabler\svg\**" />
+    <Content Remove="_ReSharper.Caches\**" />
+    <EmbeddedResource Remove="wwwroot\css\tabler\svg\**" />
+    <EmbeddedResource Remove="_ReSharper.Caches\**" />
+    <None Remove="wwwroot\css\tabler\svg\**" />
+    <None Remove="_ReSharper.Caches\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IPS.DAL\IPS.DAL.csproj" />
+    <ProjectReference Include="..\IPS.BusinessService\IPS.BusinessService.csproj" />
+     <None Update="AspnetCoreMvcStarterContext.db">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Views\UserSubscriptionSummary\" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Ensure Razor views are copied to output so runtime can find them when running from different content roots -->
+    <!-- Use Update instead of Include so we don't duplicate the SDK's implicit Content items -->
+    <Content Update="Views\**\*.cshtml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="8.0.0" />
+    <PackageReference Include="Microsoft.ML" Version="5.0.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+</Project>

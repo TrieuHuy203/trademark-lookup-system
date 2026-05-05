@@ -1,0 +1,113 @@
+@model IPS.DomainEntities.SHTT.PackageSearchQuota
+
+@{
+    ViewBag.Title = "Sửa giới hạn gói";
+}
+
+<style>
+    /* Constrain and center the form card; add smooth reveal animation */
+    .pkg-card { max-width: 900px; transition: transform .28s ease, opacity .28s ease; opacity: 0; transform: translateY(12px); margin-top: 20px; }
+    .pkg-card.show { opacity: 1; transform: translateY(0); }
+</style>
+
+<div class="card pkg-card mx-auto">
+    <div class="card-header">
+        <h5 class="card-title">Sửa giới hạn gói</h5>
+    </div>
+    <div class="card-body">
+        <form id="pkgEditForm" asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "Vui lòng sửa các lỗi sau:")
+
+            <input type="hidden" asp-for="PackageId" />
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label small">Gói</label>
+                    <select asp-for="PackageId" class="form-select form-select-sm" id="packageSelectEdit">
+                        @if (ViewBag.PackagesList != null)
+                        {
+                            var pls = (List<IPS.DomainEntities.SHTT.Package>)ViewBag.PackagesList;
+                            foreach (var p in pls)
+                            {
+                                <option value="@p.ID" data-type="@p.Type" selected="@(Model.PackageId == p.ID ? "selected" : null)">@p.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label small">Giới hạn</label>
+                    <div class="input-group input-group-sm">
+                        <input asp-for="LimitPerDay" class="form-control form-control-sm" id="limitInputEdit" placeholder="Số lần (để trống = không giới hạn)" />
+                        <span class="input-group-text">lần / chu kỳ</span>
+                    </div>
+                    <div class="form-check mt-1">
+                        <input class="form-check-input" type="checkbox" id="noLimitCheckEdit" />
+                        <label class="form-check-label small" for="noLimitCheckEdit">Không giới hạn</label>
+                    </div>
+                    <span asp-validation-for="LimitPerDay" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Chu kỳ (ngày)</label>
+                    <input asp-for="PeriodDays" class="form-control form-control-sm" />
+                    <span asp-validation-for="PeriodDays" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Chu kỳ (ngày)</label>
+                    <input asp-for="PeriodDays" class="form-control form-control-sm" id="periodInputEdit" placeholder="Số ngày" />
+                    <span asp-validation-for="PeriodDays" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Chu kỳ nhanh</label>
+                    <select id="periodPresetEdit" class="form-select form-select-sm">
+                        <option value="">-- Chọn nhanh --</option>
+                        <option value="1">1 ngày (hằng ngày)</option>
+                        <option value="7">7 ngày (hằng tuần)</option>
+                        <option value="30">30 ngày (hằng tháng)</option>
+                        <option value="365">365 ngày (hằng năm)</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label class="form-check-label small">Kích hoạt</label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" form="pkgEditForm" class="btn btn-sm btn-primary"><i class="feather icon-check-circle me-1"></i> Lưu</button>
+                    <a class="btn btn-sm btn-outline-secondary ms-2" href="@Url.Action("Index", "PackageSearchQuota")">Hủy</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var noLimit = document.getElementById('noLimitCheckEdit');
+            var limitInput = document.getElementById('limitInputEdit');
+            noLimit.addEventListener('change', function() {
+                if (this.checked) { limitInput.value = ''; limitInput.disabled = true; }
+                else { limitInput.disabled = false; }
+            });
+
+            var preset = document.getElementById('periodPresetEdit');
+            var periodInput = document.getElementById('periodInputEdit');
+            preset.addEventListener('change', function() {
+                if (this.value) periodInput.value = this.value;
+            });
+        });
+    </script>
+    <script>
+        // Reveal animation for the card
+        document.addEventListener('DOMContentLoaded', function() {
+            var el = document.querySelector('.pkg-card');
+            if (!el) return;
+            setTimeout(function () { el.classList.add('show'); }, 20);
+        });
+    </script>
+</div>

@@ -1,0 +1,48 @@
+@model IPS.DomainEntities.SHTT.RolePermission
+
+<div class="modal fade" id="detailRolePermissionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="feather icon-file-text me-2"></i> Chi tiết Role-Permission</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-12 mb-2">
+                        <strong>Role:</strong>
+                        <div>@(Model.Role?.DisplayName ?? Model.Role?.Name ?? Model.RoleId.ToString())</div>
+                    </div>
+                    <div class="col-12 mb-2">
+                        <strong>Permission:</strong>
+                        <div>@(Model.Permission?.DisplayName ?? Model.Permission?.Name ?? Model.PermissionId.ToString())</div>
+                    </div>
+                    <div class="col-12 mb-2">
+                        <strong>Người gán:</strong>
+                        <div>
+                            @if (Model.AssignedByUser != null)
+                            {
+                                @(string.IsNullOrWhiteSpace(Model.AssignedByUser.FirstName) && string.IsNullOrWhiteSpace(Model.AssignedByUser.LastName) ? Model.AssignedByUser.Email : (Model.AssignedByUser.FirstName + " " + Model.AssignedByUser.LastName).Trim())
+                            }
+                            else
+                            {
+                                @(Model.AssignedBy?.ToString() ?? "-")
+                            }
+                        </div>
+                    </div>
+                    <div class="col-12 mb-2">
+                        <strong>Ngày gán:</strong>
+                        <div>@(Model.CreatedAt.ToString("dd/MM/yyyy HH:mm"))</div>
+                    </div>
+                    <div class="col-12 mb-2">
+                        <strong>Ngày cập nhật:</strong>
+                        <div>@(Model.UpdatedAt.HasValue ? Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "-")</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>

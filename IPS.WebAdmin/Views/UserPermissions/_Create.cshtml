@@ -1,0 +1,98 @@
+@model IPS.WebAdmin.Models.UserPermissionAssignViewModel
+
+<form method="post" action="@Url.Action("Create", "UserPermissions")">
+	@Html.AntiForgeryToken()
+
+	<style>
+		/* square-style checkboxes and compact list */
+		.perm-list { max-height: 360px; overflow:auto; }
+		.perm-item { display:flex; gap:.5rem; align-items:flex-start; padding:.35rem .5rem; border-bottom:1px solid rgba(0,0,0,.03); }
+		.perm-item:last-child { border-bottom:0; }
+		.perm-item .label { font-weight:600; }
+		.square-checkbox { width:1.05rem; height:1.05rem; border-radius:.18rem; }
+		.perm-meta { color:#6c757d; font-size:.85rem; }
+		.perm-actions { margin-top:.5rem; }
+	</style>
+
+	<div class="row g-3">
+		<div id="assignErrors" class="text-danger d-none mb-2"></div>
+		<div class="col-12 col-md-4">
+			<label class="form-label">UserId</label>
+			<input type="number" name="UserId" id="UserIdInput" class="form-control" placeholder="Nhập UserId" value="@(Model.UserId > 0 ? Model.UserId.ToString() : string.Empty)" />
+			<div class="form-text">Nhập mã User cần gán quyền (bắt buộc).</div>
+		</div>
+
+		<div class="col-12 col-md-4">
+			<label class="form-label">Cho phép</label>
+			<div>
+				@* Post a hidden false value so unchecked checkboxes bind as false *@
+				<input type="hidden" name="IsAllowed" value="false" />
+				<input type="checkbox" id="IsAllowed" name="IsAllowed" value="true" @(Model.IsAllowed ? "checked" : "") class="form-check-input me-2" />
+				<label for="IsAllowed" class="form-check-label">Cho phép (còn hiệu lực)</label>
+			</div>
+		</div>
+
+		<div class="col-12 col-md-4 text-md-end align-self-end">
+			<div class="perm-actions">
+				<button type="button" class="btn btn-outline-secondary btn-sm" id="selectAllPerms">Chọn tất cả</button>
+				<button type="button" class="btn btn-outline-secondary btn-sm ms-2" id="clearAllPerms">Bỏ chọn</button>
+			</div>
+		</div>
+
+		<div class="col-12">
+			<label class="form-label">Chọn quyền</label>
+			<div class="perm-list border rounded p-2 bg-white">
+				@if (Model.Permissions != null && Model.Permissions.Any())
+				{
+					foreach (var p in Model.Permissions)
+					{
+						var pid = p.Id;
+						<div class="perm-item">
+							<div class="form-check">
+								<input class="form-check-input square-checkbox" type="checkbox" name="PermissionIds" value="@pid" id="perm_@pid" />
+							</div>
+							<div>
+								<div class="label">@((p.DisplayName ?? p.Name))</div>
+								@if (!string.IsNullOrWhiteSpace(p.Description)) { <div class="perm-meta">@p.Description</div> }
+							</div>
+						</div>
+					}
+				}
+				else
+				{
+					<div class="text-muted">Không có quyền nào.</div>
+				}
+			</div>
+		</div>
+
+		<div class="col-12 text-end">
+			<button type="submit" class="btn btn-primary btn-sm d-inline-flex align-items-center">
+				<i class="feather icon-save me-1"></i> Lưu gán quyền
+			</button>
+			<button type="button" class="btn btn-label-secondary btn-sm ms-2" data-bs-dismiss="modal">Hủy</button>
+		</div>
+	</div>
+
+	<script>
+		(function(){
+			const selectAllBtn = document.getElementById('selectAllPerms');
+			const clearAllBtn = document.getElementById('clearAllPerms');
+			function setAll(checked){
+				document.querySelectorAll('input[name="PermissionIds"]').forEach(i=> i.checked = checked);
+			}
+			if(selectAllBtn) selectAllBtn.addEventListener('click', ()=> setAll(true));
+			if(clearAllBtn) clearAllBtn.addEventListener('click', ()=> setAll(false));
+
+			// simple validation: require UserId and at least one permission
+			const form = document.currentScript ? document.currentScript.closest('form') : document.querySelector('form[action*="UserPermissions"][method="post"]');
+			if(form){
+				form.addEventListener('submit', function(e){
+					const uid = document.getElementById('UserIdInput').value;
+					const any = Array.from(document.querySelectorAll('input[name="PermissionIds"]')).some(i=>i.checked);
+					if(!uid){ e.preventDefault(); alert('Vui lòng nhập UserId để gán quyền.'); return false; }
+					if(!any){ e.preventDefault(); alert('Vui lòng chọn ít nhất một quyền.'); return false; }
+				});
+			}
+		})();
+	</script>
+</form>

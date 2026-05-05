@@ -1,0 +1,149 @@
+@* @{
+    TempData.Keep();
+    string? currentPage = ViewContext.HttpContext.Request.Path;
+    ViewData["containerNav"] ??= "container-xxl";
+}
+<!-- Vertical Menu (converted from horizontal) -->
+<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+    <div class='@ViewData["containerNav"]'>
+        <ul class="menu-inner">
+
+            <!-- User -->
+            <li class='menu-item@(currentPage.StartsWith("/User/") ? " active" : "")'>
+                <a href="javascript:void(0)" class="menu-link menu-toggle">
+                    <i class="menu-icon tf-icons ti ti-smart-home"></i>
+                    <div class="menu-text">Người dùng</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class='menu-item@(currentPage == "/" ? " active" : "")'>
+                        <a asp-controller="User" asp-action="Search" class="menu-link">
+                            <i class="menu-icon tf-icons ti ti-user-circle"></i>
+                            <div class="menu-text">Danh sách</div>
+                        </a>
+                    </li>
+                    <li class='menu-item@(currentPage.StartsWith("/NhanHieuUserNote/Search") ? " active" : "")'>
+                        <a asp-controller="NhanHieuUserNote" asp-action="Search" class="menu-link">
+                            <i class="menu-icon tf-icons ti ti-file-text"></i>
+                            <div class="menu-text">Ghi chú về nhãn hiệu</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- Quản lý gói dịch vụ -->
+            <li class='menu-item@(currentPage.StartsWith("/UserSubscription") || currentPage.StartsWith("/VoucherCode") ? " active" : "")'>
+                <a href="javascript:void(0)" class="menu-link menu-toggle">
+                    <i class="menu-icon tf-icons ti ti-package"></i>
+                    <div class="menu-text">Quản lý gói dịch vụ</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class='menu-item@(currentPage.StartsWith("/UserSubscription/Search") ? " active" : "")'>
+                        <a asp-controller="UserSubscription" asp-action="Search" class="menu-link">
+                            <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
+                            <div class="menu-text">Đăng ký dịch vụ</div>
+                        </a>
+                    </li>
+                    <li class='menu-item@(currentPage.StartsWith("/UserSubscriptionSummary/Search") ? " active" : "")'>
+                        <a asp-controller="UserSubscriptionSummary" asp-action="Search" class="menu-link">
+                            <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
+                            <div class="menu-text">Subscription Summary</div>
+                        </a>
+                    </li>
+                    <li class='menu-item@(currentPage.StartsWith("/UserTransaction") ? " active" : "")'>
+                        <a asp-controller="UserTransaction" asp-action="Search" class="menu-link">
+                            <i class="menu-icon tf-icons ti ti-receipt"></i>
+                            <div class="menu-text">Giao dịch</div>
+                        </a>
+                    </li>
+                    <li class='menu-item@(currentPage.StartsWith("/VoucherCode") ? " active" : "")'>
+                        <a asp-controller="VoucherCode" asp-action="Search" class="menu-link">
+                            <i class="menu-icon tf-icons ti ti-ticket"></i>
+                            <div class="menu-text">Mã giảm giá</div>
+                        </a>
+                    </li>
+                    <li class='menu-item@(currentPage.StartsWith("/Settings") ? " active" : "")'>
+                        <a asp-controller="Settings" asp-action="Index" class="menu-link">
+                            <i class="menu-icon tf-icons ti ti-settings"></i>
+                            <div class="menu-text">Cấu hình Giá dịch vụ</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- Quản lý log hoạt động -->
+            <li class='menu-item@(currentPage.StartsWith("/TrademarkSearchLog") ? " active" : "")'>
+                <a href="javascript:void(0)" class="menu-link menu-toggle">
+                    <i class="menu-icon tf-icons ti ti-activity"></i>
+                    <div class="menu-text">Quản lý log hoạt động</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class='menu-item@(currentPage.StartsWith("/TrademarkSearchLog/Search") ? " active" : "")'>
+                        <a asp-controller="TrademarkSearchLog" asp-action="Search" class="menu-link">
+                            <i class="menu-icon tf-icons ti ti-search"></i>
+                            <div class="menu-text">Log tìm kiếm nhãn hiệu</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- Quản lý danh sách bookmark -->
+            <li class='menu-item@(currentPage.StartsWith("/BookmarkList") || currentPage.StartsWith("/NhanhieuBookmark") ? " active" : "")'>
+                <a href="javascript:void(0)" class="menu-link menu-toggle">
+                    <i class="menu-icon tf-icons ti ti-bookmark"></i>
+                    <div class="menu-text">Quản lý danh sách bookmark</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class='menu-item@(currentPage.StartsWith("/BookmarkList/Search") ? " active" : "")'>
+                        <a asp-controller="BookmarkList" asp-action="Search" class="menu-link">
+                            <i class="menu-icon tf-icons ti ti-list"></i>
+                            <div class="menu-text">Danh sách bookmark</div>
+                        </a>
+                    </li>
+                    <li class='menu-item@(currentPage.StartsWith("/NhanhieuBookmark/Search") ? " active" : "")'>
+                        <a asp-controller="NhanhieuBookmark" asp-action="Search" class="menu-link">
+                            <i class="menu-icon tf-icons ti ti-bookmark-filled"></i>
+                            <div class="menu-text">Bookmark nhãn hiệu</div>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- Dashboard (top) -->
+            <li class='menu-item'>
+                <a asp-controller="Home" asp-action="Index" class="menu-link">
+                    <i class="menu-icon tf-icons ti ti-smart-home"></i>
+                    <div class="menu-text">Dashboard</div>
+                </a>
+            </li>
+
+            <!-- Phân quyền -->
+            <li class='menu-item'>
+                <a href="javascript:void(0)" class="menu-link menu-toggle">
+                    <i class="menu-icon tf-icons ti ti-shield"></i>
+                    <div class="menu-text">Phân quyền</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class='menu-item'><a asp-controller="Permissions" asp-action="Index" class="menu-link"><div class="menu-text">Quyền (Permissions)</div></a></li>
+                    <li class='menu-item'><a asp-controller="Roles" asp-action="Index" class="menu-link"><div class="menu-text">Roles</div></a></li>
+                    <li class='menu-item'><a asp-controller="UserRole" asp-action="Search" class="menu-link"><div class="menu-text">Gán Role cho User</div></a></li>
+                    <li class='menu-item'><a asp-controller="RolePermissions" asp-action="Index" class="menu-link"><div class="menu-text">Ghi đè quyền User</div></a></li>
+                </ul>
+            </li>
+
+            <!-- Logs -->
+            <li class='menu-item'>
+                <a href="javascript:void(0)" class="menu-link menu-toggle">
+                    <i class="menu-icon tf-icons ti ti-file-text"></i>
+                    <div class="menu-text">Logs</div>
+                </a>
+                <ul class="menu-sub">
+                    <li class='menu-item'><a asp-controller="ActivityLog" asp-action="Search" class="menu-link"><div class="menu-text">Lịch sử thay đổi</div></a></li>
+                    <li class='menu-item'><a asp-controller="PermissionAudit" asp-action="Index" class="menu-link"><div class="menu-text">Lịch sử phân quyền</div></a></li>
+                </ul>
+            </li>
+
+        </ul>
+    </div>
+</aside>
+<!-- / Vertical Menu -->
+ *@

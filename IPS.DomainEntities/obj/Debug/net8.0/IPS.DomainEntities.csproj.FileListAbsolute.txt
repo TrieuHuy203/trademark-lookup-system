@@ -1,0 +1,12 @@
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DomainEntities/bin/Debug/net8.0/IPS.DomainEntities.deps.json
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DomainEntities/bin/Debug/net8.0/IPS.DomainEntities.dll
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DomainEntities/bin/Debug/net8.0/IPS.DomainEntities.pdb
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DomainEntities/obj/Debug/net8.0/IPS.DomainEntities.csproj.AssemblyReference.cache
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DomainEntities/obj/Debug/net8.0/IPS.DomainEntities.GeneratedMSBuildEditorConfig.editorconfig
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DomainEntities/obj/Debug/net8.0/IPS.DomainEntities.AssemblyInfoInputs.cache
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DomainEntities/obj/Debug/net8.0/IPS.DomainEntities.AssemblyInfo.cs
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DomainEntities/obj/Debug/net8.0/IPS.DomainEntities.csproj.CoreCompileInputs.cache
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DomainEntities/obj/Debug/net8.0/IPS.DomainEntities.dll
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DomainEntities/obj/Debug/net8.0/refint/IPS.DomainEntities.dll
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DomainEntities/obj/Debug/net8.0/IPS.DomainEntities.pdb
+/Users/luongtrieu/Documents/my document/ASP.NET CORE MVC/BO - NetCore/IPS.DomainEntities/obj/Debug/net8.0/ref/IPS.DomainEntities.dll

@@ -1,0 +1,93 @@
+@model IPS.WebAdmin.Models.RolePermissionAssignViewModel
+
+<div class="modal fade" id="createRolePermissionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <form id="createRPForm" method="post" action="@Url.Action("Create","RolePermissions")">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="feather icon-plus-circle me-2"></i> Thêm Role - Permission</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="RoleId" class="form-label">Role</label>
+                        <select id="RoleId" name="RoleId" class="form-select" required>
+                            <option value="">-- Chọn Role --</option>
+                            @if (Model.Roles != null)
+                            {
+                                foreach (var r in Model.Roles)
+                                {
+                                    <option value="@r.Id" selected="@(r.Id == Model.RoleId ? "selected" : null)">@(string.IsNullOrWhiteSpace(r.DisplayName) ? r.Name : r.DisplayName)</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Permission (chọn nhiều)</label>
+                        <div class="mb-2">
+                            <input type="checkbox" id="selectAllPermissions" /> <label for="selectAllPermissions" class="small">Chọn tất cả</label>
+                        </div>
+                        <div class="permission-checkbox-list" style="max-height:280px;overflow:auto;border:1px solid #e9ecef;padding:10px;border-radius:4px;">
+                            @if (Model.Permissions != null)
+                            {
+                                foreach (var p in Model.Permissions)
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="PermissionIds" value="@p.Id" id="perm_@p.Id" />
+                                        <label class="form-check-label" for="perm_@p.Id">@(string.IsNullOrWhiteSpace(p.DisplayName) ? p.Name : p.DisplayName)</label>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Thêm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        var form = document.getElementById('createRPForm');
+        if (!form) return;
+        // select all toggle for permissions
+        var selectAll = document.getElementById('selectAllPermissions');
+        if (selectAll) {
+            selectAll.addEventListener('change', function(){
+                var checks = document.querySelectorAll('input[name="PermissionIds"]');
+                checks.forEach(function(c){ c.checked = selectAll.checked; });
+            });
+        }
+        form.addEventListener('submit', function(e){
+            e.preventDefault();
+            var formData = new FormData(form);
+            fetch(form.action, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: formData
+            })
+            .then(async r => {
+                let res;
+                try { res = await r.json(); } catch (err) { alert('Lỗi server'); return; }
+                if (res && res.success) {
+                    // close modal and reload list
+                    var modalEl = document.getElementById('createRolePermissionModal');
+                    var modal = bootstrap.Modal.getInstance(modalEl);
+                    if (modal) modal.hide();
+                    // trigger a reload of the list via the search form submit
+                    var sf = document.getElementById('searchForm');
+                    if (sf) sf.dispatchEvent(new Event('submit'));
+                    else location.reload();
+                } else {
+                    alert(res && res.message ? res.message : 'Không thể thêm');
+                }
+            })
+            .catch(() => alert('Lỗi mạng'));
+        });
+    })();
+</script>

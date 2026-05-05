@@ -1,0 +1,1519 @@
+@model IEnumerable<IPS.DomainEntities.SHTT.Package>
+@{
+    ViewData["Title"] = "Bảng Giá Dịch Vụ - Hệ thống Tra cứu Nhãn Hiệu";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #ffffff;
+        min-height: 100vh;
+    }
+
+    .pricing-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 60px 20px;
+    }
+
+    .pricing-header {
+        text-align: center;
+        margin-bottom: 60px;
+        color: #2d3436;
+    }
+
+    .pricing-header h1 {
+        font-size: 48px;
+        font-weight: 800;
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .pricing-header p {
+        font-size: 20px;
+        color: #636e72;
+        max-width: 700px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 30px;
+        margin-bottom: 80px;
+    }
+
+    .pricing-card {
+        background: white;
+        border-radius: 24px;
+        padding: 40px 32px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .pricing-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 6px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .pricing-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .pricing-card.featured {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        transform: scale(1.05);
+        z-index: 10;
+    }
+
+    .pricing-card.featured::before {
+        background: white;
+    }
+
+    .pricing-card.featured:hover {
+        transform: scale(1.08) translateY(-10px);
+    }
+
+    .pricing-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 16px;
+    }
+
+    .pricing-card.featured .pricing-badge {
+        background: white;
+        color: #667eea;
+    }
+
+    .pricing-name {
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 12px;
+        color: #2d3436;
+    }
+
+    .pricing-card.featured .pricing-name {
+        color: white;
+    }
+
+    .pricing-description {
+        font-size: 15px;
+        color: #636e72;
+        margin-bottom: 24px;
+        line-height: 1.6;
+        min-height: 48px;
+    }
+
+    .pricing-card.featured .pricing-description {
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .pricing-price {
+        margin-bottom: 32px;
+        padding: 24px 0;
+        border-top: 2px solid #f8f9fb;
+        border-bottom: 2px solid #f8f9fb;
+    }
+
+    .pricing-card.featured .pricing-price {
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .price-amount {
+        font-size: 48px;
+        font-weight: 900;
+        color: #667eea;
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .pricing-card.featured .price-amount {
+        color: white;
+    }
+
+    .price-currency {
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .price-period {
+        font-size: 16px;
+        color: #636e72;
+        font-weight: 600;
+    }
+
+    .pricing-card.featured .price-period {
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .pricing-features {
+        list-style: none;
+        margin-bottom: 32px;
+        flex-grow: 1;
+    }
+
+    .pricing-features li {
+        padding: 12px 0;
+        font-size: 15px;
+        color: #2d3436;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .pricing-card.featured .pricing-features li {
+        color: white;
+    }
+
+    .pricing-features li::before {
+        content: '✓';
+        color: #00b894;
+        font-weight: 900;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .pricing-card.featured .pricing-features li::before {
+        color: #00ff88;
+    }
+
+    .pricing-features li.disabled {
+        opacity: 0.4;
+    }
+
+    .pricing-features li.disabled::before {
+        content: '✕';
+        color: #d63031;
+    }
+
+    .pricing-cta {
+        width: 100%;
+        padding: 16px 32px;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .pricing-cta:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+    }
+
+    .pricing-card.featured .pricing-cta {
+        background: white;
+        color: #667eea;
+    }
+
+    .pricing-card.featured .pricing-cta:hover {
+        box-shadow: 0 8px 24px rgba(255, 255, 255, 0.4);
+    }
+
+    .comparison-section {
+        background: white;
+        border-radius: 24px;
+        padding: 48px;
+        margin-bottom: 60px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .comparison-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: #2d3436;
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        overflow-x: auto;
+        display: block;
+    }
+
+    .comparison-table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+        padding: 20px;
+        text-align: center;
+        border: 1px solid #e8ecf1;
+    }
+
+    .comparison-table th {
+        font-weight: 700;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .comparison-table tbody tr:hover {
+        background: #f8f9fb;
+    }
+
+    .comparison-table td:first-child {
+        text-align: left;
+        font-weight: 600;
+        color: #2d3436;
+    }
+
+    .feature-check {
+        color: #00b894;
+        font-size: 24px;
+        font-weight: 900;
+    }
+
+    .feature-cross {
+        color: #d63031;
+        font-size: 24px;
+        font-weight: 900;
+    }
+
+    .faq-section {
+        background: white;
+        border-radius: 24px;
+        padding: 48px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .faq-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: #2d3436;
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .faq-item {
+        border-bottom: 2px solid #f8f9fb;
+        padding: 24px 0;
+    }
+
+    .faq-item:last-child {
+        border-bottom: none;
+    }
+
+    .faq-question {
+        font-size: 18px;
+        font-weight: 700;
+        color: #2d3436;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: color 0.3s ease;
+    }
+
+    .faq-question:hover {
+        color: #667eea;
+    }
+
+    .faq-answer {
+        font-size: 15px;
+        color: #636e72;
+        line-height: 1.8;
+        margin-top: 16px;
+        display: none;
+    }
+
+    .faq-item.active .faq-answer {
+        display: block;
+    }
+
+    .faq-item.active .faq-question i {
+        transform: rotate(180deg);
+    }
+
+    .faq-question i {
+        transition: transform 0.3s ease;
+        font-size: 20px;
+        color: #667eea;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        margin-bottom: 40px;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .back-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.5);
+        color: white;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin: 40px 0;
+    }
+
+    .pagination a,
+    .pagination span {
+        padding: 12px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: 2px solid #e8ecf1;
+        background: white;
+        color: #636e72;
+    }
+
+    .pagination a:hover {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: transparent;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .pagination .current {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: transparent;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .pagination .disabled {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+
+    @@media (max-width: 768px) {
+        .pricing-header h1 {
+            font-size: 36px;
+        }
+
+        .pricing-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .pricing-card.featured {
+            transform: scale(1);
+        }
+
+        .comparison-section,
+        .faq-section {
+            padding: 32px 24px;
+        }
+    }
+
+    /* Package Detail Modal */
+    .package-modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        overflow-y: auto;
+        padding: 40px 20px;
+    }
+
+    .package-modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .package-modal-content {
+        background: white;
+        border-radius: 24px;
+        max-width: 900px;
+        width: 100%;
+        padding: 48px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: #f8f9fb;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        font-size: 24px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #636e72;
+    }
+
+    .modal-close:hover {
+        background: #e8ecf1;
+        transform: rotate(90deg);
+    }
+
+    .modal-header {
+        text-align: center;
+        margin-bottom: 32px;
+        padding-bottom: 24px;
+        border-bottom: 2px solid #f8f9fb;
+    }
+
+    .modal-package-name {
+        font-size: 36px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 12px;
+    }
+
+    .modal-package-price {
+        font-size: 42px;
+        font-weight: 900;
+        color: #667eea;
+        margin: 20px 0;
+    }
+
+    .modal-body {
+        margin-bottom: 32px;
+    }
+
+    .modal-section {
+        margin-bottom: 32px;
+    }
+
+    .modal-section-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #2d3436;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .modal-features-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .modal-features-list li {
+        padding: 12px 0;
+        border-bottom: 1px solid #f8f9fb;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 15px;
+        color: #2d3436;
+    }
+
+    .modal-features-list li::before {
+        content: '✓';
+        color: #00b894;
+        font-weight: 900;
+        font-size: 18px;
+    }
+
+    .modal-features-list li.disabled {
+        opacity: 0.4;
+    }
+
+    .modal-features-list li.disabled::before {
+        content: '✕';
+        color: #d63031;
+    }
+
+    .purchase-form {
+        background: #f8f9fb;
+        padding: 32px;
+        border-radius: 16px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #2d3436;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e8ecf1;
+        border-radius: 10px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .payment-summary {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #f8f9fb;
+    }
+
+    .summary-row:last-child {
+        border-bottom: none;
+        font-size: 20px;
+        font-weight: 700;
+        color: #667eea;
+        padding-top: 16px;
+        margin-top: 8px;
+        border-top: 2px solid #e8ecf1;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 16px;
+        margin-top: 24px;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 16px 32px;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+
+    .btn-secondary:hover {
+        background: #f8f9fb;
+    }
+</style>
+</head>
+<body>
+
+<div class="pricing-container">
+    <a href="@Url.Action("Index", "HomeUser")" class="back-btn">
+        ← Quay lại trang chủ
+    </a>
+
+    <div class="pricing-header">
+        <h1>💎 Bảng Giá Dịch Vụ</h1>
+        <p>Chọn gói dịch vụ phù hợp với nhu cầu tra cứu nhãn hiệu của bạn. Tất cả các gói đều bao gồm hỗ trợ 24/7 và cập nhật dữ liệu liên tục.</p>
+        <button id="trainAIVoucherBtn" class="btn btn-primary" style="margin:24px auto 0 auto;display:block;max-width:320px;" onclick="trainAIVoucher()">⚡ Huấn luyện lại AI voucher</button>
+        <div id="trainAIVoucherResult" style="text-align:center;margin-top:12px;"></div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        var page = Context.Request.Query.ContainsKey("page") && !string.IsNullOrEmpty(Context.Request.Query["page"]) 
+            ? int.Parse(Context.Request.Query["page"]!) : 1;
+        var pageSize = 3;
+        var totalItems = Model.Count();
+        var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+        var pagedPackages = Model.Skip((page - 1) * pageSize).Take(pageSize);
+
+        <div class="pricing-grid">
+            @foreach (var package in pagedPackages)
+            {
+                var description = "Gói dịch vụ chất lượng cao";
+                var isFeatured = package.Type == 2; // VIP package
+                
+                try
+                {
+                    if (!string.IsNullOrEmpty(package.DescriptionJson))
+                    {
+                        var descObj = System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, string>>(package.DescriptionJson);
+                        if (descObj != null && descObj.ContainsKey("short"))
+                        {
+                            description = descObj["short"];
+                        }
+                    }
+                }
+                catch { }
+
+                var activePrice = package.PackagePrices.FirstOrDefault(p => p.IsActive);
+                var displayPrice = activePrice?.Price ?? package.Price;
+                var billingPeriod = activePrice?.BillingPeriod ?? "tháng";
+                var durationDays = activePrice?.DurationDays ?? package.DurationDays;
+
+                <div class="pricing-card @(isFeatured ? "featured" : "")">
+                    @if (isFeatured)
+                    {
+                        <span class="pricing-badge">🔥 Phổ biến nhất</span>
+                    }
+                    else if (package.Type == 0)
+                    {
+                        <span class="pricing-badge">⭐ Miễn phí</span>
+                    }
+
+                    <h2 class="pricing-name">@package.Name</h2>
+                    <p class="pricing-description">@description</p>
+
+                    <div class="pricing-price">
+                        <div class="price-amount">
+                            <span class="price-currency">@(displayPrice == 0 ? "Miễn phí" : displayPrice.ToString("N0") + " VNĐ")</span>
+                        </div>
+                        @if (displayPrice > 0)
+                        {
+                            <div class="price-period">/ @billingPeriod (@durationDays ngày)</div>
+                        }
+                    </div>
+
+                    <ul class="pricing-features">
+                        @if (package.PackageFeatures != null && package.PackageFeatures.Any())
+                        {
+                            @foreach (var feature in package.PackageFeatures.OrderBy(f => f.SortOrder ?? 999))
+                            {
+                                <li class="@(feature.IsIncluded ? "" : "disabled")">
+                                    @feature.Title
+                                </li>
+                            }
+                        }
+                        else
+                        {
+                            <li>Tra cứu cơ bản nhãn hiệu</li>
+                            <li>Hỗ trợ qua email</li>
+                            <li>Cập nhật dữ liệu hàng tuần</li>
+                        }
+                    </ul>
+
+                    <button class="pricing-cta" onclick="selectPackage(@package.ID, '@package.Name')">
+                        Chọn gói này
+                    </button>
+                    @if (!(package.Name != null && package.Name.ToLower().Contains("basic")))
+                    {
+                        <button class="btn btn-secondary" style="margin-top:10px;width:100%" onclick="openAIVoucherModal(@package.ID, '@package.Name', '@description', @(displayPrice), '@billingPeriod', @(durationDays))">
+                            🤖 Gợi ý voucher AI
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages > 1)
+        {
+            <div class="pagination">
+                @if (page > 1)
+                {
+                    <a href="?page=@(page - 1)">← Trước</a>
+                }
+                else
+                {
+                    <span class="disabled">← Trước</span>
+                }
+
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    if (i == page)
+                    {
+                        <span class="current">@i</span>
+                    }
+                    else
+                    {
+                        <a href="?page=@i">@i</a>
+                    }
+                }
+
+                @if (page < totalPages)
+                {
+                    <a href="?page=@(page + 1)">Sau →</a>
+                }
+                else
+                {
+                    <span class="disabled">Sau →</span>
+                }
+            </div>
+        }
+
+        <!-- So sánh chi tiết -->
+        <div class="comparison-section">
+            <h2 class="comparison-title">📊 So Sánh Chi Tiết Các Gói</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Tính năng</th>
+                        @foreach (var package in Model)
+                        {
+                            <th>@package.Name</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        // Lấy tất cả các feature keys duy nhất
+                        var allFeatureKeys = Model
+                            .SelectMany(p => p.PackageFeatures)
+                            .Select(f => f.FeatureKey)
+                            .Distinct()
+                            .ToList();
+
+                        var featureTitles = Model
+                            .SelectMany(p => p.PackageFeatures)
+                            .GroupBy(f => f.FeatureKey)
+                            .ToDictionary(g => g.Key, g => g.First().Title);
+                    }
+
+                    @foreach (var featureKey in allFeatureKeys)
+                    {
+                        <tr>
+                            <td>@(featureTitles.ContainsKey(featureKey) ? featureTitles[featureKey] : featureKey)</td>
+                            @foreach (var package in Model)
+                            {
+                                var feature = package.PackageFeatures.FirstOrDefault(f => f.FeatureKey == featureKey);
+                                <td>
+                                    @if (feature != null && feature.IsIncluded)
+                                    {
+                                        <span class="feature-check">✓</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="feature-cross">✕</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+
+                    <tr>
+                        <td><strong>Giá / @(Model.First().PackagePrices.FirstOrDefault()?.BillingPeriod ?? "tháng")</strong></td>
+                        @foreach (var package in Model)
+                        {
+                            var activePrice = package.PackagePrices.FirstOrDefault(p => p.IsActive);
+                            var displayPrice = activePrice?.Price ?? package.Price;
+                            <td>
+                                <strong style="color: #667eea; font-size: 18px;">
+                                    @(displayPrice == 0 ? "Miễn phí" : displayPrice.ToString("N0") + " VNĐ")
+                                </strong>
+                            </td>
+                        }
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div style="background: white; padding: 60px; text-align: center; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <h2 style="font-size: 32px; color: #636e72; margin-bottom: 20px;">📦 Chưa có gói dịch vụ</h2>
+            <p style="font-size: 18px; color: #b2bec3;">Vui lòng quay lại sau hoặc liên hệ với chúng tôi để biết thêm chi tiết.</p>
+        </div>
+    }
+
+    <!-- FAQ Section -->
+    <div class="faq-section">
+        <h2 class="faq-title">❓ Câu Hỏi Thường Gặp</h2>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                <span>Làm sao để đăng ký gói dịch vụ?</span>
+                <i>▼</i>
+            </div>
+            <div class="faq-answer">
+                Bạn chỉ cần nhấn vào nút "Chọn gói này" trên gói dịch vụ mong muốn, sau đó làm theo hướng dẫn để hoàn tất thanh toán. Gói dịch vụ sẽ được kích hoạt ngay lập tức sau khi thanh toán thành công.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                <span>Tôi có thể thay đổi gói dịch vụ sau khi đã đăng ký không?</span>
+                <i>▼</i>
+            </div>
+            <div class="faq-answer">
+                Có, bạn có thể nâng cấp hoặc hạ cấp gói dịch vụ bất cứ lúc nào. Phần chênh lệch phí sẽ được tính theo tỷ lệ thời gian sử dụng thực tế. Vui lòng liên hệ bộ phận hỗ trợ để được tư vấn chi tiết.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                <span>Phương thức thanh toán nào được chấp nhận?</span>
+                <i>▼</i>
+            </div>
+            <div class="faq-answer">
+                Chúng tôi chấp nhận thanh toán qua thẻ tín dụng/ghi nợ (Visa, Mastercard), chuyển khoản ngân hàng, ví điện tử (MoMo, ZaloPay, VNPay), và thanh toán tại văn phòng. Tất cả giao dịch đều được mã hóa và bảo mật tuyệt đối.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                <span>Tôi có thể hủy dịch vụ và được hoàn tiền không?</span>
+                <i>▼</i>
+            </div>
+            <div class="faq-answer">
+                Có, bạn có thể hủy dịch vụ bất cứ lúc nào trong vòng 30 ngày đầu tiên và được hoàn lại 100% tiền. Sau thời gian này, chúng tôi sẽ hoàn lại tiền theo tỷ lệ thời gian còn lại của gói dịch vụ (trừ phí xử lý 10%).
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                <span>Dữ liệu nhãn hiệu được cập nhật thường xuyên như thế nào?</span>
+                <i>▼</i>
+            </div>
+            <div class="faq-answer">
+                Gói Miễn phí: Cập nhật hàng tuần. Gói Basic: Cập nhật 3 lần/tuần. Gói Premium & Enterprise: Cập nhật hàng ngày. Chúng tôi đồng bộ trực tiếp với cơ sở dữ liệu quốc gia để đảm bảo thông tin luôn chính xác và mới nhất.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                <span>Có hỗ trợ dùng thử miễn phí không?</span>
+                <i>▼</i>
+            </div>
+            <div class="faq-answer">
+                Có, chúng tôi cung cấp gói Miễn phí với các tính năng cơ bản để bạn trải nghiệm dịch vụ. Ngoài ra, với các gói trả phí, bạn có thể dùng thử 7 ngày miễn phí không cần thanh toán trước. Nếu không hài lòng, bạn có thể hủy bất cứ lúc nào trong thời gian dùng thử.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleFaq(this)">
+                <span>Tôi có được hỗ trợ kỹ thuật không?</span>
+                <i>▼</i>
+            </div>
+            <div class="faq-answer">
+                Tất cả các gói dịch vụ đều được hỗ trợ 24/7 qua email và chat trực tuyến. Gói Premium và Enterprise có thêm hỗ trợ qua điện thoại và tư vấn chuyên sâu từ chuyên gia sở hữu trí tuệ. Thời gian phản hồi trung bình là dưới 2 giờ.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Package Detail Modal -->
+<!-- AI Voucher Suggestion Modal (đặt ngoài mọi modal khác) -->
+<div id="aiVoucherModal" class="package-modal">
+    <div class="package-modal-content">
+        <button class="modal-close" onclick="closeAIVoucherModal()">&times;</button>
+        <div class="modal-header">
+            <h2 class="modal-package-name" id="aiModalPackageName"></h2>
+            <p id="aiModalPackageDescription" style="color: #636e72; font-size: 16px;"></p>
+            <div class="modal-package-price" id="aiModalPackagePrice"></div>
+            <div style="color: #636e72; font-size: 14px;" id="aiModalPackagePeriod"></div>
+        </div>
+        <div class="modal-body">
+            <div class="modal-section">
+                <h3 class="modal-section-title">🤖 Nhận gợi ý voucher AI</h3>
+                <form id="aiVoucherForm" onsubmit="handleAIVoucherSuggest(event)">
+                    <div class="form-group">
+                        <label for="aiFullName">Họ và tên *</label>
+                        <input type="text" id="aiFullName" name="fullName" required placeholder="Nguyễn Văn A">
+                    </div>
+                    <div class="form-group">
+                        <label for="aiEmail">Email *</label>
+                        <input type="email" id="aiEmail" name="email" required placeholder="example@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="aiPhone">Số điện thoại *</label>
+                        <input type="tel" id="aiPhone" name="phone" required placeholder="0123456789">
+                    </div>
+                    <div class="form-group">
+                        <label for="aiCompany">Tên công ty / Tổ chức</label>
+                        <input type="text" id="aiCompany" name="company" placeholder="Công ty TNHH ABC">
+                    </div>
+                    <div class="form-group">
+                        <label for="aiBudget">Ngân sách dự kiến (VNĐ)</label>
+                        <input type="number" id="aiBudget" name="budget" placeholder="Nhập ngân sách của bạn">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeAIVoucherModal()">Hủy</button>
+                        <button type="submit" class="btn btn-primary">🤖 Gợi ý voucher</button>
+                        <button type="button" class="btn btn-outline-info" style="margin-left:8px" onclick="showVoucherList()">Chọn voucher khác</button>
+                    </div>
+                </form>
+                <div id="aiVoucherResult" style="margin-top:24px;display:none;"></div>
+                            <!-- Danh sách voucher code khác, chỉ hiển thị khi user bấm nút -->
+                            <div id="voucherListContainer" style="display:none;margin-top:20px;text-align:center;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Package Detail Modal -->
+<div id="packageModal" class="package-modal">
+    <div class="package-modal-content">
+        <button class="modal-close" onclick="closePackageModal()">&times;</button>
+        
+        <div class="modal-header">
+            <h2 class="modal-package-name" id="modalPackageName"></h2>
+            <p id="modalPackageDescription" style="color: #636e72; font-size: 16px;"></p>
+            <div class="modal-package-price" id="modalPackagePrice"></div>
+            <div style="color: #636e72; font-size: 14px;" id="modalPackagePeriod"></div>
+        </div>
+
+        <div class="modal-body">
+            <div class="modal-section">
+                <h3 class="modal-section-title">✨ Tính năng bao gồm</h3>
+                <ul class="modal-features-list" id="modalFeaturesList"></ul>
+            </div>
+
+            <div class="modal-section">
+                <h3 class="modal-section-title">💳 Thông tin đăng ký</h3>
+                <form class="purchase-form" id="purchaseForm" onsubmit="handlePurchase(event)">
+                    <div class="form-group">
+                        <label for="fullName">Họ và tên *</label>
+                        <input type="text" id="fullName" name="fullName" required placeholder="Nguyễn Văn A">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" required placeholder="example@email.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Số điện thoại *</label>
+                        <input type="tel" id="phone" name="phone" required placeholder="0123456789">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="company">Tên công ty / Tổ chức</label>
+                        <input type="text" id="company" name="company" placeholder="Công ty TNHH ABC">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paymentMethod">Phương thức thanh toán *</label>
+                        <select id="paymentMethod" name="paymentMethod" required>
+                            <option value="">Chọn phương thức thanh toán</option>
+                            <option value="credit-card">Thẻ tín dụng / Ghi nợ</option>
+                            <option value="bank-transfer">Chuyển khoản ngân hàng</option>
+                            <option value="momo">Ví MoMo</option>
+                            <option value="zalopay">Ví ZaloPay</option>
+                            <option value="vnpay">Ví VNPay</option>
+                        </select>
+                    </div>
+
+                    <div class="payment-summary">
+                        <div class="summary-row">
+                            <span>Gói dịch vụ:</span>
+                            <span id="summaryPackageName"></span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Thời hạn:</span>
+                            <span id="summaryDuration"></span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Tổng tiền:</span>
+                            <span id="summaryPrice"></span>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closePackageModal()">Hủy</button>
+                        <button type="submit" class="btn btn-primary">🛒 Xác nhận mua</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    // Khi thay đổi mã giảm giá, tự động kiểm tra và cập nhật số tiền
+    document.getElementById('voucherCode').addEventListener('input', function() {
+        checkVoucherCode();
+    });
+
+    async function checkVoucherCode() {
+        const code = document.getElementById('voucherCode').value.trim();
+        const priceSpan = document.getElementById('summaryPrice');
+        const resultDiv = document.getElementById('voucherCodeResult');
+        if (!code) {
+            // Nếu không có mã, reset lại giá
+            priceSpan.textContent = currentPackageData.price || '';
+            resultDiv.textContent = '';
+            return;
+        }
+        // Gọi API kiểm tra mã giảm giá (ví dụ: /api/voucherai/validate)
+        try {
+            const resp = await fetch('/api/voucherai/validate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    voucherCode: code,
+                    packageId: currentPackageData.id,
+                    price: parseInt((currentPackageData.price||'').replace(/[^\d]/g, '')) || 0
+                })
+            });
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data && data.valid) {
+                    priceSpan.textContent = (data.finalPrice || 0).toLocaleString('vi-VN') + ' VNĐ';
+                    resultDiv.textContent = data.message || 'Áp dụng thành công!';
+                    resultDiv.style.color = '#0984e3';
+                } else {
+                    priceSpan.textContent = currentPackageData.price || '';
+                    resultDiv.textContent = data && data.message ? data.message : 'Mã không hợp lệ hoặc không áp dụng.';
+                    resultDiv.style.color = '#d63031';
+                }
+            } else {
+                priceSpan.textContent = currentPackageData.price || '';
+                resultDiv.textContent = 'Không kiểm tra được mã.';
+                resultDiv.style.color = '#d63031';
+            }
+        } catch {
+            priceSpan.textContent = currentPackageData.price || '';
+            resultDiv.textContent = 'Lỗi khi kiểm tra mã.';
+            resultDiv.style.color = '#d63031';
+        }
+    }
+
+    // Dán mã giảm giá từ clipboard vào ô input và kiểm tra luôn
+    function pasteVoucherCode() {
+        navigator.clipboard.readText().then(text => {
+            document.getElementById('voucherCode').value = text;
+            checkVoucherCode();
+        });
+    }
+
+    // Hiển thị danh sách voucher code khác (giả lập, chỉ hiển thị, không ảnh hưởng logic AI)
+    function showVoucherList() {
+        const voucherList = [
+            { code: 'VOUCHER10', desc: 'Giảm 10% cho đơn từ 500K', type: 'Phần trăm', value: '10%' },
+            { code: 'VOUCHER50K', desc: 'Giảm 50.000đ cho đơn từ 300K', type: 'Tiền mặt', value: '50.000đ' },
+            { code: 'FREESHIP', desc: 'Miễn phí vận chuyển toàn quốc', type: 'Khác', value: '' }
+        ];
+        let html = '<div style="background:#f1f8ff;padding:18px 10px;border-radius:12px;max-width:400px;margin:0 auto;">';
+        html += '<div style="font-weight:600;font-size:18px;margin-bottom:10px;">Danh sách voucher khác</div>';
+        html += '<ul style="list-style:none;padding:0;margin:0;">';
+        voucherList.forEach(v => {
+            html += `<li style='margin-bottom:12px;padding:10px 0;border-bottom:1px solid #e0e0e0;'>
+                <span style='font-size:17px;color:#0984e3;font-weight:600;'>${v.code}</span> - <span style='color:#636e72;'>${v.desc}</span><br>
+                <span style='font-size:14px;color:#636e72;'>Loại: ${v.type}${v.value ? ' | Giá trị: ' + v.value : ''}</span><br>
+                <button onclick="navigator.clipboard.writeText('${v.code}');this.innerText='Đã copy!';setTimeout(()=>this.innerText='Copy mã',1200);" style='margin-top:4px;padding:4px 14px;border:none;border-radius:6px;background:#0984e3;color:#fff;font-size:14px;cursor:pointer;'>Copy mã</button>
+            </li>`;
+        });
+        html += '</ul>';
+        html += '<button onclick="hideVoucherList()" style="margin-top:10px;padding:6px 18px;border:none;border-radius:8px;background:#636e72;color:#fff;font-size:15px;cursor:pointer;">Đóng</button>';
+        html += '</div>';
+        document.getElementById('voucherListContainer').innerHTML = html;
+        document.getElementById('voucherListContainer').style.display = 'block';
+    }
+    function hideVoucherList() {
+        document.getElementById('voucherListContainer').style.display = 'none';
+    }
+
+    // Gọi train AI voucher và hiển thị kết quả rõ ràng trên giao diện
+    async function trainAIVoucher() {
+        const btn = document.getElementById('trainAIVoucherBtn');
+        const resultDiv = document.getElementById('trainAIVoucherResult');
+        btn.disabled = true;
+        btn.textContent = '⏳ Đang huấn luyện...';
+        resultDiv.textContent = '';
+        try {
+            const resp = await fetch('/api/voucherai/train', { method: 'POST' });
+            const data = await resp.json();
+            if (resp.ok && data.success) {
+                resultDiv.innerHTML = `<span style='color:#00b894;'>${data.message || 'Huấn luyện AI voucher thành công!'}</span>`;
+            } else {
+                resultDiv.innerHTML = `<span style='color:#d63031;'>${data.message || ('Lỗi: ' + resp.status + ' - ' + resp.statusText)}</span>`;
+            }
+        } catch (err) {
+            resultDiv.innerHTML = `<span style='color:#d63031;'>Lỗi: ${err.message}</span>`;
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '⚡ Huấn luyện lại AI voucher';
+        }
+    }
+
+    // AI Voucher Modal logic
+    let aiCurrentPackageData = {};
+    function openAIVoucherModal(packageId, packageName, description, price, period, durationDays) {
+        aiCurrentPackageData = { id: packageId, name: packageName, description, price, period, durationDays };
+        document.getElementById('aiModalPackageName').textContent = packageName;
+        document.getElementById('aiModalPackageDescription').textContent = description;
+        document.getElementById('aiModalPackagePrice').textContent = price == 0 ? 'Miễn phí' : price.toLocaleString('vi-VN') + ' VNĐ';
+        document.getElementById('aiModalPackagePeriod').textContent = period + (durationDays ? ` (${durationDays} ngày)` : '');
+        // Reset form & result
+        document.getElementById('aiVoucherForm').reset();
+        document.getElementById('aiVoucherResult').style.display = 'none';
+        document.getElementById('aiVoucherResult').innerHTML = '';
+        document.getElementById('aiVoucherModal').classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeAIVoucherModal() {
+        document.getElementById('aiVoucherModal').classList.remove('show');
+        document.body.style.overflow = 'auto';
+        document.getElementById('aiVoucherForm').reset();
+        document.getElementById('aiVoucherResult').style.display = 'none';
+        document.getElementById('aiVoucherResult').innerHTML = '';
+    }
+    async function handleAIVoucherSuggest(event) {
+        event.preventDefault();
+        const form = event.target;
+        const fullName = form.fullName.value;
+        const email = form.email.value;
+        const phone = form.phone.value;
+        const company = form.company.value;
+        const budget = form.budget.value;
+        // Hiển thị loading
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ Đang gợi ý...';
+        // Gọi API AI voucher
+        let resultDiv = document.getElementById('aiVoucherResult');
+        resultDiv.style.display = 'none';
+        resultDiv.innerHTML = '';
+        try {
+            // Chuẩn bị dữ liệu gửi cho AI (tùy backend, ví dụ: budget, packageId, ...)
+            const payload = {
+                PackageId: aiCurrentPackageData.id,
+                Budget: budget ? parseFloat(budget) : null,
+                FullName: fullName,
+                Email: email,
+                Phone: phone,
+                Company: company
+            };
+            const resp = await fetch('/api/voucherai/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data && data.voucherCode) {
+                    resultDiv.innerHTML = `
+<div style='background:linear-gradient(90deg,#e0f7fa,#fceabb);padding:28px 20px 20px 20px;border-radius:18px;box-shadow:0 2px 12px #d0e6f7;max-width:420px;margin:0 auto;text-align:center;'>
+    <div style='font-size:32px;margin-bottom:8px;'>🎁 <b style="color:#0984e3;letter-spacing:1px;">${data.voucherCode}</b></div>
+    <div style='font-size:16px;color:#636e72;margin-bottom:10px;'>${data.voucherDescription || 'Áp dụng cho đơn hàng đủ điều kiện.'}</div>
+    <div style='font-size:15px;color:#636e72;margin-bottom:10px;'>
+        <span>Loại giảm: <b style='color:#00b894;'>${Number(data.discountType) === 1 ? 'Tiền mặt' : 'Phần trăm'}</b></span> |
+                                price: aiCurrentPackageData.price == 0 ? 'Miễn phí' : (typeof aiCurrentPackageData.price === 'number' ? aiCurrentPackageData.price.toLocaleString('vi-VN') + ' VNĐ' : aiCurrentPackageData.price),
+                                period: aiCurrentPackageData.period + (aiCurrentPackageData.durationDays ? ` (${aiCurrentPackageData.durationDays} ngày)` : ''),
+                                description: aiCurrentPackageData.description,
+                                features: []
+                            };
+                            // Điền thông tin gói vào modal thanh toán
+                            document.getElementById('modalPackageName').textContent = currentPackageData.name || '';
+                            document.getElementById('modalPackageDescription').textContent = currentPackageData.description || '';
+                            document.getElementById('modalPackagePrice').textContent = currentPackageData.price || '';
+                            document.getElementById('modalPackagePeriod').textContent = currentPackageData.period || '';
+                            // Điền thông tin vào summary
+                            document.getElementById('summaryPackageName').textContent = currentPackageData.name || '';
+                            document.getElementById('summaryDuration').textContent = currentPackageData.period || 'Xem chi tiết';
+                            document.getElementById('summaryPrice').textContent = currentPackageData.price || '';
+                            // Hiển thị modal thanh toán
+                            document.getElementById('packageModal').classList.add('show');
+                            document.body.style.overflow = 'hidden';
+        
+        // Close all FAQs
+        document.querySelectorAll('.faq-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        
+        // Toggle current FAQ
+        if (!wasActive) {
+            faqItem.classList.add('active');
+        }
+    }
+
+    let currentPackageData = {};
+
+    async function selectPackage(packageId, packageName) {
+        // Tìm package data từ DOM
+
+    // Gọi API AI voucher
+    let resultDiv = document.getElementById('aiVoucherResult');
+    resultDiv.style.display = 'none';
+    resultDiv.innerHTML = '';
+    try {
+        // Chuẩn bị dữ liệu gửi cho AI (tùy backend, ví dụ: budget, packageId, ...)
+        const payload = {
+            PackageId: aiCurrentPackageData.id,
+            Budget: budget ? parseFloat(budget) : null,
+            FullName: fullName,
+            Email: email,
+            Phone: phone,
+            Company: company
+        };
+        const resp = await fetch('/api/voucherai/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (resp.ok) {
+            const data = await resp.json();
+            if (data && data.voucherCode) {
+                resultDiv.innerHTML = `
+        const packageCard = event.target.closest('.pricing-card');
+        const priceText = packageCard.querySelector('.price-amount').textContent.trim();
+        const periodText = packageCard.querySelector('.price-period')?.textContent.trim() || '';
+        const descText = packageCard.querySelector('.pricing-description').textContent.trim();
+        const features = Array.from(packageCard.querySelectorAll('.pricing-features li')).map(li => ({
+            text: li.textContent.trim(),
+            included: !li.classList.contains('disabled')
+        }));
+
+        // Lưu dữ liệu package hiện tại
+        currentPackageData = {
+            id: packageId,
+            name: packageName,
+            price: priceText,
+            period: periodText,
+            description: descText,
+            features: features
+            } else if (data && data.message) {
+                resultDiv.innerHTML = `<div style='color:#d63031;'>${data.message}</div>`;
+            } else {
+                resultDiv.innerHTML = `<div style='color:#d63031;'>Không nhận được gợi ý voucher phù hợp.</div>`;
+            }
+        } else {
+            resultDiv.innerHTML = `<div style='color:#d63031;'>Lỗi: ${resp.status} - ${resp.statusText}</div>`;
+        }
+    } catch (err) {
+        resultDiv.innerHTML = `<div style='color:#d63031;'>Lỗi: ${err.message}</div>`;
+    } finally {
+        resultDiv.style.display = 'block';
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+    }
+}
+
+// Đưa hàm payWithVoucher ra phạm vi global
+function payWithVoucher(voucherCode) {
+    // Đóng modal AI voucher
+    closeAIVoucherModal();
+    // Luôn mở modal thanh toán với dữ liệu từ aiCurrentPackageData
+    if (aiCurrentPackageData && aiCurrentPackageData.id) {
+        // Gán cho currentPackageData để các logic khác hoạt động đúng
+        currentPackageData = {
+            id: aiCurrentPackageData.id,
+            name: aiCurrentPackageData.name,
+            price: aiCurrentPackageData.price == 0 ? 'Miễn phí' : (typeof aiCurrentPackageData.price === 'number' ? aiCurrentPackageData.price.toLocaleString('vi-VN') + ' VNĐ' : aiCurrentPackageData.price),
+            period: aiCurrentPackageData.period + (aiCurrentPackageData.durationDays ? ` (${aiCurrentPackageData.durationDays} ngày)` : ''),
+            description: aiCurrentPackageData.description,
+            features: []
+        };
+        // Điền thông tin gói vào modal thanh toán
+        document.getElementById('modalPackageName').textContent = currentPackageData.name || '';
+        document.getElementById('modalPackageDescription').textContent = currentPackageData.description || '';
+        document.getElementById('modalPackagePrice').textContent = currentPackageData.price || '';
+        document.getElementById('modalPackagePeriod').textContent = currentPackageData.period || '';
+        // Điền thông tin vào summary
+        document.getElementById('summaryPackageName').textContent = currentPackageData.name || '';
+        document.getElementById('summaryDuration').textContent = currentPackageData.period || 'Xem chi tiết';
+        document.getElementById('summaryPrice').textContent = currentPackageData.price || '';
+        // Hiển thị modal thanh toán
+        document.getElementById('packageModal').classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+}
+        };
+
+        // Điền thông tin vào modal
+        document.getElementById('modalPackageName').textContent = packageName;
+        document.getElementById('modalPackageDescription').textContent = descText;
+        document.getElementById('modalPackagePrice').textContent = priceText;
+        document.getElementById('modalPackagePeriod').textContent = periodText;
+
+        // Hiển thị danh sách tính năng
+        const featuresList = document.getElementById('modalFeaturesList');
+        featuresList.innerHTML = features.map(f => 
+            `<li class="${f.included ? '' : 'disabled'}">${f.text}</li>`
+        ).join('');
+
+        // Điền thông tin vào summary
+        document.getElementById('summaryPackageName').textContent = packageName;
+        document.getElementById('summaryDuration').textContent = periodText || 'Xem chi tiết';
+        document.getElementById('summaryPrice').textContent = priceText;
+
+        // Thử auto-fill thông tin user đang đăng nhập
+        try {
+            const resp = await fetch('/Payment/Profile');
+            if (resp.ok) {
+                const profile = await resp.json();
+                if (profile?.success) {
+                    document.getElementById('fullName').value = profile.fullName || '';
+                    document.getElementById('email').value = profile.email || '';
+                    document.getElementById('phone').value = profile.phone || '';
+                    document.getElementById('company').value = profile.company || '';
+                }
+            }
+        } catch (err) {
+            // ignore auto-fill errors
+        }
+
+        // Hiển thị modal
+        document.getElementById('packageModal').classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closePackageModal() {
+        document.getElementById('packageModal').classList.remove('show');
+        document.body.style.overflow = 'auto';
+        // Reset form
+        document.getElementById('purchaseForm').reset();
+    }
+
+    function handlePurchase(event) {
+        event.preventDefault();
+        
+        const formData = new FormData(event.target);
+        const paymentMethod = formData.get('paymentMethod');
+        
+        const data = {
+            packageId: currentPackageData.id,
+            packageName: currentPackageData.name,
+            fullName: formData.get('fullName'),
+            email: formData.get('email'),
+            phone: formData.get('phone'),
+            company: formData.get('company'),
+            paymentMethod: paymentMethod,
+            amount: parseFloat(currentPackageData.price.replace(/[^\d]/g, ''))
+        };
+
+        // Hiển thị loading
+        const submitBtn = event.target.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ Đang xử lý...';
+
+        // Gửi dữ liệu đến server
+        fetch('/Payment/Checkout', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                if (result.redirectToVNPay && result.paymentUrl) {
+                    // Chuyển hướng đến VNPay
+                    window.location.href = result.paymentUrl;
+                } else {
+                    // Hiển thị thông báo thành công
+                    alert(`Đăng ký thành công!\n\nGói: ${data.packageName}\nHọ tên: ${data.fullName}\nEmail: ${data.email}\n\nChúng tôi sẽ liên hệ với bạn trong thời gian sớm nhất!`);
+                    closePackageModal();
+                }
+            } else {
+                alert(`Lỗi: ${result.message}`);
+            }
+        })
+        .catch(error => {
+            alert(`Lỗi: ${error.message}`);
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+        });
+    }
+
+    // Đóng modal khi click bên ngoài
+    document.getElementById('packageModal')?.addEventListener('click', function(e) {
+        if (e.target === this) {
+            closePackageModal();
+        }
+    });
+
+    // Đóng modal với phím ESC
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closePackageModal();
+        }
+    });
+</script>
+
+</body>
+</html>

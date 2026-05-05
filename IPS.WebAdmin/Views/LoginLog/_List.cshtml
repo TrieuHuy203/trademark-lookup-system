@@ -1,0 +1,126 @@
+@using IPS.DomainEntities.Common
+@model PagedResult<IPS.WebAdmin.Models.LoginLogListItem>
+
+<style>
+    .log-table thead th {
+        background: #f8fafc;
+        color: #1f2d3d;
+        font-weight: 600;
+        border-bottom: 1px solid #e6e9ef;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+    .monospace { font-family: monospace; }
+    .small-muted { font-size: .85rem; color: #6c757d; }
+    .table-fixed { table-layout: fixed; width: 100%; }
+    .table-fixed th, .table-fixed td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .table-fixed th.id-col, .table-fixed td.id-col { width: 80px; text-align: center; }
+    .table-fixed th.time-col, .table-fixed td.time-col { width: 170px; }
+    .table-fixed th.ip-col, .table-fixed td.ip-col { width: 140px; }
+    .table-fixed th.src-col, .table-fixed td.src-col { width: 120px; }
+    .table-fixed th.device-col, .table-fixed td.device-col { width: 120px; }
+    .truncate-cell { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+</style>
+
+@if (Model == null || !Model.Data.Any())
+{
+    <div class="text-center py-4 text-muted">Không có log đăng nhập</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0 log-table table-fixed">
+            <colgroup>
+                <col style="width:80px" />
+                <col style="width:120px" />
+                <col />
+                <col style="width:140px" />
+                <col style="width:120px" />
+                <col style="width:120px" />
+                <col style="width:170px" />
+                <col style="width:110px" />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="id-col">#</th>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th class="ip-col">IP</th>
+                    <th class="src-col">Nguồn</th>
+                    <th class="device-col">Thiết bị</th>
+                    <th class="time-col">Thời gian</th>
+                    <th class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Data)
+                {
+                    <tr>
+                        <td class="text-muted id-col">
+                            <a asp-action="Detail" asp-route-id="@item.Id" class="fw-semibold text-decoration-none">@item.Id</a>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@item.UserId</div>
+                            @if (!string.IsNullOrWhiteSpace(item.FullName))
+                            {
+                                <div class="small-muted">@item.FullName</div>
+                            }
+                        </td>
+                        <td class="truncate-cell">@item.Email</td>
+                        <td class="monospace">@item.Ip</td>
+                        <td>
+                            @switch (item.Source)
+                            {
+                                case 0:
+                                    <span class="badge bg-label-primary">Web</span>
+                                    break;
+                                case 1:
+                                    <span class="badge bg-label-success">Mobile</span>
+                                    break;
+                                case 2:
+                                    <span class="badge bg-label-info">API</span>
+                                    break;
+                                default:
+                                    <span class="badge bg-label-secondary">Khác</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            @switch (item.DeviceType)
+                            {
+                                case 0:
+                                    <span class="badge bg-label-secondary">Desktop</span>
+                                    break;
+                                case 1:
+                                    <span class="badge bg-label-success">Mobile</span>
+                                    break;
+                                case 2:
+                                    <span class="badge bg-label-warning">Tablet</span>
+                                    break;
+                                default:
+                                    <span class="badge bg-label-secondary">Khác</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@item.TimeCreated.ToString("dd/MM/yyyy HH:mm:ss")</div>
+                            @if (!string.IsNullOrWhiteSpace(item.BrowserUniqueId))
+                            {
+                                <div class="small-muted">Browser: @item.BrowserUniqueId</div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.IpCountry))
+                            {
+                                <div class="small-muted">Country: @item.IpCountry</div>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="Detail" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Chi tiết</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @Html.Pager(Model)
+}

@@ -1,0 +1,454 @@
+@{
+    Layout = "CustomLayout/_Search_HorizontalForm";
+    // Layout = "CustomLayout/_Search_VerticalForm";
+    ViewData["Title"] = "Danh sách đăng ký gói dịch vụ";
+    ViewData["PageHeader"] = "Quản lý đăng ký gói dịch vụ";
+    ViewData["BreadcrumbName"] = "Danh sách đăng ký gói dịch vụ";
+}
+
+@section SearchForm
+{
+    <!-- Card Form Tìm Kiếm -->
+    <div class="row mb-2">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">
+                        <i class="feather icon-search text-primary"></i>
+                        Tìm kiếm đăng ký gói dịch vụ
+                    </h4>
+                    <div class="heading-elements">
+                        <ul class="list-inline mb-0">
+                            <li>
+                                <a data-action="collapse" title="Thu gọn">
+                                    <i class="feather icon-chevron-down"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-content collapse show">
+                    <div class="card-body pt-0">
+                        <form id="searchForm" action="@Url.Action("Search", "UserSubscription")" method="GET">
+                            <!-- Thêm hidden field cho pageIndex -->
+                            <input type="hidden" id="pageIndex" name="PageIndex" value="1" />
+
+                            <div class="row">
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="Id">Mã đăng ký</label>
+                                        <input type="number" id="Id" name="Id" class="form-control" placeholder="Nhập mã đăng ký" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="UserId">Mã người dùng</label>
+                                        <input type="number" id="UserId" name="UserId" class="form-control" placeholder="Nhập mã người dùng" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="Type">Loại gói dịch vụ</label>
+                                        <select id="Type" name="Type" class="form-select">
+                                            <option value="">Tất cả</option>
+                                            @for (byte i = 1; i <= 5; i++)
+                                            {
+                                                <option value="@i">@(GetSubscriptionTypeName(i))</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="PackageId">Mã gói dịch vụ</label>
+                                        <input type="number" id="PackageId" name="PackageId" class="form-control" placeholder="Nhập mã gói dịch vụ" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="Status">Trạng thái</label>
+                                        <select id="Status" name="Status" class="form-select">
+                                            <option value="">Tất cả</option>
+                                            @for (byte i = 1; i <= 5; i++)
+                                            {
+                                                <option value="@i">@(GetSubscriptionStatusName(i))</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="StartDateFrom">Ngày bắt đầu từ</label>
+                                        <input type="date" id="StartDateFrom" name="StartDateFrom" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="StartDateTo">Ngày bắt đầu đến</label>
+                                        <input type="date" id="StartDateTo" name="StartDateTo" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="EndDateFrom">Ngày kết thúc từ</label>
+                                        <input type="date" id="EndDateFrom" name="EndDateFrom" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="EndDateTo">Ngày kết thúc đến</label>
+                                        <input type="date" id="EndDateTo" name="EndDateTo" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 text-right">
+                                    <button type="submit" class="btn btn-primary me-4 waves-effect waves-light">
+                                        <i class="feather icon-search"></i> Tìm kiếm
+                                    </button>
+                                    <button type="button" id="resetBtn" class="btn btn-label-secondary waves-effect">
+                                        <i class="feather icon-refresh-cw"></i> Đặt lại
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@functions {
+    // Hàm chuyển đổi mã loại đăng ký thành tên hiển thị
+    string GetSubscriptionTypeName(byte type)
+    {
+        switch (type)
+        {
+            case 1:
+                return "Gói thường";
+            case 2:
+                return "Gói cao cấp";
+            case 3:
+                return "Gói doanh nghiệp";
+            case 4:
+                return "Gói trải nghiệm";
+            case 5:
+                return "Gói đặc biệt";
+            default:
+                return "Chưa xác định";
+        }
+    }
+
+    // Hàm chuyển đổi mã trạng thái thành tên hiển thị
+    string GetSubscriptionStatusName(byte status)
+    {
+        switch (status)
+        {
+            case 1:
+                return "Đã tạo";
+            case 2:
+                return "Đã thanh toán";
+            case 3:
+                return "Đang hoạt động";
+            case 4:
+                return "Đã hết hạn";
+            case 5:
+                return "Đã hủy";
+            default:
+                return "Chưa xác định";
+        }
+    }
+}
+
+@*body ở đây*@
+<!-- [cursor]: Modal dialog hiển thị thông tin chi tiết -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Chi tiết thông tin đăng ký gói người dùng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="detailModalContent">
+                @* <div class="d-flex justify-content-center" id="loadingIndicator">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Đang tải...</span>
+                    </div>
+                </div> *@
+                <!-- [cursor]: Thêm các phần hiển thị dữ liệu động -->
+                <div id="subscriptionDetailContent" style="display: none;">
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>ID Đăng ký</strong></label>
+                                        <div class="col-md-8" id="subscription-id"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>ID Người dùng</strong></label>
+                                        <div class="col-md-8" id="subscription-userId"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>ID Gói dịch vụ</strong></label>
+                                        <div class="col-md-8" id="subscription-packageId"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Loại gói</strong></label>
+                                        <div class="col-md-8" id="subscription-type"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Số lượng người dùng</strong></label>
+                                        <div class="col-md-8" id="subscription-numberOfSharedUsers"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Ngày tạo</strong></label>
+                                        <div class="col-md-8" id="subscription-timeCreated"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Ngày kích hoạt</strong></label>
+                                        <div class="col-md-8" id="subscription-timeActived"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Trạng thái</strong></label>
+                                        <div class="col-md-8" id="subscription-status"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Ngày bắt đầu</strong></label>
+                                        <div class="col-md-8" id="subscription-startDate"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Ngày kết thúc</strong></label>
+                                        <div class="col-md-8" id="subscription-endDate"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Ngày thanh toán</strong></label>
+                                        <div class="col-md-8" id="subscription-timePayment"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Ngày hủy</strong></label>
+                                        <div class="col-md-8" id="subscription-timeCancelled"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr />
+                            <h5 class="mt-3 mb-2">Thông tin thanh toán</h5>
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Số tiền gốc</strong></label>
+                                        <div class="col-md-8" id="subscription-totalAmountOriginal"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Giảm giá</strong></label>
+                                        <div class="col-md-8" id="subscription-discountAmount"></div>
+                                    </div>
+                                    <div id="voucher-info" style="display: none;">
+                                        <div class="form-group row mb-4">
+                                            <label class="col-md-4"><strong>Mã voucher</strong></label>
+                                            <div class="col-md-8" id="subscription-voucherCodeId"></div>
+                                        </div>
+                                        <div class="form-group row mb-4">
+                                            <label class="col-md-4"><strong>Giảm giá từ voucher</strong></label>
+                                            <div class="col-md-8" id="subscription-voucherDiscountAmount"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Tổng tiền thanh toán</strong></label>
+                                        <div class="col-md-8" id="subscription-totalAmount"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Mã tham chiếu thanh toán</strong></label>
+                                        <div class="col-md-8" id="subscription-paymentRefId"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Lịch sử hoạt động -->
+                            <div id="history-logs-section" style="display: none;">
+                                <hr />
+                                <h5 class="mt-3 mb-2">Lịch sử hoạt động</h5>
+                                <div class="row mb-4">
+                                    <div class="col-12">
+                                        <pre class="pre-scrollable" id="subscription-historyLogs"></pre>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Thông tin người dùng -->
+                            <div id="user-info-section" style="display: none;">
+                                <hr />
+                                <h5 class="mt-3 mb-2">Thông tin người dùng</h5>
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <div class="form-group row mb-4">
+                                            <label class="col-md-4"><strong>Họ</strong></label>
+                                            <div class="col-md-8" id="user-lastName"></div>
+                                        </div>
+                                        <div class="form-group row mb-4">
+                                            <label class="col-md-4"><strong>Tên</strong></label>
+                                            <div class="col-md-8" id="user-firstName"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group row mb-4">
+                                            <label class="col-md-4"><strong>Email</strong></label>
+                                            <div class="col-md-8" id="user-email"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- [cursor]: Script xử lý tải thông tin chi tiết và render vào modal -->
+<script>
+    // [cursor]: Hàm định dạng ngày giờ
+    function formatDateTime(dateStr) {
+        if (!dateStr) return "Chưa có";
+        
+        const date = new Date(dateStr);
+        if (isNaN(date.getTime())) return "Không hợp lệ";
+        
+        return date.toLocaleString('vi-VN', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+    }
+    
+    // [cursor]: Hàm định dạng tiền tệ
+    function formatCurrency(amount) {
+        if (amount == null) return "0 VNĐ";
+        return new Intl.NumberFormat('vi-VN').format(amount) + " VNĐ";
+    }
+    
+    // [cursor]: Hàm lấy tên loại gói dịch vụ
+    function getSubscriptionTypeName(type) {
+        switch (type) {
+            case 1: return "Gói thường";
+            case 2: return "Gói cao cấp";
+            case 3: return "Gói doanh nghiệp";
+            case 4: return "Gói trải nghiệm";
+            case 5: return "Gói đặc biệt";
+            default: return "Chưa xác định";
+        }
+    }
+    
+    // [cursor]: Hàm lấy tên trạng thái
+    function getSubscriptionStatusName(status) {
+        switch (status) {
+            case 1: return "Đã tạo";
+            case 2: return "Đã thanh toán";
+            case 3: return "Đang hoạt động";
+            case 4: return "Đã hết hạn";
+            case 5: return "Đã hủy";
+            default: return "Chưa xác định";
+        }
+    }
+    
+    // [cursor]: Hàm lấy class badge cho trạng thái
+    function getStatusBadgeClass(status) {
+        switch (status) {
+            case 1: return "bg-label-primary";
+            case 2: return "bg-label-success";
+            case 3: return "bg-label-info";
+            case 4: return "bg-label-warning";
+            case 5: return "bg-label-danger";
+            default: return "bg-label-secondary";
+        }
+    }
+    
+    // [cursor]: Hàm gọi AJAX để lấy thông tin chi tiết dạng JSON và render vào modal
+    function loadSubscriptionDetails(id) {
+        // Hiển thị loading
+        //$('#loadingIndicator').show();
+        $('#subscriptionDetailContent').hide();
+        
+        $.ajax({
+            url: '@Url.Action("GetDetails", "UserSubscription")/' + id,
+            type: 'GET',
+            dataType: 'json',
+            success: function (data) {
+                // Ẩn loading và hiển thị nội dung
+                $('#loadingIndicator').hide();
+                $('#subscriptionDetailContent').show();
+                
+                // Render thông tin cơ bản
+                $('#subscription-id').text(data.id);
+                $('#subscription-userId').text(data.userId + (data.user ? (' - ' + data.user.email) : ' - Không có thông tin'));
+                $('#subscription-packageId').text(data.packageId);
+                $('#subscription-type').text(data.typeName);
+                $('#subscription-numberOfSharedUsers').text(data.numberOfSharedUsers);
+                $('#subscription-timeCreated').text(formatDateTime(data.timeCreated));
+                $('#subscription-timeActived').text(data.timeActived ? formatDateTime(data.timeActived) : "Chưa kích hoạt");
+                
+                // Render trạng thái với badge
+                $('#subscription-status').html(`<span class="badge ${data.statusBadgeClass}">${data.statusName}</span>`);
+                
+                // Render thông tin thời gian
+                $('#subscription-startDate').text(data.startDate ? formatDateTime(data.startDate) : "Chưa có");
+                $('#subscription-endDate').text(data.endDate ? formatDateTime(data.endDate) : "Chưa có");
+                $('#subscription-timePayment').text(data.timePayment ? formatDateTime(data.timePayment) : "Chưa thanh toán");
+                $('#subscription-timeCancelled').text(data.timeCancelled ? formatDateTime(data.timeCancelled) : "Chưa hủy");
+                
+                // Render thông tin thanh toán
+                $('#subscription-totalAmountOriginal').text(formatCurrency(data.totalAmountOriginal));
+                $('#subscription-discountAmount').text(formatCurrency(data.discountAmount));
+                $('#subscription-totalAmount').text(formatCurrency(data.totalAmount));
+                $('#subscription-paymentRefId').text(data.paymentRefId || "Không có");
+                
+                // Render thông tin voucher nếu có
+                if (data.voucherCodeId) {
+                    $('#subscription-voucherCodeId').text(data.voucherCodeId);
+                    $('#subscription-voucherDiscountAmount').text(formatCurrency(data.voucherDiscountAmount));
+                    $('#voucher-info').show();
+                } else {
+                    $('#voucher-info').hide();
+                }
+                
+                // Render lịch sử hoạt động nếu có
+                if (data.historyLogs) {
+                    $('#subscription-historyLogs').text(data.historyLogs);
+                    $('#history-logs-section').show();
+                } else {
+                    $('#history-logs-section').hide();
+                }
+                
+                // Render thông tin người dùng nếu có
+                if (data.user) {
+                    $('#user-lastName').text(data.user.lastName);
+                    $('#user-firstName').text(data.user.firstName);
+                    $('#user-email').text(data.user.email);
+                    $('#user-info-section').show();
+                } else {
+                    $('#user-info-section').hide();
+                }
+            },
+            error: function () {
+                $('#loadingIndicator').hide();
+                $('#detailModalContent').html('<div class="alert alert-danger">Có lỗi xảy ra khi tải dữ liệu. Vui lòng thử lại sau.</div>');
+            }
+        });
+    }
+</script>

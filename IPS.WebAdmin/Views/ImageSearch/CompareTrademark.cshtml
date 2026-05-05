@@ -1,0 +1,247 @@
+@{
+    Layout = null;
+    var debugInfo = ViewBag.DebugInfo as IEnumerable<dynamic>;
+}
+<!-- Bootstrap 5 CDN for modern UI -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<style>
+    .custom-gradient {
+        background: linear-gradient(135deg,#667eea,#764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    /* Loại bỏ gạch chân cho text trong navbar */
+    .navbar .nav-link, .navbar-nav .nav-link, .navbar .navbar-brand,
+    .navbar .nav-link:active, .navbar .nav-link:focus, .navbar .nav-link:hover,
+    .navbar-nav .nav-link:active, .navbar-nav .nav-link:focus, .navbar-nav .nav-link:hover,
+    .navbar .navbar-brand:active, .navbar .navbar-brand:focus, .navbar .navbar-brand:hover {
+        text-decoration: none !important;
+        box-shadow: none !important;
+        border-bottom: none !important;
+    }
+    /* Ẩn hoàn toàn thanh navbar và menu ngang trên trang này */
+    .layout-navbar, .navbar, .navbar.navbar-expand-xl, .navbar.navbar-expand-lg, .navbar.navbar-expand,
+    .navbar-nav-top, .navbar-nav, .nav.navbar-nav, .nav.navbar-nav-top, .nav.navbar-nav-horizontal, .navbar-horizontal, .navbar-menu, .navbar-main, .navbar-header, .navbar-fixed-top, .navbar-sticky, .navbar-top, .navbar-menu-wrapper, .navbar-wrapper, .navbar-container, .navbar-row, .navbar-content, .navbar-section, .navbar-bar, .navbar-bar-top, .navbar-bar-main, .navbar-bar-header, .navbar-bar-menu, .navbar-bar-content, .navbar-bar-section, .navbar-bar-wrapper, .navbar-bar-container, .navbar-bar-row, .navbar-bar-horizontal, .navbar-bar-sticky, .navbar-bar-fixed-top, .navbar-bar-top, .navbar-bar-main, .navbar-bar-header, .navbar-bar-menu, .navbar-bar-content, .navbar-bar-section, .navbar-bar-wrapper, .navbar-bar-container, .navbar-bar-row, .navbar-bar-horizontal, .navbar-bar-sticky, .navbar-bar-fixed-top {
+        display: none !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        max-height: 0 !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        position: absolute !important;
+        z-index: -1 !important;
+    }
+    .card-upload {
+        max-width: 600px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 32px 24px;
+        border-radius: 18px;
+        box-shadow: 0 4px 24px rgba(102,126,234,0.10);
+    }
+    .btn-gradient {
+        background: linear-gradient(135deg,#667eea,#764ba2);
+        color: white;
+        font-weight: 700;
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(102,126,234,0.2);
+        transition: background 0.2s;
+    }
+    .btn-gradient:hover {
+        background: linear-gradient(135deg,#764ba2,#667eea);
+    }
+    .form-label {
+        font-weight: 600;
+    }
+    .preview-img {
+        max-width: 180px;
+        max-height: 180px;
+        border-radius: 12px;
+        border: 2px solid #e8ecf1;
+        margin-top: 8px;
+    }
+    .usage-guide {
+        background: #f8f9fb;
+        border-left: 5px solid #667eea;
+        border-radius: 10px;
+        padding: 18px 20px;
+        margin: 0 auto 24px auto;
+        max-width: 600px;
+        font-size: 15px;
+        color: #444;
+    }
+    @@media (max-width: 600px) {
+        .card-upload { padding: 18px 6px; }
+        .usage-guide { padding: 12px 8px; }
+    }
+</style>
+@if (debugInfo != null && debugInfo.Any())
+{
+    <div class="container my-4">
+    <h4 class="text-danger fw-bold mb-3">Thông tin kiểm tra hệ thống</h4>
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm align-middle bg-white rounded-3 shadow-sm small">
+                <thead class="table-light">
+                    <tr>
+                            <th>Số đơn</th>
+                            <th>Khoảng cách</th>
+                            <th>ORB tốt</th>
+                            <th>Tổng ORB</th>
+                            <th>Điểm đặc trưng 1</th>
+                            <th>Điểm đặc trưng 2</th>
+                            <th>Lỗi</th>
+                            <th>Ghi chú kiểm tra</th>
+                            <th>Ảnh</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var d in debugInfo)
+                {
+                    <tr>
+                        <td>@d.SoDon</td>
+                        <td>@d.distance</td>
+                        <td>@d.orb_good_matches</td>
+                        <td>@d.orb_total_matches</td>
+                        <td>@d.keypoints1</td>
+                        <td>@d.keypoints2</td>
+                        <td class="text-danger">@d.error</td>
+                        <td class="text-secondary">@d.debug_note</td>
+                        <td>
+                            @if (d.MauNhanUrl != null && !string.IsNullOrEmpty(d.MauNhanUrl.ToString()))
+                            {
+                                <img src="@d.MauNhanUrl" style="width:40px;height:40px;object-fit:contain;border-radius:4px;border:1px solid #eee;" />
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+@model IEnumerable<dynamic>
+@{
+    ViewBag.Title = "So sánh nhãn hiệu bằng hình ảnh";
+}
+<div class="container py-3">
+    <h2 class="text-center fw-bold display-6 mb-2 custom-gradient">So sánh nhãn hiệu bằng hình ảnh</h2>
+    <div class="text-center text-secondary mb-3 fs-5">Tải lên ảnh nhãn hiệu để kiểm tra mức độ tương đồng với các nhãn hiệu đã có trong hệ thống.<br/>Hệ thống sử dụng cả hai phương pháp: <b>pHash</b> (so sánh tổng thể) và <b>ORB</b> (so sánh chi tiết điểm đặc trưng).</div>
+    <!-- Hướng dẫn sử dụng -->
+    <div class="usage-guide mb-4">
+        <b>Hướng dẫn sử dụng:</b>
+        <ul class="mb-1 mt-2">
+            <li>Chọn ảnh nhãn hiệu (định dạng JPG, PNG, tối đa 2MB).</li>
+            <li>Bấm <b>So sánh</b> để hệ thống kiểm tra.</li>
+            <li>Kết quả sẽ hiển thị ngay bên dưới, gồm các mẫu gần nhất và mức độ tương đồng.</li>
+            <li>Ảnh chỉ dùng để so sánh, không lưu trữ trên hệ thống.</li>
+        </ul>
+    </div>
+    <form asp-action="CompareTrademark" method="post" enctype="multipart/form-data" class="card-upload mb-3">
+        <div class="mb-3 text-center">
+            <label for="fileInput" class="form-label">Chọn ảnh nhãn hiệu:</label>
+            <input type="file" name="file" id="fileInput" accept="image/*" required class="form-control" style="max-width:350px;margin:0 auto;" />
+            <div id="preview"></div>
+            <span id="fileName" class="ms-2 text-primary fw-bold"></span>
+        </div>
+        <div class="d-grid gap-2 col-6 mx-auto">
+            <button type="submit" class="btn btn-gradient btn-lg mt-2">So sánh</button>
+        </div>
+        <div class="mt-3 text-center text-muted small">Ảnh tải lên sẽ chỉ dùng để so sánh, không lưu trữ trên hệ thống.</div>
+    </form>
+</div>
+<script>
+    const fileInput = document.getElementById('fileInput');
+    const fileName = document.getElementById('fileName');
+    const preview = document.getElementById('preview');
+    fileInput.addEventListener('change', function() {
+        if (fileInput.files.length > 0) {
+            fileName.textContent = fileInput.files[0].name;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.innerHTML = `<img src='${e.target.result}' class='preview-img' />`;
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        } else {
+            fileName.textContent = '';
+            preview.innerHTML = '';
+        }
+    });
+</script>
+@if (ViewBag.Error != null)
+{
+    <div style="color:red;font-weight:600;text-align:center;margin-top:24px;">@ViewBag.Error</div>
+}
+@if (ViewBag.Warning != null)
+{
+    <div style="color:#e67e22;font-weight:600;text-align:center;margin-top:24px;">@ViewBag.Warning</div>
+}
+@if (ViewBag.ConfirmedBrand != null)
+{
+    var confirmed = ViewBag.ConfirmedBrand;
+    <div style="max-width:700px;margin:32px auto 24px auto;padding:24px 18px;background:#f8f9fb;border-radius:18px;box-shadow:0 2px 12px rgba(102,126,234,0.07);">
+        <div style="font-size:20px;font-weight:700;color:#27ae60;margin-bottom:8px;">Đã xác nhận nhãn hiệu phù hợp!</div>
+        <div style="display:flex;align-items:center;gap:32px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:180px;text-align:center;">
+                <div style="font-size:15px;color:#888;margin-bottom:8px;">Ảnh trong hệ thống</div>
+                @if (confirmed.MauNhanUrl != null && !string.IsNullOrEmpty(confirmed.MauNhanUrl.ToString()))
+                {
+                    <img src="@confirmed.MauNhanUrl" alt="Ảnh nhãn hiệu" style="width:150px;height:150px;object-fit:contain;border-radius:12px;border:2px solid #e8ecf1;background:#fff;box-shadow:0 2px 8px #eee;" />
+                }
+                else
+                {
+                    <span style="color:gray">Không có ảnh</span>
+                }
+            </div>
+            <div style="flex:2;min-width:200px;">
+                <div style="font-size:16px;font-weight:700;color:#667eea;margin-bottom:2px;">Số đơn: @confirmed.SoDon</div>
+                <div style="font-size:13px;color:#888;margin-bottom:2px;">pHash: <span style="font-family:monospace;">@confirmed.phash</span></div>
+                <div style="font-size:13px;color:#888;">Khoảng cách: <b>@confirmed.distance</b></div>
+                <div style="font-size:13px;color:#888;">ORB good matches: <b>@confirmed.orb_good_matches</b></div>
+            </div>
+        </div>
+    </div>
+}
+@if (Model != null && Model.Any())
+{
+    <div style="max-width:900px;margin:32px auto 24px auto;">
+        <h4 style="color:#764ba2;font-weight:800;margin-bottom:18px;letter-spacing:1px;">Các mẫu gần nhất</h4>
+        <div style="display:flex;flex-direction:column;gap:22px;">
+        @foreach (var item in Model)
+        {
+            var badgeColor = item.distance == 0 ? "#27ae60" : (item.distance <= 10 ? "#f1c40f" : "#e74c3c");
+            var orbColor = item.orb_good_matches >= 15 ? "#27ae60" : (item.orb_good_matches >= 8 ? "#f1c40f" : "#e74c3c");
+            var icon = item.distance == 0 ? "<i class='fa-solid fa-circle-check' style='color:#27ae60;'></i>" : (item.distance <= 10 ? "<i class='fa-solid fa-circle-exclamation' style='color:#f1c40f;'></i>" : "<i class='fa-solid fa-circle-xmark' style='color:#e74c3c;'></i>");
+            <div style="display:flex;align-items:center;gap:20px;background:#fff;border-radius:18px;box-shadow:0 4px 18px rgba(102,126,234,0.10);padding:20px 24px;transition:box-shadow 0.2s;flex-wrap:wrap;">
+                <div style="font-size:2.1rem;min-width:36px;text-align:center;" class="me-2">@Html.Raw(icon)</div>
+                <div style="width:80px;height:80px;display:flex;align-items:center;justify-content:center;background:#f8f9fb;border-radius:12px;border:1.5px solid #e8ecf1;overflow:hidden;">
+                    @if (item != null && item.MauNhanUrl != null && !string.IsNullOrEmpty(item.MauNhanUrl.ToString()))
+                    {
+                        <img src="@item.MauNhanUrl" alt="Ảnh nhãn hiệu" style="max-width:75px;max-height:75px;object-fit:contain;" />
+                    }
+                    else
+                    {
+                        <span style="color:gray;font-size:13px;">Không có ảnh</span>
+                    }
+                </div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:17px;font-weight:700;color:#667eea;">Số đơn: @item.SoDon</div>
+                    <div style="font-size:13px;color:#888;">pHash: <span style="font-family:monospace;">@item.phash</span></div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px;min-width:220px;align-items:center;justify-items:end;">
+                    <div style="font-size:13px;color:#888;">Khoảng cách:</div>
+                    <span style="background:@badgeColor;color:white;padding:6px 0;border-radius:14px;font-weight:700;min-width:54px;display:inline-block;text-align:center;" title="@((item.distance==0)?"Giống hệt":(item.distance<=10?"Rất giống":"Khác biệt"))">@item.distance</span>
+                    <div style="font-size:13px;color:#888;">Tương đồng pHash:</div>
+                    <span style="background:#eafaf1;color:#27ae60;padding:6px 0;border-radius:14px;font-weight:700;min-width:54px;display:inline-block;text-align:center;" title="Tính theo pHash">@(item.phash_similarity != null ? item.phash_similarity + "%" : "-")</span>
+                    <div style="font-size:13px;color:#888;">ORB good matches:</div>
+                    <span style="background:@orbColor;color:white;padding:6px 0;border-radius:14px;font-weight:700;min-width:54px;display:inline-block;text-align:center;" title="@((item.orb_good_matches>=15)?"ORB rất tốt":(item.orb_good_matches>=8?"ORB trung bình":"ORB thấp"))">@item.orb_good_matches</span>
+                    <div style="font-size:13px;color:#888;">Tương đồng ORB:</div>
+                    <span style="background:#f3eafd;color:#764ba2;padding:6px 0;border-radius:14px;font-weight:700;min-width:54px;display:inline-block;text-align:center;" title="Tính theo ORB">@(item.orb_similarity != null ? item.orb_similarity + "%" : "-")</span>
+                </div>
+            </div>
+        }
+        </div>
+        <div style="margin-top:18px;color:#888;font-size:14px;text-align:center;">🟢: giống hệt &nbsp;|&nbsp; 🟡: khá giống &nbsp;|&nbsp; 🔴: khác biệt</div>
+    </div>
+}

@@ -1,0 +1,301 @@
+@using IPS.DomainEntities.SHTT
+@{
+    Layout = "CustomLayout/_Search_HorizontalForm";
+    // Layout = "CustomLayout/_Search_VerticalForm";
+    ViewData["Title"] = "Danh sách mã voucher";
+    ViewData["PageHeader"] = "Quản lý mã voucher";
+    ViewData["BreadcrumbName"] = "Danh sách mã voucher";
+}
+
+@* Hiển thị thông báo thành công / lỗi sau các thao tác *@
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+    TempData.Remove("Success");
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+    TempData.Remove("Error");
+}
+
+@section SearchForm
+{
+    <!-- Card Form Tìm Kiếm -->
+    <div class="row mb-2">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">
+                        <i class="feather icon-search text-primary"></i>
+                        Tìm kiếm mã voucher
+                    </h4>
+                    <div class="heading-elements">
+                        <ul class="list-inline mb-0">
+                            <li>
+                                <a data-action="collapse" title="Thu gọn">
+                                    <i class="feather icon-chevron-down"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-content collapse show">
+                    <div class="card-body pt-0">
+                        <form id="searchForm" action="@Url.Action("Search", "VoucherCode")" method="GET">
+                            <!-- Thêm hidden field cho pageIndex -->
+                            <input type="hidden" id="pageIndex" name="PageIndex" value="1" />
+
+                            <div class="row">
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="Id">ID</label>
+                                        <input type="number" id="Id" name="Id" class="form-control" placeholder="Nhập ID voucher" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="Code">Mã voucher</label>
+                                        <input type="text" id="Code" name="Code" class="form-control" placeholder="Nhập mã voucher" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="DiscountType">Loại giảm giá</label>
+                                        <select id="DiscountType" name="DiscountType" class="form-select">
+                                            <option value="">Tất cả</option>
+                                            <option value="1">Giảm theo %</option>
+                                            <option value="2">Giảm theo số tiền</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="Status">Trạng thái</label>
+                                        <select id="Status" name="Status" class="form-select">
+                                            <option value="">Tất cả</option>
+                                            <option value="1">Đang hoạt động</option>
+                                            <option value="2">Đã hết hạn</option>
+                                            <option value="3">Đã hủy</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="StartDateFrom">Ngày bắt đầu từ</label>
+                                        <input type="date" id="StartDateFrom" name="StartDateFrom" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="StartDateTo">Ngày bắt đầu đến</label>
+                                        <input type="date" id="StartDateTo" name="StartDateTo" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="EndDateFrom">Ngày kết thúc từ</label>
+                                        <input type="date" id="EndDateFrom" name="EndDateFrom" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label for="EndDateTo">Ngày kết thúc đến</label>
+                                        <input type="date" id="EndDateTo" name="EndDateTo" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 text-right">
+                                        <a asp-action="Create" class="btn btn-success me-2">
+                                            <i class="feather icon-plus"></i> Tạo mã voucher
+                                        </a>
+                                        <button type="submit" class="btn btn-primary me-4 waves-effect waves-light">
+                                        <i class="feather icon-search"></i> Tìm kiếm
+                                    </button>
+                                    <button type="button" id="resetBtn" class="btn btn-label-secondary waves-effect">
+                                        <i class="feather icon-refresh-cw"></i> Đặt lại
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@*body ở đây*@
+<!-- [windsurf]: Modal dialog hiển thị thông tin chi tiết mã voucher -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Chi tiết thông tin mã voucher</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="detailModalContent">
+                @* <div class="d-flex justify-content-center" id="loadingIndicator">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Đang tải...</span>
+                    </div>
+                </div *@>
+                <!-- [windsurf]: Khu vực hiển thị nội dung chi tiết -->
+                <div id="voucherCodeDetailContent" style="display: none;">
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>ID</strong></label>
+                                        <div class="col-md-8" id="voucher-id"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Mã voucher</strong></label>
+                                        <div class="col-md-8" id="voucher-code"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Loại giảm giá</strong></label>
+                                        <div class="col-md-8" id="voucher-discountType"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Giá trị giảm</strong></label>
+                                        <div class="col-md-8" id="voucher-discountValue"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Thời gian tạo</strong></label>
+                                        <div class="col-md-8" id="voucher-timeCreated"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Ngày bắt đầu</strong></label>
+                                        <div class="col-md-8" id="voucher-startDate"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Ngày kết thúc</strong></label>
+                                        <div class="col-md-8" id="voucher-endDate"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Trạng thái</strong></label>
+                                        <div class="col-md-8" id="voucher-status"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Tổng số lượng</strong></label>
+                                        <div class="col-md-8" id="voucher-totalQuantity"></div>
+                                    </div>
+                                    <div class="form-group row mb-4">
+                                        <label class="col-md-4"><strong>Đã sử dụng</strong></label>
+                                        <div class="col-md-8" id="voucher-usedQuantity"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="voucher-packageTypes" style="display: none;">
+                                <hr />
+                                <h5 class="mt-3 mb-2">Loại gói áp dụng</h5>
+                                <div class="row mb-4">
+                                    <div class="col-12">
+                                        <pre class="pre-scrollable" id="voucher-packageTypeJsonArray"></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <form asp-action="Delete" method="post" id="deleteVoucherForm" onsubmit="return confirm('Bạn có chắc muốn xóa mã voucher này?');" style="display:inline-block; margin:0;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteVoucherId" value="" />
+                    <button type="submit" class="btn btn-danger">Xóa</button>
+                </form>
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- [windsurf]: Script xử lý tải thông tin chi tiết và render vào modal -->
+<script>
+    // [windsurf]: Hàm định dạng ngày giờ
+    function formatDateTime(dateStr) {
+        if (!dateStr) return "Chưa có";
+
+        let date = new Date(dateStr);
+        return date.getDate().toString().padStart(2, '0') + '/' +
+               (date.getMonth() + 1).toString().padStart(2, '0') + '/' +
+               date.getFullYear() + ' ' +
+               date.getHours().toString().padStart(2, '0') + ':' +
+               date.getMinutes().toString().padStart(2, '0') + ':' +
+               date.getSeconds().toString().padStart(2, '0');
+    }
+
+    // [windsurf]: Hàm tải thông tin chi tiết mã voucher
+    function loadVoucherCodeDetails(id) {
+        // [windsurf]: Hiển thị loading và ẩn nội dung chi tiết
+        $('#loadingIndicator').show();
+        $('#voucherCodeDetailContent').hide();
+
+        // [windsurf]: Gọi AJAX để lấy thông tin chi tiết mã voucher
+        var detailsUrl = '@Url.Action("GetDetails", "VoucherCode")';
+        console.log('Loading voucher details from: ' + detailsUrl + ' with id=' + id);
+        // [windsurf]: Gọi AJAX để lấy thông tin chi tiết mã voucher
+        $.ajax({
+            url: detailsUrl,
+            type: 'GET',
+            data: { id: id },
+            success: function (result) {
+                // [windsurf]: Điền thông tin vào các phần tử
+                $('#voucher-id').text(result.id);
+                // Gán id cho form xóa trong modal
+                if ($('#deleteVoucherId').length) $('#deleteVoucherId').val(result.id);
+                $('#voucher-code').text(result.code);
+                $('#voucher-discountType').text(result.discountTypeName);
+                $('#voucher-discountValue').text(result.discountValueFormatted);
+                $('#voucher-startDate').text(formatDateTime(result.startDate));
+                $('#voucher-endDate').text(formatDateTime(result.endDate));
+
+                // [windsurf]: Hiển thị trạng thái với badge
+                $('#voucher-status').html('<span class="badge ' + result.statusBadgeClass + '">' + result.statusName + '</span>');
+
+                $('#voucher-totalQuantity').text(result.totalQuantity);
+                $('#voucher-usedQuantity').text(result.usedQuantity);
+                $('#voucher-timeCreated').text(result.timeCreated ? formatDateTime(result.timeCreated) : "Chưa có");
+
+                // [windsurf]: Hiển thị thông tin loại gói nếu có
+                if (result.packageTypeJsonArray) {
+                    $('#voucher-packageTypeJsonArray').text(result.packageTypeJsonArray);
+                    $('#voucher-packageTypes').show();
+                } else {
+                    $('#voucher-packageTypes').hide();
+                }
+
+                // [windsurf]: Ẩn loading và hiển thị nội dung chi tiết
+                if ($('#loadingIndicator').length) $('#loadingIndicator').hide();
+                $('#voucherCodeDetailContent').show();
+            },
+            error: function (xhr, status, error) {
+                // [windsurf]: Xử lý lỗi nếu có
+                $('#voucherCodeDetailContent').html(
+                    '<div class="alert alert-danger">' +
+                    '<h4 class="alert-heading">Lỗi!</h4>' +
+                    '<p>Không thể tải thông tin chi tiết mã voucher. Vui lòng thử lại sau.</p>' +
+                    '</div>'
+                );
+
+                // [windsurf]: Ẩn loading và hiển thị thông báo lỗi
+                if ($('#loadingIndicator').length) $('#loadingIndicator').hide();
+                $('#voucherCodeDetailContent').show();
+
+                console.error('Error loading voucher code details:', error);
+            }
+        });
+    }
+</script>
+

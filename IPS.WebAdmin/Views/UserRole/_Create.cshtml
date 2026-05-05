@@ -1,0 +1,30 @@
+@model IPS.WebAdmin.Models.UserRoleAssignViewModel
+
+<form id="assignForm" method="post" asp-action="Create" asp-controller="UserRole">
+    @Html.AntiForgeryToken()
+    <div id="assignErrors" class="alert alert-danger d-none"></div>
+    <div class="modal-header">
+        <h5 class="modal-title">Gán vai trò cho user @Model.UserDisplayName</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+        <div class="mb-3">
+            <label class="form-label">User Id</label>
+            <input type="number" class="form-control" name="UserId" value="@Model.UserId" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Chọn vai trò</label>
+            <select name="RoleId" class="form-select" required>
+                <option value="">-- Chọn vai trò --</option>
+                @foreach (var r in Model.Roles ?? new List<IPS.DomainEntities.SHTT.Role>())
+                {
+                    <option value="@r.Id">@($"{r.DisplayName} ({r.Name})")</option>
+                }
+            </select>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        <button type="submit" class="btn btn-primary">Gán vai trò</button>
+    </div>
+</form>

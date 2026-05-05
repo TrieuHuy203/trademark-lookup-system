@@ -1,0 +1,415 @@
+@model IPS.WebAdmin.Models.CreateNhanHieuViewModel
+@{
+    Layout = "_HomeUserLayout";
+    ViewData["Title"] = "Đăng ký nhãn hiệu";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Card Header -->
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-primary text-white border-0">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-plus-circle me-2" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <h3 class="mb-0">Đăng ký nhãn hiệu mới</h3>
+                            <small class="text-white-50">Điền đầy đủ thông tin để tạo nhãn hiệu</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <!-- Validation Summary -->
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger alert-dismissible fade show" role="alert" id="validationAlert" style="display: none;">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        <div id="validationMessages"></div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <form asp-action="Create" method="post" enctype="multipart/form-data" id="createForm">
+                        <!-- Section 1: Thông tin đơn -->
+                        <div class="mb-4">
+                            <h5 class="text-primary mb-3">
+                                <i class="bi bi-file-earmark-text"></i> Thông tin đơn
+                            </h5>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label asp-for="SoDon" class="form-label fw-500">
+                                            <i class="bi bi-hash"></i> Số đơn
+                                        </label>
+                                        <input asp-for="SoDon" class="form-control form-control-lg" placeholder="Nhập số đơn" />
+                                        <span asp-validation-for="SoDon" class="text-danger small mt-1"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label asp-for="NgayNopDon" class="form-label fw-500">
+                                            <i class="bi bi-calendar-event"></i> Ngày nộp đơn
+                                        </label>
+                                        <input asp-for="NgayNopDon" type="date" class="form-control form-control-lg" />
+                                        <span asp-validation-for="NgayNopDon" class="text-danger small mt-1"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Section 2: Thông tin nhãn hiệu -->
+                        <div class="mb-4">
+                            <h5 class="text-primary mb-3">
+                                <i class="bi bi-tag"></i> Thông tin nhãn hiệu
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label asp-for="NhanHieuVi" class="form-label fw-500">
+                                    <i class="bi bi-globe-asia-australia"></i> Tên nhãn hiệu (Tiếng Việt)
+                                </label>
+                                <input asp-for="NhanHieuVi" class="form-control form-control-lg" placeholder="Nhập tên tiếng Việt" />
+                                <span asp-validation-for="NhanHieuVi" class="text-danger small mt-1"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="NhanHieuEn" class="form-label fw-500">
+                                    <i class="bi bi-globe"></i> Tên nhãn hiệu (English)
+                                </label>
+                                <input asp-for="NhanHieuEn" class="form-control form-control-lg" placeholder="Nhập tên tiếng Anh" />
+                                <span asp-validation-for="NhanHieuEn" class="text-danger small mt-1"></span>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-500">
+                                            <i class="bi bi-palette"></i> Màu sắc nhãn hiệu
+                                        </label>
+                                        <input type="text" name="MauSacNhanHieu" class="form-control form-control-lg" placeholder="VD: Xanh lá, Đỏ, RGB..." />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-500">
+                                            <i class="bi bi-layers"></i> Kiểu của mẫu nhãn
+                                        </label>
+                                        <select name="KieuCuaMauNhan" class="form-select form-select-lg">
+                                            <option value="">-- Chọn kiểu --</option>
+                                            <option value="Chữ">Chữ</option>
+                                            <option value="Hình">Hình</option>
+                                            <option value="Kết hợp">Kết hợp</option>
+                                            <option value="Ba chiều">Ba chiều</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-500">
+                                    <i class="bi bi-slash-circle"></i> Yếu tố loại trừ
+                                </label>
+                                <textarea name="YeuToLoaiTru" class="form-control" rows="2" placeholder="Các yếu tố không được bảo hộ..."></textarea>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-500">
+                                            <i class="bi bi-bookmark"></i> Nhãn hiệu 571
+                                        </label>
+                                        <input type="text" name="NhanHieu571" class="form-control form-control-lg" placeholder="Mã nhãn hiệu 571" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-500">
+                                            <i class="bi bi-translate"></i> Bản dịch thuật
+                                        </label>
+                                        <input type="text" name="NhanHieuDichThuat" class="form-control form-control-lg" placeholder="Nghĩa tiếng Việt" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="NhomSanPhamDichVu" class="form-label fw-500">
+                                    <i class="bi bi-box"></i> Nhóm sản phẩm/Dịch vụ
+                                </label>
+                                <input asp-for="NhomSanPhamDichVu" class="form-control form-control-lg" placeholder="VD: Lớp 25: Quần áo, Giày dép..." />
+                                <span asp-validation-for="NhomSanPhamDichVu" class="text-danger small mt-1"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-500">
+                                    <i class="bi bi-diagram-3"></i> Phân loại hình
+                                </label>
+                                <input type="text" name="PhanLoaiHinh" class="form-control form-control-lg" placeholder="Phân loại theo hình thức" />
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label asp-for="TrangThai" class="form-label fw-500">
+                                            <i class="bi bi-toggles"></i> Trạng thái
+                                        </label>
+                                        <select asp-for="TrangThai" class="form-select form-select-lg">
+                                            <option value="">-- Chọn trạng thái --</option>
+                                            <option value="Hoạt động">Hoạt động</option>
+                                            <option value="Đang xử lý">Đang xử lý</option>
+                                            <option value="Hết hạn">Hết hạn</option>
+                                            <option value="Đã cấp bằng">Đã cấp bằng</option>
+                                            <option value="Từ chối">Từ chối</option>
+                                        </select>
+                                        <span asp-validation-for="TrangThai" class="text-danger small mt-1"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-500">
+                                            <i class="bi bi-info-square"></i> Trạng thái phụ
+                                        </label>
+                                        <input type="text" name="TrangThaiSub" class="form-control form-control-lg" placeholder="Trạng thái chi tiết" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Section 2.5: Thông tin đơn chi tiết -->
+                        <div class="mb-4">
+                            <h5 class="text-primary mb-3">
+                                <i class="bi bi-file-earmark-check"></i> Thông tin đơn chi tiết
+                            </h5>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-500">
+                                            <i class="bi bi-journal-text"></i> Loại đơn 1
+                                        </label>
+                                        <select name="LoaiDon1" class="form-select form-select-lg">
+                                            <option value="">-- Chọn loại đơn --</option>
+                                            <option value="Đơn quốc gia">Đơn quốc gia</option>
+                                            <option value="Đơn quốc tế">Đơn quốc tế (Madrid)</option>
+                                            <option value="Đơn ưu tiên">Đơn ưu tiên</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-500">
+                                            <i class="bi bi-journal-plus"></i> Loại đơn 2
+                                        </label>
+                                        <input type="text" name="LoaiDon2" class="form-control form-control-lg" placeholder="Phân loại bổ sung" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-500">
+                                            <i class="bi bi-award"></i> Số bằng
+                                        </label>
+                                        <input type="text" name="SoBang" class="form-control form-control-lg" placeholder="Số bằng bảo hộ" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-500">
+                                            <i class="bi bi-calendar-check"></i> Ngày cấp bằng
+                                        </label>
+                                        <input type="date" name="NgayCapBang" class="form-control form-control-lg" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-500">
+                                            <i class="bi bi-calendar-x"></i> Ngày hết hạn
+                                        </label>
+                                        <input type="date" name="NgayHetHan" class="form-control form-control-lg" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-500">
+                                            <i class="bi bi-megaphone"></i> Công bố
+                                        </label>
+                                        <input type="text" name="CongBo" class="form-control form-control-lg" placeholder="Số công báo" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-500">
+                                    <i class="bi bi-star"></i> Chi tiết về dữ liệu ưu tiên
+                                </label>
+                                <textarea name="ChiTietVeDuLieuUuTien" class="form-control" rows="2" placeholder="Thông tin ưu tiên (nếu có)"></textarea>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Section 3: Thông tin chủ đơn -->
+                        <div class="mb-4">
+                            <h5 class="text-primary mb-3">
+                                <i class="bi bi-person-vcard"></i> Thông tin chủ đơn
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label asp-for="ChuDonTen" class="form-label fw-500">
+                                    <i class="bi bi-person"></i> Tên chủ đơn
+                                </label>
+                                <input asp-for="ChuDonTen" class="form-control form-control-lg" placeholder="Nhập tên chủ đơn" />
+                                <span asp-validation-for="ChuDonTen" class="text-danger small mt-1"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-500">
+                                    <i class="bi bi-geo-alt"></i> Địa chỉ chủ đơn
+                                </label>
+                                <input type="text" name="ChuDonDiaChi" class="form-control form-control-lg" placeholder="Số nhà, đường, phường/xã..." />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-500">
+                                    <i class="bi bi-building"></i> Thành phố/Tỉnh
+                                </label>
+                                <input type="text" name="ChuDonThanhPho" class="form-control form-control-lg" placeholder="Thành phố hoặc tỉnh" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-500">
+                                    <i class="bi bi-file-text"></i> Thông tin đầy đủ chủ đơn
+                                </label>
+                                <textarea name="ChuDonFull" class="form-control" rows="3" placeholder="Thông tin chi tiết đầy đủ về chủ đơn (địa chỉ, quốc tịch, v.v...)"></textarea>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Section 4: Thông tin đại diện SHCN -->
+                        <div class="mb-4">
+                            <h5 class="text-primary mb-3">
+                                <i class="bi bi-briefcase"></i> Thông tin đại diện SHCN
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label asp-for="DaiDienShcnTen" class="form-label fw-500">
+                                    <i class="bi bi-person-badge"></i> Tên đại diện SHCN
+                                </label>
+                                <input asp-for="DaiDienShcnTen" class="form-control form-control-lg" placeholder="Nhập tên đại diện" />
+                                <span asp-validation-for="DaiDienShcnTen" class="text-danger small mt-1"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-500">
+                                    <i class="bi bi-geo-alt"></i> Địa chỉ đại diện SHCN
+                                </label>
+                                <input type="text" name="DaiDienShcnDiaChi" class="form-control form-control-lg" placeholder="Địa chỉ văn phòng đại diện" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-500">
+                                    <i class="bi bi-file-text"></i> Thông tin đầy đủ đại diện
+                                </label>
+                                <textarea name="DaiDienShcnFull" class="form-control" rows="3" placeholder="Thông tin chi tiết đầy đủ về đại diện SHCN"></textarea>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Section 5: Tiến trình xử lý -->
+                        <div class="mb-4">
+                            <h5 class="text-primary mb-3">
+                                <i class="bi bi-gear"></i> Tiến trình xử lý
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-500">
+                                    <i class="bi bi-diagram-3"></i> Tiến trình xử lý
+                                </label>
+                                <textarea name="TienTrinhXuLy" class="form-control" rows="4" placeholder="Mô tả các bước xử lý đơn đăng ký (nếu có)..."></textarea>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Section 6: Upload Logo -->
+                        <div class="mb-4">
+                            <h5 class="text-primary mb-3">
+                                <i class="bi bi-image"></i> Logo nhãn hiệu
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label asp-for="LogoFile" class="form-label fw-500">
+                                    <i class="bi bi-upload"></i> Chọn file logo
+                                </label>
+                                <input asp-for="LogoFile" type="file" class="form-control form-control-lg" accept="image/png,image/jpeg,image/webp" id="logoFile" />
+                                <small class="text-muted d-block mt-2">
+                                    <i class="bi bi-info-circle"></i> Hỗ trợ: PNG, JPEG, WebP (Tối đa 5MB)
+                                </small>
+                                <span asp-validation-for="LogoFile" class="text-danger small mt-1"></span>
+                                
+                                <!-- Preview ảnh -->
+                                <div id="logoPreview" style="display: none; margin-top: 15px;">
+                                    <small class="text-muted d-block mb-2">Xem trước:</small>
+                                    <img id="previewImage" src="" alt="Logo preview" style="max-width: 200px; max-height: 200px; border-radius: 8px; border: 1px solid #ddd; padding: 8px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
+                                <i class="bi bi-check-circle me-2"></i> Lưu nhãn hiệu
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-arrow-left me-2"></i> Quay lại
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Preview logo khi upload
+        document.getElementById('logoFile').addEventListener('change', function(e) {
+            const preview = document.getElementById('logoPreview');
+            const previewImage = document.getElementById('previewImage');
+            
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(this.files[0]);
+            } else {
+                preview.style.display = 'none';
+            }
+        });
+
+        // Smooth form submission
+        document.getElementById('createForm').addEventListener('submit', function(e) {
+            const invalidElements = document.querySelectorAll(':invalid');
+            if (invalidElements.length > 0) {
+                e.preventDefault();
+                const alert = document.getElementById('validationAlert');
+                alert.style.display = 'block';
+                invalidElements[0].focus();
+            }
+        });
+    </script>
+}

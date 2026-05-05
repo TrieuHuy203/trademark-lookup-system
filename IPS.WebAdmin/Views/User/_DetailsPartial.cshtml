@@ -1,0 +1,112 @@
+@model IPS.DomainEntities.SHTT.UserIpss
+
+<div class="card small-details fade-in" id="inlineUserDetails">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Thông tin người dùng #@Model.Id</h5>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="closeInlineUserDetails" aria-label="Đóng">Đóng</button>
+    </div>
+    <div class="card-content">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="mb-2">Thông tin cơ bản</h6>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">ID</dt>
+                        <dd class="col-sm-8">@Model.Id</dd>
+
+                        <dt class="col-sm-4">Email</dt>
+                        <dd class="col-sm-8">@Model.Email</dd>
+
+                        <dt class="col-sm-4">Họ</dt>
+                        <dd class="col-sm-8">@Model.LastName</dd>
+
+                        <dt class="col-sm-4">Tên</dt>
+                        <dd class="col-sm-8">@Model.FirstName</dd>
+
+                        <dt class="col-sm-4">Ngày tạo</dt>
+                        <dd class="col-sm-8">@Model.TimeCreated.ToString("dd/MM/yyyy HH:mm:ss")</dd>
+                    </dl>
+                </div>
+
+                <div class="col-md-6">
+                    <h6 class="mb-2">Thông tin tài khoản</h6>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Số dư</dt>
+                        <dd class="col-sm-8">@Model.Balance.ToString("#,##0") VNĐ</dd>
+
+                        <dt class="col-sm-4">Đăng nhập cuối</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.TimeLastLogin.HasValue)
+                            {
+                                @Model.TimeLastLogin.Value.ToString("dd/MM/yyyy HH:mm:ss")
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa đăng nhập</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Đã xác thực email</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.IsVerifiedEmail)
+                            {
+                                <span class="badge badge-pill badge-success">Đã xác thực</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-pill badge-warning">Chưa xác thực</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Giới hạn thiết bị</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.DeviceLimit.HasValue)
+                            {
+                                @Model.DeviceLimit.Value.ToString()
+                            }
+                            else
+                            {
+                                <span class="text-muted">Không giới hạn</span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-12">
+                    <h6 class="mb-2">Vai trò</h6>
+                    @if (ViewBag.Roles != null)
+                    {
+                        var roles = ViewBag.Roles as System.Collections.Generic.IEnumerable<IPS.WebAdmin.Models.RoleDto>;
+                        if (roles != null && roles.Any())
+                        {
+                            foreach (var r in roles)
+                            {
+                                <span class="badge bg-secondary me-1">@((r.DisplayName ?? r.Name))</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted">—</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        var btn = document.getElementById('closeInlineUserDetails');
+        if (btn) btn.addEventListener('click', function(){
+            var container = document.getElementById('userDetailsContainer');
+            if (container) container.innerHTML = '';
+        });
+    })();
+</script>

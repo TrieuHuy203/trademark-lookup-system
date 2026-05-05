@@ -1,0 +1,95 @@
+@model IPS.WebAdmin.Models.DashboardViewModel
+@{
+    Layout = "_CommonMasterLayout";
+    ViewData["Title"] = "Dashboard Thống Kê";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Thống Kê Hệ Thống</h2>
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Doanh thu hôm nay</h5>
+                    <p class="card-text display-6">@Model.TodayRevenue.ToString("N0") đ</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Mã giảm giá</h5>
+                    <p class="card-text display-6">@Model.VoucherCount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Người dùng</h5>
+                    <p class="card-text display-6">@Model.UserCount</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Nhãn hiệu</h5>
+                    <p class="card-text display-6">@Model.TrademarkCount</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Doanh thu theo tháng</h5>
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Lượt tìm kiếm theo ngày</h5>
+                    <canvas id="searchChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        var revenueData = @Html.Raw(Model.MonthlyRevenueJson);
+        var searchData = @Html.Raw(Model.DailySearchCountJson);
+        var ctxRevenue = document.getElementById('revenueChart').getContext('2d');
+        var revenueChart = new Chart(ctxRevenue, {
+            type: 'bar',
+            data: {
+                labels: revenueData.labels,
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: revenueData.data,
+                    backgroundColor: '#007bff'
+                }]
+            }
+        });
+        var ctxSearch = document.getElementById('searchChart').getContext('2d');
+        var searchChart = new Chart(ctxSearch, {
+            type: 'line',
+            data: {
+                labels: searchData.labels,
+                datasets: [{
+                    label: 'Lượt tìm kiếm',
+                    data: searchData.data,
+                    backgroundColor: '#ffc107',
+                    borderColor: '#ffc107',
+                    fill: false
+                }]
+            }
+        });
+    </script>
+}
